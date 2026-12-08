@@ -34,6 +34,15 @@ def access_filter(groups: Iterable[str], country: str | None = None) -> models.F
     return models.Filter(must=must)
 
 
+def search_filter(query: Query) -> models.Filter:
+    """`access_filter` plus the version rule of `Query.admits`: superseded chunks are skipped unless the query
+    asks for every version. The access check counts with `access_filter` alone: it checks access, not versions."""
+    flt = access_filter(query.groups, query.country)
+    if query.current_only:
+        flt.must_not = [models.FieldCondition(key="superseded", match=models.MatchValue(value=True))]
+    return flt
+
+
 class QdrantRetriever:
     def __init__(self, chunks: list[ChunkRecord], embedder: Embedder, dim: int,
                  client: QdrantClient | None = None) -> None:
@@ -63,5 +72,5 @@ class QdrantRetriever:
     def search(self, query: Query) -> list[Hit]:
         vector = self._embedder.embed_query(query.text)
         points = self._client.query_points(COLLECTION, query=vector, limit=query.k,
-                                           query_filter=access_filter(query.groups, query.country)).points
+                                           query_filter=search_filter(query)).points
         return [Hit(ChunkRecord.from_dict(point.payload), point.score) for point in points]

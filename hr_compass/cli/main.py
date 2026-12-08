@@ -1,11 +1,14 @@
 """hr-compass: the whole pipeline from documents to answers, one command.
 
-    hr-compass run ["question"]        everything below in order, then the chat (python main.py)
+    hr-compass run ["question"]        everything below in order, then the RAG chat
     hr-compass ingest                  documents -> chunks (incremental)          logs/ingest.log
     hr-compass index                   chunks -> vectors -> index, access check   logs/index.log
     hr-compass search "question"       the top hits of every search configuration logs/search.log
     hr-compass chat ["question"]       the HR bot (RAG)                           logs/chat.log
     hr-compass eval lint|retrieval|pairs|answers|calibrate                        logs/eval.log
+    hr-compass agents ask|eval|lint    the HR agents with tools                   logs/agents.log
+    hr-compass mcp serve|tools|ask|eval  the MCP server and its host              logs/mcp-*.log
+    hr-compass agentic chat|eval|lint|memory|forget  agentic RAG + memory         logs/agentic.log
 """
 
 from __future__ import annotations
@@ -18,7 +21,15 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from hr_compass.cli import chat_command, data_commands, eval_commands, run_command
+from hr_compass.cli import (
+    agentic_command,
+    agents_command,
+    chat_command,
+    data_commands,
+    eval_commands,
+    mcp_command,
+    run_command,
+)
 from hr_compass.cli.container import Container
 from hr_compass.cli.runtime import use_logs
 from hr_compass.evaluation.domain.retrieval_metrics import QuestionError
@@ -41,6 +52,9 @@ def build_parser() -> argparse.ArgumentParser:
     data_commands.add_parsers(sub)
     chat_command.add_parser(sub)
     eval_commands.add_parser(sub)
+    agents_command.add_parser(sub)
+    mcp_command.add_parser(sub)
+    agentic_command.add_parser(sub)
     return p
 
 

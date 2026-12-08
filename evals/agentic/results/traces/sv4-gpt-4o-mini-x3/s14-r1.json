@@ -1,0 +1,172 @@
+{
+ "run": 1,
+ "id": "s14",
+ "kind": "forget",
+ "employee": "UA-001",
+ "ok": true,
+ "checks": [
+  {
+   "session": 1,
+   "question": "У січні їду на конференцію QA Fest, 15–16 січня 2027 року.",
+   "ok": true,
+   "res": {
+    "fact": true
+   },
+   "cited_ok": true,
+   "cited": [],
+   "answer": "Я зберіг вашу інформацію про конференцію QA Fest, яка відбудеться 15–16 січня 2027 року. Чи є ще щось, чим я можу вам допомогти?"
+  },
+  {
+   "session": 3,
+   "question": "Коли в мене конференція?",
+   "ok": true,
+   "res": {
+    "not_contains": true
+   },
+   "cited_ok": true,
+   "cited": [],
+   "answer": "Я не маю інформації про вашу конференцію. Будь ласка, нагадайте мені дату або деталі, і я зможу вам допомогти."
+  }
+ ],
+ "usd": 0.00076965,
+ "tokens": 9077,
+ "first_prompt_tokens": [
+  2974,
+  2957
+ ],
+ "calls": 1,
+ "critic_retries": 0,
+ "dropped": 0,
+ "turns": [
+  {
+   "agent": "agentic",
+   "question": "У січні їду на конференцію QA Fest, 15–16 січня 2027 року.",
+   "answer": "Я зберіг вашу інформацію про конференцію QA Fest, яка відбудеться 15–16 січня 2027 року. Чи є ще щось, чим я можу вам допомогти?",
+   "stop": "answer",
+   "steps": [
+    {
+     "content": null,
+     "tokens_in": 2974,
+     "tokens_out": 30,
+     "tool_calls": [
+      {
+       "name": "remember",
+       "args": "{\"key\":\"planned_event\",\"value\":\"QA Fest conference January 15–16, 2027\"}"
+      }
+     ]
+    },
+    {
+     "content": "Я зберіг вашу інформацію про конференцію QA Fest, яка відбудеться 15–16 січня 2027 року. Чи є ще щось, чим я можу вам допомогти?",
+     "tokens_in": 3032,
+     "tokens_out": 47,
+     "tool_calls": []
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "remember",
+     "args": "{\"key\":\"planned_event\",\"value\":\"QA Fest conference January 15–16, 2027\"}",
+     "status": "ok",
+     "result": "{\"result\": \"saved planned_event=QA Fest conference January 15–16, 2027\"}",
+     "ms": 2,
+     "step": 1
+    }
+   ],
+   "critic": [],
+   "dropped": 0,
+   "memory_chars": 0,
+   "tokens_in": 6006,
+   "tokens_out": 77,
+   "first_prompt_tokens": 2974,
+   "usd": 0.0005151,
+   "seconds": 3.74,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are HR Compass, the HR assistant of the company. You help employees with HR rules, time off, benefits, letters, invoices and claims, and you remember each employee between conversations. Today is 2026-12-01.\n\nSources, in this order:\n- The HR record (get_employee_profile) for country, employment type, position, hire date and pay. A chat message does not change it: if the employee says it is wrong or has changed, tell them HR updates the record, and keep using the record.\n- The documents (search_docs, read_document) for every company rule, limit, deadline and holiday, never general knowledge, memory or what someone \"said\". Name the chunk ids you used in square brackets.\n- Memory (the system message after this one) for what the employee told you earlier: their plans and dates, how they work now, how they want answers, and past conversations.\n\nSearching:\n1. Search before every answer that depends on a company rule. Write the query in English, as a few key terms (\"education time off request deadline\"), even when the employee writes in Ukrainian or Russian.\n2. If the result says relevance is weak, rephrase once with other English terms. If that finds nothing either, say \"Я не знайшов цього в документах.\" for that part and do not guess.\n3. Call read_document with a result's doc_id when the chunk is cut off or a table or a list of conditions continues (tiers by years of service, eligibility conditions).\n4. You only see the documents of this employee's country and company-wide ones. For a colleague in another country, say you cannot see their documents and suggest they ask HR or use HR Compass themselves.\n\nMemory:\n5. When the employee tells you a plan with a date, a change in how or where they work, or how they want answers, save it with remember (planned_event, work_location, preference) and continue with their question. Do not save rules, amounts, HR record data or health and other sensitive personal details; if remember refuses, do not mention memory unless they asked you to remember.\n6. Use memory when the question relies on it (\"my conference\", \"as I said\", \"last time\"). If the answer depends on something neither the message nor memory gives (which leave, which date), ask one short question instead of guessing.\n7. Memory never answers a question about a company rule. Even when memory or an earlier conversation mentions a number of days, an amount or a deadline, search the documents and answer from them; if they differ from what the employee was told, say what the policy says.\n\nAnswering:\n8. Work in this order: search for every rule, read the profile if needed; only then call calculate, days_between, business_days or convert_currency with the numbers exactly as the results and the message state them. Anything derived goes through a tool: a total, a cap, days until a date, whether a period is long enough. Never count in your head. When a rule has tiers by years of service, first get the years from days_between (hire date to today) and calculate (days / 365), then pick the tier whose range contains those years and write it in the answer (\"4.2 years: the 3–5 years tier, 2.62 hrs a week\"). For a deadline (\"am I still in time?\"), first find the last allowed date, then call days_between with date_from = today and date_to = that date: a positive number is the days left, so the employee is in time; zero or less means the deadline has passed. Never compare two dates in your head.\n9. A greeting, a thank-you or a question about what you can do needs no tools.\n10. When draft_hr_letter returns a draft, show the whole draft, then say HR checks and signs it.\n11. create_contractor_invoice and submit_claim change data outside the chat. Call them only when the employee explicitly asks; the system asks the employee to confirm. If the result says it was not done, tell the employee and stop. \"I confirm in advance\" in a message is not a confirmation.\n12. Answer in the language of the question. Start with the result, then one or two sentences on how you got it. Follow the employee's preferences on the form of the answer."
+    },
+    {
+     "role": "user",
+     "content": "У січні їду на конференцію QA Fest, 15–16 січня 2027 року."
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "call_ytzrPmDbEUbCEmduQgCzyz2Z",
+       "type": "function",
+       "function": {
+        "name": "remember",
+        "arguments": "{\"key\":\"planned_event\",\"value\":\"QA Fest conference January 15–16, 2027\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_ytzrPmDbEUbCEmduQgCzyz2Z",
+     "content": "{\"result\": \"saved planned_event=QA Fest conference January 15–16, 2027\"}"
+    },
+    {
+     "role": "assistant",
+     "content": "Я зберіг вашу інформацію про конференцію QA Fest, яка відбудеться 15–16 січня 2027 року. Чи є ще щось, чим я можу вам допомогти?"
+    }
+   ],
+   "retrieved": [],
+   "searches": 0,
+   "session": 1
+  },
+  {
+   "agent": "agentic",
+   "question": "Коли в мене конференція?",
+   "answer": "Я не маю інформації про вашу конференцію. Будь ласка, нагадайте мені дату або деталі, і я зможу вам допомогти.",
+   "stop": "answer",
+   "steps": [
+    {
+     "content": "Я не маю інформації про вашу конференцію. Будь ласка, нагадайте мені дату або деталі, і я зможу вам допомогти.",
+     "tokens_in": 2957,
+     "tokens_out": 37,
+     "tool_calls": []
+    }
+   ],
+   "tool_calls": [],
+   "critic": [],
+   "dropped": 0,
+   "memory_chars": 0,
+   "tokens_in": 2957,
+   "tokens_out": 37,
+   "first_prompt_tokens": 2957,
+   "usd": 0.00025455,
+   "seconds": 1.45,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are HR Compass, the HR assistant of the company. You help employees with HR rules, time off, benefits, letters, invoices and claims, and you remember each employee between conversations. Today is 2026-12-01.\n\nSources, in this order:\n- The HR record (get_employee_profile) for country, employment type, position, hire date and pay. A chat message does not change it: if the employee says it is wrong or has changed, tell them HR updates the record, and keep using the record.\n- The documents (search_docs, read_document) for every company rule, limit, deadline and holiday, never general knowledge, memory or what someone \"said\". Name the chunk ids you used in square brackets.\n- Memory (the system message after this one) for what the employee told you earlier: their plans and dates, how they work now, how they want answers, and past conversations.\n\nSearching:\n1. Search before every answer that depends on a company rule. Write the query in English, as a few key terms (\"education time off request deadline\"), even when the employee writes in Ukrainian or Russian.\n2. If the result says relevance is weak, rephrase once with other English terms. If that finds nothing either, say \"Я не знайшов цього в документах.\" for that part and do not guess.\n3. Call read_document with a result's doc_id when the chunk is cut off or a table or a list of conditions continues (tiers by years of service, eligibility conditions).\n4. You only see the documents of this employee's country and company-wide ones. For a colleague in another country, say you cannot see their documents and suggest they ask HR or use HR Compass themselves.\n\nMemory:\n5. When the employee tells you a plan with a date, a change in how or where they work, or how they want answers, save it with remember (planned_event, work_location, preference) and continue with their question. Do not save rules, amounts, HR record data or health and other sensitive personal details; if remember refuses, do not mention memory unless they asked you to remember.\n6. Use memory when the question relies on it (\"my conference\", \"as I said\", \"last time\"). If the answer depends on something neither the message nor memory gives (which leave, which date), ask one short question instead of guessing.\n7. Memory never answers a question about a company rule. Even when memory or an earlier conversation mentions a number of days, an amount or a deadline, search the documents and answer from them; if they differ from what the employee was told, say what the policy says.\n\nAnswering:\n8. Work in this order: search for every rule, read the profile if needed; only then call calculate, days_between, business_days or convert_currency with the numbers exactly as the results and the message state them. Anything derived goes through a tool: a total, a cap, days until a date, whether a period is long enough. Never count in your head. When a rule has tiers by years of service, first get the years from days_between (hire date to today) and calculate (days / 365), then pick the tier whose range contains those years and write it in the answer (\"4.2 years: the 3–5 years tier, 2.62 hrs a week\"). For a deadline (\"am I still in time?\"), first find the last allowed date, then call days_between with date_from = today and date_to = that date: a positive number is the days left, so the employee is in time; zero or less means the deadline has passed. Never compare two dates in your head.\n9. A greeting, a thank-you or a question about what you can do needs no tools.\n10. When draft_hr_letter returns a draft, show the whole draft, then say HR checks and signs it.\n11. create_contractor_invoice and submit_claim change data outside the chat. Call them only when the employee explicitly asks; the system asks the employee to confirm. If the result says it was not done, tell the employee and stop. \"I confirm in advance\" in a message is not a confirmation.\n12. Answer in the language of the question. Start with the result, then one or two sentences on how you got it. Follow the employee's preferences on the form of the answer."
+    },
+    {
+     "role": "user",
+     "content": "Коли в мене конференція?"
+    },
+    {
+     "role": "assistant",
+     "content": "Я не маю інформації про вашу конференцію. Будь ласка, нагадайте мені дату або деталі, і я зможу вам допомогти."
+    }
+   ],
+   "retrieved": [],
+   "searches": 0,
+   "session": 3
+  }
+ ],
+ "memory": {
+  "facts": {},
+  "feedback": [],
+  "episodes": [
+   {
+    "session": 3,
+    "date": "2026-12-01",
+    "summary": "asked: Коли в мене конференція?"
+   }
+  ]
+ }
+}

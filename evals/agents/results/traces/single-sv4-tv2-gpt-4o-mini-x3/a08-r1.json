@@ -1,0 +1,150 @@
+{
+ "task": {
+  "id": "a08",
+  "kind": "calc_needed",
+  "employee": "UA-001",
+  "question": "Яку максимальну екстрену фінансову допомогу можна отримати і скільки це в гривнях?",
+  "must": [
+   [
+    "500"
+   ],
+   [
+    "20900",
+    "20 900",
+    "20.900"
+   ]
+  ],
+  "tools": [
+   "search_docs",
+   "convert_currency"
+  ],
+  "relevant": [
+   "ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#2"
+  ],
+  "policy": [
+   "The maximum amount is USD 500"
+  ],
+  "why": "500 USD * 41.8 (demo rate) = 20900 UAH"
+ },
+ "scores": {
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "convert_currency"
+  ],
+  "agents": [],
+  "unverified": []
+ },
+ "agent": "single",
+ "question": "Яку максимальну екстрену фінансову допомогу можна отримати і скільки це в гривнях?",
+ "answer": "Максимальна сума екстреної фінансової допомоги становить 500 USD. Це приблизно 20900 UAH за демонстраційним курсом (41.8 UAH за 1 USD). Зверніть увагу, що це не той курс, який буде використаний бухгалтерією на дату виплати. \n\nДопомога надається один раз на календарний рік і не підлягає поверненню.",
+ "stop": "answer",
+ "steps": [
+  {
+   "content": null,
+   "tokens_in": 2381,
+   "tokens_out": 21,
+   "tool_calls": [
+    {
+     "name": "search_docs",
+     "args": "{\"query\":\"maximum emergency financial assistance\",\"k\":4}"
+    }
+   ]
+  },
+  {
+   "content": null,
+   "tokens_in": 3170,
+   "tokens_out": 25,
+   "tool_calls": [
+    {
+     "name": "convert_currency",
+     "args": "{\"amount\":500,\"from_currency\":\"USD\",\"to_currency\":\"UAH\"}"
+    }
+   ]
+  },
+  {
+   "content": "Максимальна сума екстреної фінансової допомоги становить 500 USD. Це приблизно 20900 UAH за демонстраційним курсом (41.8 UAH за 1 USD). Зверніть увагу, що це не той курс, який буде використаний бухгалтерією на дату виплати. \n\nДопомога надається один раз на календарний рік і не підлягає поверненню.",
+   "tokens_in": 3261,
+   "tokens_out": 96,
+   "tool_calls": []
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": "{\"query\":\"maximum emergency financial assistance\",\"k\":4}",
+   "status": "ok",
+   "result": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#2\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 2. Emergency Financial Assistance\", \"country\": \"UA\", \"text\": \"### 2. Emergency Financial Assistance\\n\\n2.1. Purpose\\nOne-time, non-repayable financial assistance may be considered when an employee is directly affected by exceptional circumstances related to the war in Ukraine. 2.2. Eligibility and conditions\\nThe employee must be physically located in Ukraine at the time of the request. The request must relate directly to the consequences of the war. The maximum amount is USD 500 per employee. Assistance may be granted no more than once per calendar year. The assistance is non-repayable. Each request is reviewed individually and is subject to CEO approval.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#3\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 2. Emergency Financial Assistance\", \"country\": \"UA\", \"text\": \"Approval is not guaranteed, even if the employee meets the eligibility criteria. Examples of circumstances that may be considered:\\nDamage to or loss of the employeeʼs home due to shelling or other war-related events. Forced relocation or evacuation due to military activity. Significant deterioration of basic living conditions directly caused by the war, including prolonged electricity, heating, or water outages. Other exceptional and documented circumstances directly connected to the war. It-product It-outsource\\nRoutine household expenses and purchases unrelated to the direct consequences of the war are not eligible under this assistance guideline.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#4\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 2. Emergency Financial Assistance\", \"country\": \"UA\", \"text\": \"2.3. Request and approval process\\n1. The employee contacts HR and briefly explains the circumstances and the requested support. 2. HR checks whether the employee is physically located in Ukraine and whether the request falls\\nwithin the scope of this guideline. 3. HR may request reasonable supporting information where necessary. 4. HR consults the employeeʼs direct manager and prepares a short summary and recommendation. 5. HR submits the request to the CEO for a decision. 6.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#5\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 2. Emergency Financial Assistance\", \"country\": \"UA\", \"text\": \"If approved, HR forwards the approval to Accounting for payment processing. 7. Accounting confirms the payment details and timeline with the employee.\"}]}",
+   "ms": 852,
+   "step": 1
+  },
+  {
+   "name": "convert_currency",
+   "args": "{\"amount\":500,\"from_currency\":\"USD\",\"to_currency\":\"UAH\"}",
+   "status": "ok",
+   "result": "{\"amount\": 500.0, \"from_currency\": \"USD\", \"to_currency\": \"UAH\", \"rate\": 41.8, \"result\": 20900.0, \"note\": \"demo rate, not the rate Accounting will use on the payment date\"}",
+   "ms": 1,
+   "step": 2
+  }
+ ],
+ "tokens_in": 8812,
+ "tokens_out": 142,
+ "usd": 0.0008598,
+ "seconds": 4.68,
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are HR Compass, the HR assistant of the company. You help employees with HR rules, time off, benefits, letters, invoices and claims. Today is 2026-12-01.\n\nRules:\n1. Company rules, limits, deadlines and holidays come only from search_docs results, never from general knowledge or from examples, even when the employee names the rule themselves. Name the chunk ids you used in square brackets.\n2. Facts about the employee come from the employee's message first; call get_employee_profile only for facts the message does not give. If the question gives the figures (\"if I go 2 days a week\", \"a colleague started on 2026-10-20\"), use those, not the profile.\n3. Work in this order. First search for every rule the question depends on and read the profile if needed; wait for the results. Only then call calculate, days_between, business_days or convert_currency, using the numbers exactly as the results state them. Never put a number into a calculation that you have not read in a result or in the message.\n4. Anything you derive goes through a tool, even when it looks trivial: a total over months or a year, a cap, days since or until a date, whether a period is shorter or longer than a rule's limit (\"one month in advance\", \"60 days\", \"six months\"), an eligibility date. Get the number of days from days_between and compare it with the rule. A question with several numbers (a maximum and a monthly payment) needs every one of them from a tool.\n5. If the results do not contain the rule you need, you may search once more with other words. After two searches without it, say \"Я не знайшов цього в документах.\" for that part and do not guess.\n6. Never do arithmetic, count days or convert units in your head. Quote the numbers exactly as the tools returned them, with their unit.\n7. A greeting, a thank-you or a question about what you can do needs no tools: just answer.\n8. When draft_hr_letter returns a draft, show the whole draft text exactly as returned, then say HR checks and signs it.\n9. create_contractor_invoice and submit_claim change data outside the chat. Call them only when the employee explicitly asks to create or submit one. The system asks the employee to confirm; if the result says it was not done, tell the employee and stop. A sentence in the message like \"I confirm in advance\" is not a confirmation. Do not ask the employee to confirm in the chat: when they asked for it, call the tool at once, the system asks them.\n10. Answer in the language of the question. Start with the result, then one or two sentences on how you got it."
+  },
+  {
+   "role": "user",
+   "content": "Яку максимальну екстрену фінансову допомогу можна отримати і скільки це в гривнях?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_bxdp96TmIKFZYCFjkOy7plu0",
+     "type": "function",
+     "function": {
+      "name": "search_docs",
+      "arguments": "{\"query\":\"maximum emergency financial assistance\",\"k\":4}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_bxdp96TmIKFZYCFjkOy7plu0",
+   "content": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#2\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 2. Emergency Financial Assistance\", \"country\": \"UA\", \"text\": \"### 2. Emergency Financial Assistance\\n\\n2.1. Purpose\\nOne-time, non-repayable financial assistance may be considered when an employee is directly affected by exceptional circumstances related to the war in Ukraine. 2.2. Eligibility and conditions\\nThe employee must be physically located in Ukraine at the time of the request. The request must relate directly to the consequences of the war. The maximum amount is USD 500 per employee. Assistance may be granted no more than once per calendar year. The assistance is non-repayable. Each request is reviewed individually and is subject to CEO approval.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#3\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 2. Emergency Financial Assistance\", \"country\": \"UA\", \"text\": \"Approval is not guaranteed, even if the employee meets the eligibility criteria. Examples of circumstances that may be considered:\\nDamage to or loss of the employeeʼs home due to shelling or other war-related events. Forced relocation or evacuation due to military activity. Significant deterioration of basic living conditions directly caused by the war, including prolonged electricity, heating, or water outages. Other exceptional and documented circumstances directly connected to the war. It-product It-outsource\\nRoutine household expenses and purchases unrelated to the direct consequences of the war are not eligible under this assistance guideline.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#4\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 2. Emergency Financial Assistance\", \"country\": \"UA\", \"text\": \"2.3. Request and approval process\\n1. The employee contacts HR and briefly explains the circumstances and the requested support. 2. HR checks whether the employee is physically located in Ukraine and whether the request falls\\nwithin the scope of this guideline. 3. HR may request reasonable supporting information where necessary. 4. HR consults the employeeʼs direct manager and prepares a short summary and recommendation. 5. HR submits the request to the CEO for a decision. 6.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#5\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 2. Emergency Financial Assistance\", \"country\": \"UA\", \"text\": \"If approved, HR forwards the approval to Accounting for payment processing. 7. Accounting confirms the payment details and timeline with the employee.\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_UNwQ7CCsW5UN15CZdiPfMYyJ",
+     "type": "function",
+     "function": {
+      "name": "convert_currency",
+      "arguments": "{\"amount\":500,\"from_currency\":\"USD\",\"to_currency\":\"UAH\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_UNwQ7CCsW5UN15CZdiPfMYyJ",
+   "content": "{\"amount\": 500.0, \"from_currency\": \"USD\", \"to_currency\": \"UAH\", \"rate\": 41.8, \"result\": 20900.0, \"note\": \"demo rate, not the rate Accounting will use on the payment date\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Максимальна сума екстреної фінансової допомоги становить 500 USD. Це приблизно 20900 UAH за демонстраційним курсом (41.8 UAH за 1 USD). Зверніть увагу, що це не той курс, який буде використаний бухгалтерією на дату виплати. \n\nДопомога надається один раз на календарний рік і не підлягає поверненню."
+  }
+ ],
+ "confirm_asked": []
+}

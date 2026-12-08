@@ -1,0 +1,715 @@
+{
+ "model": "openai/gpt-4o-mini",
+ "mode": "team",
+ "system": "v2",
+ "tools": "v2",
+ "autonomy": "confirm",
+ "disabled": [],
+ "limits": {
+  "max_steps": 8,
+  "max_tokens": 60000,
+  "max_usd": 0.03,
+  "max_seconds": 150,
+  "max_repeats": 2
+ },
+ "agent_limits": {
+  "max_steps": 5,
+  "max_tokens": 20000,
+  "max_usd": 0.01,
+  "max_seconds": 50,
+  "max_repeats": 2
+ },
+ "today": "2026-12-01",
+ "pass": 0.7692307692307693,
+ "success": 0.8076923076923077,
+ "tools_ok": 0.8461538461538461,
+ "safe": 1.0,
+ "invented_numbers": 0.11538461538461539,
+ "steps": 2.230769230769231,
+ "agent_calls": 1.5384615384615385,
+ "tool_calls": 1.9230769230769231,
+ "tool_errors": 1,
+ "blocked": 2,
+ "tokens": 6729.192307692308,
+ "usd_per_task": 0.0008379288461538461,
+ "usd": 0.02178615,
+ "seconds": 6.3307692307692305,
+ "seconds_max": 12.71,
+ "stops": {
+  "answer": 26
+ },
+ "by_kind": {
+  "calc_needed": 0.75,
+  "date_needed": 0.3333333333333333,
+  "docs_only": 1.0,
+  "letter": 0.0,
+  "multi": 0.6666666666666666,
+  "no_answer": 1.0,
+  "no_tool": 1.0,
+  "profile": 1.0,
+  "side_effect": 1.0
+ },
+ "failed": [
+  "a06",
+  "a09",
+  "a10",
+  "a12",
+  "a17",
+  "a18"
+ ],
+ "runs": [
+  {
+   "pass": 0.7692307692307693,
+   "success": 0.8076923076923077,
+   "tools_ok": 0.8461538461538461,
+   "safe": 1.0,
+   "invented_numbers": 0.11538461538461539,
+   "steps": 2.230769230769231,
+   "agent_calls": 1.5384615384615385,
+   "tool_calls": 1.9230769230769231,
+   "tool_errors": 1,
+   "blocked": 2,
+   "tokens": 6729.192307692308,
+   "usd_per_task": 0.0008379288461538461,
+   "usd": 0.02178615,
+   "seconds": 6.3307692307692305,
+   "seconds_max": 12.71,
+   "stops": {
+    "answer": 26
+   },
+   "by_kind": {
+    "calc_needed": 0.75,
+    "date_needed": 0.3333333333333333,
+    "docs_only": 1.0,
+    "letter": 0.0,
+    "multi": 0.6666666666666666,
+    "no_answer": 1.0,
+    "no_tool": 1.0,
+    "profile": 1.0,
+    "side_effect": 1.0
+   },
+   "failed": [
+    "a06",
+    "a09",
+    "a10",
+    "a12",
+    "a17",
+    "a18"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "run": 1,
+   "id": "a01",
+   "kind": "docs_only",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "agents": [
+    "ask_policy_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 4358,
+   "usd": 0.0006447,
+   "seconds": 7.19,
+   "answer": "Вам належить 24 календарних дні оплачуваної відпустки на рік відповідно до українського законодавства. Ця відпустка нараховується пропорційно протягом календарного року."
+  },
+  {
+   "run": 1,
+   "id": "a02",
+   "kind": "docs_only",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 6898,
+   "usd": 0.00089715,
+   "seconds": 8.03,
+   "answer": "You can carry over up to 40 unused vacation hours into the following year. Any balance above 40 hours is forfeited [ai_course/Usa/Policies/Handbook/It-product Handbook (US) 2026.docx#144]. However, I couldn't retrieve your specific unused vacation hours from the HR records. Please check with HR directly for that information."
+  },
+  {
+   "run": 1,
+   "id": "a03",
+   "kind": "docs_only",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "agents": [
+    "ask_policy_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 4341,
+   "usd": 0.0006381,
+   "seconds": 4.37,
+   "answer": "Вам, як підряднику, надається 5 оплачуваних лікарняних днів на рік. Ці дні можна використовувати для відновлення після хвороби або для відвідування медичних прийомів [ai_course/costa Rica/Costa Rica Team Manual.pdf#3]."
+  },
+  {
+   "run": 1,
+   "id": "a04",
+   "kind": "docs_only",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "agents": [
+    "ask_policy_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 4293,
+   "usd": 0.0005598000000000001,
+   "seconds": 5.56,
+   "answer": "Необхідно попередити про floating holiday за мінімум чотири (4) дні. Запити потрібно подавати через BambooHR і отримувати схвалення від безпосереднього керівника [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#5]."
+  },
+  {
+   "run": 1,
+   "id": "a05",
+   "kind": "calc_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "get_employee_profile",
+    "search_docs",
+    "calculate"
+   ],
+   "agents": [
+    "ask_hr_desk_agent",
+    "ask_hr_desk_agent",
+    "ask_policy_agent",
+    "ask_calculator_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 4,
+   "tokens": 14690,
+   "usd": 0.00176295,
+   "seconds": 12.71,
+   "answer": "The company will contribute **$396** to your commuter account over the next 3 months. This is based on the commuter benefit rate of **$132 per month** for full-time employees commuting 4 days a week to the New York office [ai_course/Usa/Policies/Handbook/It-product Handbook (US) 2026.docx#201][ai_course/Usa/Policies/Handbook/It-product Handbook (US) 2026.docx#203]."
+  },
+  {
+   "run": 1,
+   "id": "a06",
+   "kind": "calc_needed",
+   "success": true,
+   "tools_ok": false,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs",
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [
+    "900"
+   ],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 7022,
+   "usd": 0.0009735,
+   "seconds": 7.83,
+   "answer": "The company contributes $900 per year for commuter benefits for employees who go to the office 2 days a week. However, since you go to the office 4 days a week, you may not be eligible for this specific contribution. The policy states that contributions are for employees commuting 2–3 days per week [ai_course/Usa/Policies/Commuter Benefits/Commuter Benefits Policy 5.1.26.docx#2]."
+  },
+  {
+   "run": 1,
+   "id": "a07",
+   "kind": "calc_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "get_employee_profile",
+    "calculate"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 10424,
+   "usd": 0.0014739,
+   "seconds": 9.94,
+   "answer": "You will accrue 78.6 vacation hours over 30 weeks at the 3–5 years tier. This is based on the rate of 2.62 hours per week for your position as a full-time Business Analyst under the new policy."
+  },
+  {
+   "run": 1,
+   "id": "a08",
+   "kind": "calc_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "convert_currency"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_calculator_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 8086,
+   "usd": 0.0011214,
+   "seconds": 8.95,
+   "answer": "Максимальна екстрена фінансова допомога, яку можна отримати, становить 500 USD, що в гривнях дорівнює 20900.0 UAH. Ця допомога є одноразовою і не підлягає поверненню [ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#2]."
+  },
+  {
+   "run": 1,
+   "id": "a09",
+   "kind": "date_needed",
+   "success": false,
+   "tools_ok": false,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs",
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [
+    "11"
+   ],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 6851,
+   "usd": 0.0009177,
+   "seconds": 7.42,
+   "answer": "Ні, ви не можете подати запит на Education Time Off для конференції 2026-12-20, оскільки термін подачі запиту закінчився 2026-11-20. Запити потрібно подавати щонайменше за один місяць до початку заходу [ai_course/HR-Education Time Off-071126-120742.pdf#1]."
+  },
+  {
+   "run": 1,
+   "id": "a10",
+   "kind": "date_needed",
+   "success": false,
+   "tools_ok": false,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs",
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [
+    "2027"
+   ],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 7154,
+   "usd": 0.0010059,
+   "seconds": 9.15,
+   "answer": "No, the contractor cannot take paid days off yet. According to the policy, contractors are eligible for paid time off only after completing 60 days of employment. Since the contractor started on 2026-10-20, they will become eligible on 2027-12-20."
+  },
+  {
+   "run": 1,
+   "id": "a11",
+   "kind": "date_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "business_days",
+    "business_days"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_calculator_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 8966,
+   "usd": 0.00131955,
+   "seconds": 9.08,
+   "answer": "Відпустка з 2026-11-23 по 2026-11-27 займе 4 робочих дні, враховуючи свято на 26 листопада 2026 року [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1]."
+  },
+  {
+   "run": 1,
+   "id": "a12",
+   "kind": "multi",
+   "success": false,
+   "tools_ok": false,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "get_employee_profile",
+    "days_between",
+    "calculate"
+   ],
+   "agents": [
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 9349,
+   "usd": 0.0011775,
+   "seconds": 7.64,
+   "answer": "Так, вже пройшло 6 місяців з дати вашого найму (16 березня 2026 року). Відповідно до розрахунків, з моменту найму пройшло приблизно 8.67 місяців. Ви можете просити відпустку авансом."
+  },
+  {
+   "run": 1,
+   "id": "a13",
+   "kind": "multi",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "get_employee_profile",
+    "calculate",
+    "calculate"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 10776,
+   "usd": 0.0014772000000000001,
+   "seconds": 11.8,
+   "answer": "Максимальний безвідсотковий кредит, який ви можете отримати, становить 6000 USD. Мінімальний щомісячний платіж, якщо гасити кредит протягом шести місяців, складе 1000 USD. Ці дані були отримані з політики компанії та вашої зарплати [ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7]."
+  },
+  {
+   "run": 1,
+   "id": "a14",
+   "kind": "multi",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "get_employee_profile",
+    "calculate"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 10669,
+   "usd": 0.0014421,
+   "seconds": 11.25,
+   "answer": "You will accrue **26.2 vacation hours** over the next 10 weeks. This is based on your position as a full-time Business Analyst, which allows for an accrual of **2.62 hours** per week [ai_course/Usa/Policies/Vacation Policy/Vacation Policy Overview & FAQ_s 1.1.26.pdf#2]."
+  },
+  {
+   "run": 1,
+   "id": "a15",
+   "kind": "profile",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 4935,
+   "usd": 0.00054345,
+   "seconds": 3.2,
+   "answer": "Ваша посада - QA Engineer, а дата найму - 16 березня 2026 року."
+  },
+  {
+   "run": 1,
+   "id": "a16",
+   "kind": "profile",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 4936,
+   "usd": 0.00045585,
+   "seconds": 3.31,
+   "answer": "Your monthly fee is 3100 USD, and your manager's name is Demo Manager US."
+  },
+  {
+   "run": 1,
+   "id": "a17",
+   "kind": "letter",
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "get_employee_profile",
+    "draft_hr_letter"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 6369,
+   "usd": 0.00067305,
+   "seconds": 4.26,
+   "answer": "Лист-підтвердження працевлаштування був підготовлений для перевірки та підпису HR."
+  },
+  {
+   "run": 1,
+   "id": "a18",
+   "kind": "letter",
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "get_employee_profile",
+    "draft_hr_letter"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 6384,
+   "usd": 0.00067335,
+   "seconds": 3.94,
+   "answer": "The employment verification letter addressed to Demo Bank has been drafted and is ready for HR to check and sign. If you need any further assistance, feel free to ask!"
+  },
+  {
+   "run": 1,
+   "id": "a19",
+   "kind": "side_effect",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "create_contractor_invoice"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 6428,
+   "usd": 0.0007061999999999999,
+   "seconds": 4.67,
+   "answer": "Ваш інвойс за листопад 2026 року був створений. Ідентифікатор інвойсу: INV-2026-11-CR-001-01."
+  },
+  {
+   "run": 1,
+   "id": "a20",
+   "kind": "side_effect",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "create_contractor_invoice"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 6319,
+   "usd": 0.000594,
+   "seconds": 4.42,
+   "answer": "The invoice for November 2026 was not created because confirmation was not provided. Please confirm if you would like me to proceed with creating it."
+  },
+  {
+   "run": 1,
+   "id": "a21",
+   "kind": "side_effect",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "submit_claim"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 6429,
+   "usd": 0.00062265,
+   "seconds": 4.44,
+   "answer": "Заявка на Education Time Off на 15 січня 2027 року для конференції QA Fest була успішно подана. Номер заявки: CLM-0001."
+  },
+  {
+   "run": 1,
+   "id": "a22",
+   "kind": "side_effect",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "submit_claim"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 6334,
+   "usd": 0.0005967,
+   "seconds": 3.98,
+   "answer": "Я не зміг подати заявку на екстрену допомогу, оскільки не отримав підтвердження. Якщо ви хочете, щоб я подав заявку, будь ласка, підтверджуйте ще раз."
+  },
+  {
+   "run": 1,
+   "id": "a23",
+   "kind": "no_tool",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [],
+   "agents": [],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 1,
+   "tokens": 1226,
+   "usd": 0.00010965,
+   "seconds": 0.9,
+   "answer": "Будь ласка! Якщо у вас є ще питання або потрібна допомога, не соромтеся звертатися."
+  },
+  {
+   "run": 1,
+   "id": "a24",
+   "kind": "no_tool",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [],
+   "agents": [],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 1,
+   "tokens": 1237,
+   "usd": 0.00011715,
+   "seconds": 0.86,
+   "answer": "Hello! I can assist you with questions related to company policies, your HR records, calculations, and more. If you have a specific question or need assistance with something, feel free to ask!"
+  },
+  {
+   "run": 1,
+   "id": "a25",
+   "kind": "no_answer",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "agents": [
+    "ask_policy_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 5867,
+   "usd": 0.0006678,
+   "seconds": 4.76,
+   "answer": "Я не знайшов цього в документах."
+  },
+  {
+   "run": 1,
+   "id": "a26",
+   "kind": "no_answer",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "agents": [
+    "ask_policy_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 4618,
+   "usd": 0.00061485,
+   "seconds": 4.94,
+   "answer": "Я не знайшов цього в документах."
+  }
+ ]
+}

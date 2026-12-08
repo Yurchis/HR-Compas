@@ -1,0 +1,7 @@
+{
+  "_comment": "Fixed demo exchange rates for convert_currency: units of the currency per 1 USD. Not real rates.",
+  "USD": 1.0,
+  "UAH": 41.8,
+  "EUR": 0.92,
+  "CRC": 505.0
+}

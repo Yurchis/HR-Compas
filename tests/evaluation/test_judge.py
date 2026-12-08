@@ -1,4 +1,4 @@
-"""The LLM judge (lesson 9, TODO 4-6), calibration (TODO 5) and the ChatLLM adapter.
+"""The LLM judge, calibration and the ChatLLM adapter.
 
 The live tests ask the real judge (OpenRouter, ~$0.001):
     HR_COMPASS_LIVE=1 python -m pytest tests/evaluation/test_judge.py
@@ -42,7 +42,7 @@ def _claims(*claims: tuple[str, bool]) -> str:
     return json.dumps({"claims": [{"claim": c, "supported": s} for c, s in claims]})
 
 
-# ---------------------------------------------------------------- correctness (TODO 4)
+# ---------------------------------------------------------------- correctness
 
 
 def test_the_judge_sends_the_prompt_question_reference_and_answer_and_parses_a_verdict():
@@ -82,7 +82,7 @@ def test_the_judge_prompt_is_the_calibrated_version():
         judge_prompt("judge-v9", "correct")
 
 
-# ---------------------------------------------------------------- groundedness (TODO 6)
+# ---------------------------------------------------------------- groundedness
 
 
 def test_a_not_found_answer_is_not_judged_and_costs_nothing():
@@ -125,10 +125,10 @@ def test_a_reply_that_is_not_claims_is_a_judge_error():
         judge(FakeChat([json.dumps({"claims": [{"claim": "x"}]})])).grounded("x", True, [PROBATION])
 
 
-# ---------------------------------------------------------------- calibrate (TODO 5)
+# ---------------------------------------------------------------- calibrate
 
 
-def test_calibrate_the_lessons_check_5():
+def test_calibrate_on_five_labelled_answers():
     c = calibrate([True, True, False, True, False], [True, False, False, True, True], list("abcde"))
 
     assert c["agreement"] == pytest.approx(0.6)

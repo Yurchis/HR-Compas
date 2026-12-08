@@ -90,7 +90,7 @@ archive_marker = "/Archive/"         # outdated copies: indexed for hr, never a 
 #     model = "openai/text-embedding-3-large"   # 3072 dims, reads ~8k tokens, ~$0.13 per 1M tokens
 #     dim = 3072
 # Switching the model re-embeds every chunk (each model has its own cache file); check it with
-# `python main.py --no-chat --check` (the retrieval gate) before keeping it.
+# `python main.py run --no-chat --check` (the retrieval gate) before keeping it.
 [embeddings]
 provider = "local"
 model = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"   # 384 dims, reads 128 tokens, uk + en + ru

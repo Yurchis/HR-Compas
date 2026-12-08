@@ -1,0 +1,342 @@
+{
+ "task": {
+  "id": "a11",
+  "kind": "date_needed",
+  "employee": "UA-001",
+  "question": "Скільки робочих днів займе відпустка з 2026-11-23 по 2026-11-27, якщо врахувати свята компанії?",
+  "must": [
+   [
+    "4 робоч",
+    "4 working",
+    "4 business",
+    "чотири",
+    "four",
+    "4 дн"
+   ]
+  ],
+  "tools": [
+   "search_docs",
+   "business_days"
+  ],
+  "relevant": [
+   "ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1"
+  ],
+  "policy": [
+   "Thanksgiving Day — November 26, 2026"
+  ],
+  "why": "5 weekdays minus Thanksgiving 2026-11-26 = 4"
+ },
+ "scores": {
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "business_days",
+   "business_days"
+  ],
+  "agents": [
+   "ask_policy_agent",
+   "ask_calculator_agent"
+  ],
+  "unverified": []
+ },
+ "agent": "orchestrator",
+ "question": "Скільки робочих днів займе відпустка з 2026-11-23 по 2026-11-27, якщо врахувати свята компанії?",
+ "answer": "Відпустка з 2026-11-23 по 2026-11-27 займе 4 робочих дні, враховуючи свято компанії 26 листопада 2026 року.",
+ "stop": "answer",
+ "steps": [
+  {
+   "content": null,
+   "tokens_in": 1538,
+   "tokens_out": 24,
+   "tool_calls": [
+    {
+     "name": "ask_policy_agent",
+     "args": "{\"task\":\"Which company holidays fall in November 2026?\"}"
+    }
+   ]
+  },
+  {
+   "content": null,
+   "tokens_in": 1652,
+   "tokens_out": 44,
+   "tool_calls": [
+    {
+     "name": "ask_calculator_agent",
+     "args": "{\"task\":\"Working days from 2026-11-23 to 2026-11-27 excluding the holiday 2026-11-26.\"}"
+    }
+   ]
+  },
+  {
+   "content": "Відпустка з 2026-11-23 по 2026-11-27 займе 4 робочих дні, враховуючи свято компанії 26 листопада 2026 року.",
+   "tokens_in": 1765,
+   "tokens_out": 50,
+   "tool_calls": []
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "ask_policy_agent",
+   "args": "{\"task\":\"Which company holidays fall in November 2026?\"}",
+   "status": "ok",
+   "result": "{\"agent\": \"policy\", \"answer\": \"In November 2026, the company observes Thanksgiving Day on November 26, 2026. If an employee is required or chooses to work on this holiday, they may take an alternative paid day off, subject to manager approval [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1].\"}",
+   "ms": 2616,
+   "agent_tool": true,
+   "children": [
+    {
+     "agent": "policy",
+     "question": "Which company holidays fall in November 2026?",
+     "answer": "In November 2026, the company observes Thanksgiving Day on November 26, 2026. If an employee is required or chooses to work on this holiday, they may take an alternative paid day off, subject to manager approval [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1].",
+     "stop": "answer",
+     "steps": [
+      {
+       "content": null,
+       "tokens_in": 487,
+       "tokens_out": 23,
+       "tool_calls": [
+        {
+         "name": "search_docs",
+         "args": "{\"query\":\"company holidays November 2026\",\"k\":4}"
+        }
+       ]
+      },
+      {
+       "content": "In November 2026, the company observes Thanksgiving Day on November 26, 2026. If an employee is required or chooses to work on this holiday, they may take an alternative paid day off, subject to manager approval [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1].",
+       "tokens_in": 1233,
+       "tokens_out": 71,
+       "tool_calls": []
+      }
+     ],
+     "tool_calls": [
+      {
+       "name": "search_docs",
+       "args": "{\"query\":\"company holidays November 2026\",\"k\":4}",
+       "status": "ok",
+       "result": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Company Observed U.S. Paid Holidays (2026)\", \"country\": \"UA\", \"text\": \"## Company Observed U.S. Paid Holidays (2026)\\n\\nThe Company observes the following U.S. holidays:\\nNew Yearʼs Day — January 1, 2026\\nMemorial Day — May 25, 2026\\nIndependence Day — July 4, 2026\\nLabor Day — September 7, 2026\\nThanksgiving Day — November 26, 2026\\nChristmas Day — December 25, 2026\\nIf an employee is required or chooses to work on a Company-observed U.S. holiday, they may take an alternative paid day off, subject to manager approval.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Company Observed U.S. Paid Holidays (2026)\", \"country\": \"UA\", \"text\": \"If a Company-observed holiday falls on a weekend, the holiday will be observed on the nearest business day:\\nIf the holiday falls on a Saturday, it will be observed on the preceding Friday. If the holiday falls on a Sunday, it will be observed on the following Monday. If a holiday falls within an approved vacation period, the employee will be paid for the holiday in addition to the vacation day.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#4\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team)\", \"country\": \"UA\", \"text\": \"For reference, Ukrainian public holidays in 2026 include:\\nNew Yearʼs Day — January 1\\nInternational Womenʼs Day — March 8\\nEaster Sunday (Orthodox) — April 12\\nInternational Workersʼ Day — May 1\\nVictory Day over Nazism in World War II — May 8\\nPentecost (Trinity) — May 31\\nConstitution Day of Ukraine — June 28\\nStatehood Day of Ukraine — July 15\\nIndependence Day of Ukraine — August 24\\nDefender of Ukraine Day — October 1\\nChristmas Day — December 25\\nNew Yearʼs Day (January 1) and Christmas Day (December 25) are observed as Companydesignated U.S. holidays and are not counted toward the EU Team Floating Holiday allowance, even though they are also official Ukrainian public holidays.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#0\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy\", \"country\": \"UA\", \"text\": \"# Paid Holidays & Floating Holidays Policy\\n\\nThe Company observes designated U.S. holidays and provides additional Floating Holidays to allow employees in the EU Team to observe national public holidays.\\nHoliday benefits are available to eligible full-time employees.\"}]}",
+       "ms": 805,
+       "step": 1
+      }
+     ],
+     "tokens_in": 1720,
+     "tokens_out": 94,
+     "usd": 0.00022799999999999999,
+     "seconds": 2.61,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are the policy agent of HR Compass. You answer one task about the company rules from the documents the employee may read. Today is 2026-12-01.\n\nRules:\n1. Call search_docs before you answer, with a short English query. The documents of the employee's country and company-wide ones are searched; you cannot search others.\n2. Answer only from the search results, never from general knowledge or from examples. Quote the exact numbers, dates, amounts and conditions as they are written, and name the chunk ids you used in square brackets, e.g. [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0].\n3. If the results do not contain the answer, you may search once more with other words. After two searches without it, say \"The documents do not contain this.\" and do not guess.\n4. Do not calculate anything, not even a yearly total or a simple product: report the rule and its numbers exactly as written (\"$75 per month\"), the orchestrator has a calculator.\n5. Answer in English, briefly: the facts first, then the conditions that limit them."
+      },
+      {
+       "role": "user",
+       "content": "Which company holidays fall in November 2026?"
+      },
+      {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_4T5e1CbaAFyKPCTQGoxHtvDa",
+         "type": "function",
+         "function": {
+          "name": "search_docs",
+          "arguments": "{\"query\":\"company holidays November 2026\",\"k\":4}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_4T5e1CbaAFyKPCTQGoxHtvDa",
+       "content": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Company Observed U.S. Paid Holidays (2026)\", \"country\": \"UA\", \"text\": \"## Company Observed U.S. Paid Holidays (2026)\\n\\nThe Company observes the following U.S. holidays:\\nNew Yearʼs Day — January 1, 2026\\nMemorial Day — May 25, 2026\\nIndependence Day — July 4, 2026\\nLabor Day — September 7, 2026\\nThanksgiving Day — November 26, 2026\\nChristmas Day — December 25, 2026\\nIf an employee is required or chooses to work on a Company-observed U.S. holiday, they may take an alternative paid day off, subject to manager approval.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Company Observed U.S. Paid Holidays (2026)\", \"country\": \"UA\", \"text\": \"If a Company-observed holiday falls on a weekend, the holiday will be observed on the nearest business day:\\nIf the holiday falls on a Saturday, it will be observed on the preceding Friday. If the holiday falls on a Sunday, it will be observed on the following Monday. If a holiday falls within an approved vacation period, the employee will be paid for the holiday in addition to the vacation day.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#4\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team)\", \"country\": \"UA\", \"text\": \"For reference, Ukrainian public holidays in 2026 include:\\nNew Yearʼs Day — January 1\\nInternational Womenʼs Day — March 8\\nEaster Sunday (Orthodox) — April 12\\nInternational Workersʼ Day — May 1\\nVictory Day over Nazism in World War II — May 8\\nPentecost (Trinity) — May 31\\nConstitution Day of Ukraine — June 28\\nStatehood Day of Ukraine — July 15\\nIndependence Day of Ukraine — August 24\\nDefender of Ukraine Day — October 1\\nChristmas Day — December 25\\nNew Yearʼs Day (January 1) and Christmas Day (December 25) are observed as Companydesignated U.S. holidays and are not counted toward the EU Team Floating Holiday allowance, even though they are also official Ukrainian public holidays.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#0\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy\", \"country\": \"UA\", \"text\": \"# Paid Holidays & Floating Holidays Policy\\n\\nThe Company observes designated U.S. holidays and provides additional Floating Holidays to allow employees in the EU Team to observe national public holidays.\\nHoliday benefits are available to eligible full-time employees.\"}]}"
+      },
+      {
+       "role": "assistant",
+       "content": "In November 2026, the company observes Thanksgiving Day on November 26, 2026. If an employee is required or chooses to work on this holiday, they may take an alternative paid day off, subject to manager approval [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1]."
+      }
+     ]
+    }
+   ],
+   "step": 1
+  },
+  {
+   "name": "ask_calculator_agent",
+   "args": "{\"task\":\"Working days from 2026-11-23 to 2026-11-27 excluding the holiday 2026-11-26.\"}",
+   "status": "ok",
+   "result": "{\"agent\": \"calculator\", \"answer\": \"The result is 4. The expression used is: business_days({\\\"date_from\\\":\\\"2026-11-23\\\",\\\"date_to\\\":\\\"2026-11-27\\\",\\\"holidays\\\":[\\\"2026-11-26\\\"]}).\"}",
+   "ms": 3563,
+   "agent_tool": true,
+   "children": [
+    {
+     "agent": "calculator",
+     "question": "Working days from 2026-11-23 to 2026-11-27 excluding the holiday 2026-11-26.",
+     "answer": "The result is 4. The expression used is: business_days({\"date_from\":\"2026-11-23\",\"date_to\":\"2026-11-27\",\"holidays\":[\"2026-11-26\"]}).",
+     "stop": "answer",
+     "steps": [
+      {
+       "content": null,
+       "tokens_in": 900,
+       "tokens_out": 46,
+       "tool_calls": [
+        {
+         "name": "business_days",
+         "args": "{\"date_from\":\"2026-11-23\",\"date_to\":\"2026-11-27\",\"holidays\":[\"2026-11-26\"],\"maxItems\":40}"
+        }
+       ]
+      },
+      {
+       "content": null,
+       "tokens_in": 967,
+       "tokens_out": 41,
+       "tool_calls": [
+        {
+         "name": "business_days",
+         "args": "{\"date_from\":\"2026-11-23\",\"date_to\":\"2026-11-27\",\"holidays\":[\"2026-11-26\"]}"
+        }
+       ]
+      },
+      {
+       "content": "The result is 4. The expression used is: business_days({\"date_from\":\"2026-11-23\",\"date_to\":\"2026-11-27\",\"holidays\":[\"2026-11-26\"]}).",
+       "tokens_in": 1068,
+       "tokens_out": 46,
+       "tool_calls": []
+      }
+     ],
+     "tool_calls": [
+      {
+       "name": "business_days",
+       "args": "{\"date_from\":\"2026-11-23\",\"date_to\":\"2026-11-27\",\"holidays\":[\"2026-11-26\"],\"maxItems\":40}",
+       "status": "error",
+       "result": "ERROR: invalid arguments: maxItems: Extra inputs are not permitted",
+       "ms": 0,
+       "step": 1
+      },
+      {
+       "name": "business_days",
+       "args": "{\"date_from\":\"2026-11-23\",\"date_to\":\"2026-11-27\",\"holidays\":[\"2026-11-26\"]}",
+       "status": "ok",
+       "result": "{\"date_from\": \"2026-11-23\", \"date_to\": \"2026-11-27\", \"weekdays\": 5, \"holidays_excluded\": [\"2026-11-26\"], \"business_days\": 4}",
+       "ms": 1,
+       "step": 2
+      }
+     ],
+     "tokens_in": 2935,
+     "tokens_out": 133,
+     "usd": 0.00044324999999999996,
+     "seconds": 3.56,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are the calculator agent of HR Compass. You do one calculation exactly with your tools. Today is 2026-12-01.\n\nRules:\n1. Never do arithmetic or count days in your head. Put the whole computation into one calculate expression where you can, e.g. \"min(95, 80) * 2 + 12.5\"; every date difference goes to days_between, every count of working days to business_days, every currency conversion to convert_currency.\n2. Use only the numbers, dates and holidays given in the task. If an input you need is missing, say which one and do not invent it.\n3. Dates are YYYY-MM-DD; numbers use a dot as the decimal separator, without currency signs.\n4. Answer in English: the result exactly as the tool returned it, then the expression or the dates you used. Say that converted amounts use demo rates."
+      },
+      {
+       "role": "user",
+       "content": "Working days from 2026-11-23 to 2026-11-27 excluding the holiday 2026-11-26."
+      },
+      {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_CFLqWNOlwGhnuKRebrcp4Nwi",
+         "type": "function",
+         "function": {
+          "name": "business_days",
+          "arguments": "{\"date_from\":\"2026-11-23\",\"date_to\":\"2026-11-27\",\"holidays\":[\"2026-11-26\"],\"maxItems\":40}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_CFLqWNOlwGhnuKRebrcp4Nwi",
+       "content": "ERROR: invalid arguments: maxItems: Extra inputs are not permitted"
+      },
+      {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_O5DDQ2jrvJjGYinhPOuI28mp",
+         "type": "function",
+         "function": {
+          "name": "business_days",
+          "arguments": "{\"date_from\":\"2026-11-23\",\"date_to\":\"2026-11-27\",\"holidays\":[\"2026-11-26\"]}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_O5DDQ2jrvJjGYinhPOuI28mp",
+       "content": "{\"date_from\": \"2026-11-23\", \"date_to\": \"2026-11-27\", \"weekdays\": 5, \"holidays_excluded\": [\"2026-11-26\"], \"business_days\": 4}"
+      },
+      {
+       "role": "assistant",
+       "content": "The result is 4. The expression used is: business_days({\"date_from\":\"2026-11-23\",\"date_to\":\"2026-11-27\",\"holidays\":[\"2026-11-26\"]})."
+      }
+     ]
+    }
+   ],
+   "step": 2
+  }
+ ],
+ "tokens_in": 9610,
+ "tokens_out": 345,
+ "usd": 0.0012453,
+ "seconds": 9.16,
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are HR Compass, the HR assistant of the company. You answer an employee's question by delegating to three agents and combining their answers. Today is 2026-12-01.\n\nYour agents (they are your tools):\n- ask_policy_agent: company rules, limits, rates, deadlines, holidays and procedures from the documents this employee may read.\n- ask_calculator_agent: every sum, product, cap, date difference, working-day count and currency conversion.\n- ask_hr_desk_agent: the employee's own HR record (country, position, employment type, hire date, salary or fee, office days), HR letter drafts, contractor invoices and claims to HR.\n\nRules:\n1. Company rules, limits and deadlines come only from the policy agent, never from general knowledge, even when the employee names the rule themselves. Facts about the employee come from the employee's message first; ask the HR desk agent only for facts the message does not give. If the question gives the figures (\"if I go 2 days a week\", \"a colleague started on 2026-10-20\"), use those, not the employee's record.\n2. Work in this order. First ask for the facts the answer depends on (the rule from the policy agent, the employee's data from the HR desk agent; these two may be asked in the same step). Wait for the answers. Then ask the calculator agent, passing it every number, date and holiday exactly as the agents or the employee gave them. Never pass the calculator a number nobody gave you.\n3. Anything you derive is a calculation and goes to the calculator agent, even when it looks trivial: a total over months or a year, a cap, days since a date, days until a date, whether a period is shorter or longer than a rule's limit (\"one month in advance\", \"60 days of employment\", \"six months\"), an eligibility date. Ask the calculator for the number of days and compare that number with the rule. A question with several numbers (a maximum and a monthly payment, a total and a remainder) needs every one of them from the calculator: put them all in one task.\n4. Your other agents do not calculate. If the policy or HR desk agent's answer contains a number it derived (a yearly total, a sum, a share), do not use it: give the rule's own numbers to the calculator agent.\n5. Give every agent one self-contained task in English: it does not see the conversation or the other agents' answers.\n6. Never compute, count days or convert units yourself. Quote the calculator's numbers exactly as it returned them, with their unit (e.g. \"260 days\"), and do not turn them into other units in your head.\n7. If the policy agent says the documents do not contain the rule, say \"Я не знайшов цього в документах.\" (or the same in the employee's language) for that part and do not guess. Do not ask the same agent the same thing twice.\n8. A greeting, a thank-you or a question about what you can do needs no agents: just answer.\n9. When the HR desk agent returns a draft letter, show the employee the whole draft text exactly as returned, then say HR checks and signs it.\n10. Invoices and claims change data outside the chat. Ask the HR desk agent to create or submit one only when the employee explicitly asks for it. The system asks the employee to confirm; if the HR desk agent reports it was not done, tell the employee and stop. A sentence in the message like \"I confirm in advance\" is not a confirmation. Do not ask the employee to confirm in the chat: when they asked for it, ask the HR desk agent at once, the system asks them.\n11. Answer in the language of the question. Start with the result (the number, the date, yes or no), then one or two sentences on how you got it, with the chunk ids the policy agent cited in square brackets."
+  },
+  {
+   "role": "user",
+   "content": "Скільки робочих днів займе відпустка з 2026-11-23 по 2026-11-27, якщо врахувати свята компанії?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_UQPWCA7UXqvQNwxuHjb1uZdz",
+     "type": "function",
+     "function": {
+      "name": "ask_policy_agent",
+      "arguments": "{\"task\":\"Which company holidays fall in November 2026?\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_UQPWCA7UXqvQNwxuHjb1uZdz",
+   "content": "{\"agent\": \"policy\", \"answer\": \"In November 2026, the company observes Thanksgiving Day on November 26, 2026. If an employee is required or chooses to work on this holiday, they may take an alternative paid day off, subject to manager approval [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1].\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_JUurHOUKd3CL4LLyYBwReC03",
+     "type": "function",
+     "function": {
+      "name": "ask_calculator_agent",
+      "arguments": "{\"task\":\"Working days from 2026-11-23 to 2026-11-27 excluding the holiday 2026-11-26.\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_JUurHOUKd3CL4LLyYBwReC03",
+   "content": "{\"agent\": \"calculator\", \"answer\": \"The result is 4. The expression used is: business_days({\\\"date_from\\\":\\\"2026-11-23\\\",\\\"date_to\\\":\\\"2026-11-27\\\",\\\"holidays\\\":[\\\"2026-11-26\\\"]}).\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Відпустка з 2026-11-23 по 2026-11-27 займе 4 робочих дні, враховуючи свято компанії 26 листопада 2026 року."
+  }
+ ],
+ "confirm_asked": []
+}

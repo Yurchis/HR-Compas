@@ -22,6 +22,13 @@ Thumbs.db
 # Temporary
 *.log
 evals/results/tmp/
+# Eval traces: only the runs REPORT.md and README cite are in git (the final run of each part, the first run of
+# Part F, the runs of the tables); the traces of every other run, and the demo invoices / claims, stay local.
+# Agents (REPORT Part C):
+evals/agents/results/traces/*
+!evals/agents/results/traces/team-sv4-tv2-gpt-4o-mini-x3/
+!evals/agents/results/traces/single-sv4-tv2-gpt-4o-mini-x3/
+evals/agents/outbox/
 
 # Embeddings: the downloaded models and the vector caches (derived, rebuilt by `hr-compass index`)
 .models/
@@ -43,3 +50,20 @@ data/data_clean/*
 # Source PDF handbooks: the real company name and the CEO's name (anonymised in data/raw/).
 # Needed only locally for scripts/split_handbook.py.
 data/*.pdf
+
+# MCP (REPORT Parts D and F): the traces of the MCP eval; the demo invoices / claims of `mcp ask` stay local
+evals/mcp/results/traces/*
+!evals/mcp/results/traces/mcp-sv4-gpt-4o-mini/
+!evals/mcp/results/traces/mcp-sv5-gpt-4o-mini/
+evals/mcp/outbox/
+
+# Agentic RAG: what the assistant remembers about people (personal data) and demo claims stay local; the traces of
+# the cited runs are in git (REPORT Part E: sv4 x3; Part F: the first run sv5, the final sv6 x3, f11, the scenarios)
+data/memory/
+evals/agentic/results/traces/*
+!evals/agentic/results/traces/sv4-gpt-4o-mini-x3/
+!evals/agentic/results/traces/sv6-gpt-4o-mini-x3/
+!evals/agentic/results/traces/tasks-sv5-gpt-4o-mini/
+!evals/agentic/results/traces/tasks-sv6-gpt-4o-mini-x3/
+!evals/agentic/results/traces/tasks-sv6-gpt-4o-mini-f11-x3/
+evals/agentic/outbox/

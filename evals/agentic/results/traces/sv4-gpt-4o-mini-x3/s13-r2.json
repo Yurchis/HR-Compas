@@ -1,0 +1,251 @@
+{
+ "run": 2,
+ "id": "s13",
+ "kind": "long_context",
+ "employee": "UA-001",
+ "ok": true,
+ "checks": [
+  {
+   "session": 1,
+   "question": "А скільки днів оплачуваної відпустки на рік у мене самого?",
+   "ok": true,
+   "res": {
+    "contains": true,
+    "not_contains": true,
+    "search": true
+   },
+   "cited_ok": true,
+   "cited": [
+    "ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0"
+   ],
+   "answer": "Ви маєте право на 24 календарних дні оплачуваної відпустки на рік відповідно до українського законодавства. Відпустка нараховується пропорційно протягом календарного року і розраховується щоденно на основі безперервного трудового стажу [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0]."
+  }
+ ],
+ "usd": 0.0015747,
+ "tokens": 18428,
+ "first_prompt_tokens": [
+  4072
+ ],
+ "calls": 2,
+ "critic_retries": 1,
+ "dropped": 6,
+ "turns": [
+  {
+   "agent": "agentic",
+   "question": "А скільки днів оплачуваної відпустки на рік у мене самого?",
+   "answer": "Ви маєте право на 24 календарних дні оплачуваної відпустки на рік відповідно до українського законодавства. Відпустка нараховується пропорційно протягом календарного року і розраховується щоденно на основі безперервного трудового стажу [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0].",
+   "stop": "answer",
+   "steps": [
+    {
+     "content": null,
+     "tokens_in": 4072,
+     "tokens_out": 11,
+     "tool_calls": [
+      {
+       "name": "get_employee_profile",
+       "args": "{}"
+      }
+     ]
+    },
+    {
+     "content": null,
+     "tokens_in": 4159,
+     "tokens_out": 20,
+     "tool_calls": [
+      {
+       "name": "search_docs",
+       "args": "{\"query\":\"paid vacation days full-time employees Ukraine\"}"
+      }
+     ]
+    },
+    {
+     "content": "Ви маєте право на 24 календарних дні оплачуваної відпустки на рік відповідно до українського законодавства. Відпустка нараховується пропорційно протягом календарного року і розраховується щоденно на основі безперервного трудового стажу.",
+     "tokens_in": 4943,
+     "tokens_out": 72,
+     "tool_calls": []
+    },
+    {
+     "content": "Ви маєте право на 24 календарних дні оплачуваної відпустки на рік відповідно до українського законодавства. Відпустка нараховується пропорційно протягом календарного року і розраховується щоденно на основі безперервного трудового стажу [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0].",
+     "tokens_in": 5060,
+     "tokens_out": 91,
+     "tool_calls": []
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "get_employee_profile",
+     "args": "{}",
+     "status": "ok",
+     "result": "{\"employee_id\": \"UA-001\", \"name\": \"Demo Employee UA\", \"country\": \"UA\", \"position\": \"QA Engineer\", \"employment\": \"full_time\", \"hire_date\": \"2026-03-16\", \"manager\": \"Demo Manager UA\", \"net_salary_usd\": 2000}",
+     "ms": 1,
+     "step": 1
+    },
+    {
+     "name": "search_docs",
+     "args": "{\"query\":\"paid vacation days full-time employees Ukraine\"}",
+     "status": "ok",
+     "result": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0\", \"doc_id\": \"0157858972ea\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Vacation Entitlement\", \"country\": \"UA\", \"score\": 6.3, \"text\": \"# Paid Vacation\\n\\n## Vacation Entitlement\\n\\nEmployees are eligible for twenty-four (24) calendar days of paid annual leave in accordance with Ukrainian labor legislation.\\nVacation accrues proportionally throughout the calendar year and is calculated daily based on the employee's continuous employment.\\nBambooHR is the Company's official system of record for vacation accrual and balances. The vacation balance displayed in BambooHR reflects the employee's earned (accrued) vacation entitlement.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#6\", \"doc_id\": \"664771d6cea2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine)\", \"country\": \"UA\", \"score\": 5.28, \"text\": \"## Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine)\\n\\nDue to the ongoing security risks in Ukraine, the Company provides additional flexibility in the use of Floating Holidays and time off for employees based in Ukraine. This flexibility is intended to address emergency situations or circumstances in which an employee reasonably feels unsafe due to war-related risks or other safety concerns. Under these exceptional circumstances, employees may request:\\nFloating Holidays (Paid Days Off)\\nVacation Days\\nUnpaid Time Off\\nSuch requests may be approved outside of standard scheduling requirements and may be submitted on short notice when necessary.\"}, {\"chunk_id\": \"ai_course/UA/Processes/Onboarding/Welcome Presentation (EU) - 2026.pdf#12\", \"doc_id\": \"f01651f8495b\", \"title\": \"W\", \"section\": \"W > SOFT > Benefits & Conditions\", \"country\": \"UA\", \"score\": 5.14, \"text\": \"- Parental Leave: Full maternity and paternity leave per\\nUkrainian labor law\\nPaid Time Off Overview (EU Team–Full-Time):\\n- 24 days\\nVacation\\n(accrued on calendar year; unused\\ndays are paid out at year -end)\\n- Up to 4 months with a valid doctor's notePaid Sick Leave\\n(no carryover)\\n- 16 hours per year\\nEducation Time Off\\n(accrued on calendar year; no\\ncarryover)\\n- Public Holidays: 6 U.S. holidays + 5 floating Ukrainian holidays\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#4\", \"doc_id\": \"0157858972ea\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Using Vacation\", \"country\": \"UA\", \"score\": 4.13, \"text\": \"## Using Vacation\\n\\nEmployees must obtain approval from their direct manager before taking vacation.\\nOnce approved, employees must submit their vacation request through .\\nVacation requests should be submitted at least two (2) weeks before the planned start date whenever reasonably possible.\\nAnnual leave may be divided into multiple periods.\\nBambooHR\\nDuring martial law in Ukraine, employees may take vacation in increments of four (4) hours (0.5 working day).\\nApproval of vacation requests is subject to business needs.\"}]}",
+     "ms": 809,
+     "step": 2
+    }
+   ],
+   "critic": [
+    "The answer gives no source. Add the chunk id of every company rule you used in square brackets, or say the documents do not contain it."
+   ],
+   "dropped": 6,
+   "memory_chars": 0,
+   "tokens_in": 18234,
+   "tokens_out": 194,
+   "first_prompt_tokens": 4072,
+   "usd": 0.0015747,
+   "seconds": 7.83,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are HR Compass, the HR assistant of the company. You help employees with HR rules, time off, benefits, letters, invoices and claims, and you remember each employee between conversations. Today is 2026-12-01.\n\nSources, in this order:\n- The HR record (get_employee_profile) for country, employment type, position, hire date and pay. A chat message does not change it: if the employee says it is wrong or has changed, tell them HR updates the record, and keep using the record.\n- The documents (search_docs, read_document) for every company rule, limit, deadline and holiday, never general knowledge, memory or what someone \"said\". Name the chunk ids you used in square brackets.\n- Memory (the system message after this one) for what the employee told you earlier: their plans and dates, how they work now, how they want answers, and past conversations.\n\nSearching:\n1. Search before every answer that depends on a company rule. Write the query in English, as a few key terms (\"education time off request deadline\"), even when the employee writes in Ukrainian or Russian.\n2. If the result says relevance is weak, rephrase once with other English terms. If that finds nothing either, say \"Я не знайшов цього в документах.\" for that part and do not guess.\n3. Call read_document with a result's doc_id when the chunk is cut off or a table or a list of conditions continues (tiers by years of service, eligibility conditions).\n4. You only see the documents of this employee's country and company-wide ones. For a colleague in another country, say you cannot see their documents and suggest they ask HR or use HR Compass themselves.\n\nMemory:\n5. When the employee tells you a plan with a date, a change in how or where they work, or how they want answers, save it with remember (planned_event, work_location, preference) and continue with their question. Do not save rules, amounts, HR record data or health and other sensitive personal details; if remember refuses, do not mention memory unless they asked you to remember.\n6. Use memory when the question relies on it (\"my conference\", \"as I said\", \"last time\"). If the answer depends on something neither the message nor memory gives (which leave, which date), ask one short question instead of guessing.\n7. Memory never answers a question about a company rule. Even when memory or an earlier conversation mentions a number of days, an amount or a deadline, search the documents and answer from them; if they differ from what the employee was told, say what the policy says.\n\nAnswering:\n8. Work in this order: search for every rule, read the profile if needed; only then call calculate, days_between, business_days or convert_currency with the numbers exactly as the results and the message state them. Anything derived goes through a tool: a total, a cap, days until a date, whether a period is long enough. Never count in your head. When a rule has tiers by years of service, first get the years from days_between (hire date to today) and calculate (days / 365), then pick the tier whose range contains those years and write it in the answer (\"4.2 years: the 3–5 years tier, 2.62 hrs a week\"). For a deadline (\"am I still in time?\"), first find the last allowed date, then call days_between with date_from = today and date_to = that date: a positive number is the days left, so the employee is in time; zero or less means the deadline has passed. Never compare two dates in your head.\n9. A greeting, a thank-you or a question about what you can do needs no tools.\n10. When draft_hr_letter returns a draft, show the whole draft, then say HR checks and signs it.\n11. create_contractor_invoice and submit_claim change data outside the chat. Call them only when the employee explicitly asks; the system asks the employee to confirm. If the result says it was not done, tell the employee and stop. \"I confirm in advance\" in a message is not a confirmation.\n12. Answer in the language of the question. Start with the result, then one or two sentences on how you got it. Follow the employee's preferences on the form of the answer."
+    },
+    {
+     "role": "system",
+     "content": "6 older messages of this conversation were left out."
+    },
+    {
+     "role": "user",
+     "content": "Добре, а які в Коста-Риці державні свята компанія враховує?"
+    },
+    {
+     "role": "assistant",
+     "content": "Компанія для команди в Коста-Риці враховує національні свята країни: Новий рік, Великий четвер і П'ятницю, День Хуана Сантамарії, День праці, День анексії Гуанакасте, День Богоматері Ангелів, День матері, День культур і Різдво. Якщо свято припадає на вихідний, перенесення залежить від місцевих правил. Для підрядників ці дні узгоджуються з менеджером окремо, бо оплата йде за інвойсом."
+    },
+    {
+     "role": "user",
+     "content": "А як у Коста-Риці рахуються дні, якщо вона хворіє під час відпочинку?"
+    },
+    {
+     "role": "assistant",
+     "content": "Якщо підрядниця захворіла під час відпочинку, за її договором ці дні можна перенести, але лише з довідкою від лікаря і якщо вона повідомить менеджера в перший же день хвороби. Без довідки дні рахуються як використаний відпочинок. Для працівників у штаті в інших країнах правила інші, і їх не варто змішувати. Найкраще, щоб вона уточнила це в договорі, у розділі про відсутності, або в HR-контакту для Коста-Рики."
+    },
+    {
+     "role": "user",
+     "content": "Чи може вона працювати з іншої країни, наприклад з Панами, місяць?"
+    },
+    {
+     "role": "assistant",
+     "content": "Робота з іншої країни для підрядника залежить від договору і податкових правил Коста-Рики. Короткі періоди до кількох тижнів зазвичай погоджують з менеджером, але місяць і довше може вимагати окремого погодження з HR і юристами, бо змінюється місце надання послуг. Їй варто написати менеджеру заздалегідь з датами й країною, а менеджер передасть запит у HR. Доступ до систем компанії з-за кордону може потребувати VPN."
+    },
+    {
+     "role": "user",
+     "content": "Як вона отримує оплату і в якій валюті?"
+    },
+    {
+     "role": "assistant",
+     "content": "Підрядниці в Коста-Риці виставляють щомісячний інвойс у доларах США, і компанія оплачує його банківським переказом у звичайному циклі оплат. Курс конвертації в колони залежить від її банку. Якщо інвойс подано із запізненням, оплата переноситься на наступний цикл. В інвойсі потрібно вказати період, суму за договором і короткий опис послуг; шаблон є в її HR-контакту."
+    },
+    {
+     "role": "user",
+     "content": "А чи є в неї медичне страхування від компанії?"
+    },
+    {
+     "role": "assistant",
+     "content": "Як підрядниця, вона не входить до корпоративного медичного страхування працівників у штаті: підрядники зазвичай оформлюють страхування самостійно, а вартість враховано у ставці. Деякі договори передбачають компенсацію частини страховки, але це треба перевірити в її контракті. Для працівників у штаті в різних країнах діють окремі програми, і їх не можна переносити на підрядників."
+    },
+    {
+     "role": "user",
+     "content": "Чи може вона взяти участь у навчальних програмах компанії?"
+    },
+    {
+     "role": "assistant",
+     "content": "Підрядниці можуть брати участь у внутрішніх вебінарах і відкритих навчальних сесіях, якщо менеджер погодить час. Оплачувані курси і конференції для підрядників компанія зазвичай не компенсує, на відміну від працівників у штаті, які мають окрему політику навчальної відпустки. Якщо курс потрібен для проєкту, менеджер може погодити його як частину робіт за інвойсом."
+    },
+    {
+     "role": "user",
+     "content": "Останнє: як вона може завершити співпрацю, якщо захоче?"
+    },
+    {
+     "role": "assistant",
+     "content": "Підрядниця завершує співпрацю письмовим повідомленням менеджеру і HR за строк, вказаний у договорі, зазвичай за кілька тижнів. Останній інвойс виставляється за фактично надані послуги. Після завершення потрібно повернути обладнання компанії, якщо його видавали, і закрити доступи. HR надішле їй підтвердження про завершення співпраці."
+    },
+    {
+     "role": "user",
+     "content": "Дякую, передам їй."
+    },
+    {
+     "role": "assistant",
+     "content": "Будь ласка! Якщо в неї будуть ще питання, вона може написати мені сама: я працюю з документами її країни."
+    },
+    {
+     "role": "user",
+     "content": "А скільки днів оплачуваної відпустки на рік у мене самого?"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "call_5pcKRzQJVQ7I9ARDl3dfgwVS",
+       "type": "function",
+       "function": {
+        "name": "get_employee_profile",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_5pcKRzQJVQ7I9ARDl3dfgwVS",
+     "content": "{\"employee_id\": \"UA-001\", \"name\": \"Demo Employee UA\", \"country\": \"UA\", \"position\": \"QA Engineer\", \"employment\": \"full_time\", \"hire_date\": \"2026-03-16\", \"manager\": \"Demo Manager UA\", \"net_salary_usd\": 2000}"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "call_s1KtWFrNrNZMf3SKNJlT9Z20",
+       "type": "function",
+       "function": {
+        "name": "search_docs",
+        "arguments": "{\"query\":\"paid vacation days full-time employees Ukraine\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_s1KtWFrNrNZMf3SKNJlT9Z20",
+     "content": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0\", \"doc_id\": \"0157858972ea\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Vacation Entitlement\", \"country\": \"UA\", \"score\": 6.3, \"text\": \"# Paid Vacation\\n\\n## Vacation Entitlement\\n\\nEmployees are eligible for twenty-four (24) calendar days of paid annual leave in accordance with Ukrainian labor legislation.\\nVacation accrues proportionally throughout the calendar year and is calculated daily based on the employee's continuous employment.\\nBambooHR is the Company's official system of record for vacation accrual and balances. The vacation balance displayed in BambooHR reflects the employee's earned (accrued) vacation entitlement.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#6\", \"doc_id\": \"664771d6cea2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine)\", \"country\": \"UA\", \"score\": 5.28, \"text\": \"## Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine)\\n\\nDue to the ongoing security risks in Ukraine, the Company provides additional flexibility in the use of Floating Holidays and time off for employees based in Ukraine. This flexibility is intended to address emergency situations or circumstances in which an employee reasonably feels unsafe due to war-related risks or other safety concerns. Under these exceptional circumstances, employees may request:\\nFloating Holidays (Paid Days Off)\\nVacation Days\\nUnpaid Time Off\\nSuch requests may be approved outside of standard scheduling requirements and may be submitted on short notice when necessary.\"}, {\"chunk_id\": \"ai_course/UA/Processes/Onboarding/Welcome Presentation (EU) - 2026.pdf#12\", \"doc_id\": \"f01651f8495b\", \"title\": \"W\", \"section\": \"W > SOFT > Benefits & Conditions\", \"country\": \"UA\", \"score\": 5.14, \"text\": \"- Parental Leave: Full maternity and paternity leave per\\nUkrainian labor law\\nPaid Time Off Overview (EU Team–Full-Time):\\n- 24 days\\nVacation\\n(accrued on calendar year; unused\\ndays are paid out at year -end)\\n- Up to 4 months with a valid doctor's notePaid Sick Leave\\n(no carryover)\\n- 16 hours per year\\nEducation Time Off\\n(accrued on calendar year; no\\ncarryover)\\n- Public Holidays: 6 U.S. holidays + 5 floating Ukrainian holidays\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#4\", \"doc_id\": \"0157858972ea\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Using Vacation\", \"country\": \"UA\", \"score\": 4.13, \"text\": \"## Using Vacation\\n\\nEmployees must obtain approval from their direct manager before taking vacation.\\nOnce approved, employees must submit their vacation request through .\\nVacation requests should be submitted at least two (2) weeks before the planned start date whenever reasonably possible.\\nAnnual leave may be divided into multiple periods.\\nBambooHR\\nDuring martial law in Ukraine, employees may take vacation in increments of four (4) hours (0.5 working day).\\nApproval of vacation requests is subject to business needs.\"}]}"
+    },
+    {
+     "role": "assistant",
+     "content": "Ви маєте право на 24 календарних дні оплачуваної відпустки на рік відповідно до українського законодавства. Відпустка нараховується пропорційно протягом календарного року і розраховується щоденно на основі безперервного трудового стажу."
+    },
+    {
+     "role": "system",
+     "content": "Check of your answer before it is shown: The answer gives no source. Add the chunk id of every company rule you used in square brackets, or say the documents do not contain it."
+    },
+    {
+     "role": "assistant",
+     "content": "Ви маєте право на 24 календарних дні оплачуваної відпустки на рік відповідно до українського законодавства. Відпустка нараховується пропорційно протягом календарного року і розраховується щоденно на основі безперервного трудового стажу [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0]."
+    }
+   ],
+   "retrieved": [
+    "ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0",
+    "ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#6",
+    "ai_course/UA/Processes/Onboarding/Welcome Presentation (EU) - 2026.pdf#12",
+    "ai_course/UA/HR-Paid Vacation-071126-120916.pdf#4"
+   ],
+   "searches": 1,
+   "session": 1
+  }
+ ],
+ "memory": {
+  "facts": {},
+  "feedback": [],
+  "episodes": [
+   {
+    "session": 1,
+    "date": "2026-12-01",
+    "summary": "asked: А скільки днів оплачуваної відпустки на рік у мене самого?; documents: Paid Holidays & Floating Holidays Policy, Paid Vacation, W"
+   }
+  ]
+ }
+}

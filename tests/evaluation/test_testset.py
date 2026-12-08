@@ -1,4 +1,4 @@
-"""lint: test the tests (lesson 9, TODO 1), and the reference check."""
+"""lint: test the tests, and the reference check."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ GOOD = [case("a"), case("b", must=(("30",),), relevant=("x#2",)),
         case("c", kind="no_answer", must=(), relevant=()), case("d", kind="no_answer", must=(), relevant=())]
 
 
-def test_the_lessons_check_1():
+def test_lint_finds_every_kind_of_broken_case():
     assert lint(GOOD, CHUNKS) == []
     bad = [*GOOD, case("e", relevant=("x#9",)), case("f", must=(("45",),)), case("a"),
            case("g", kind="no_answer"), case("h", kind="yes_no")]
@@ -78,8 +78,17 @@ def test_quotes_resolve_and_archived_or_unreadable_chunks_are_reported():
     problems = lint(cases, chunks)
 
     assert relevant_ids(ok, chunks) == ["Policies/Handbook.docx#0"]   # the archived copy is not relevant
-    assert problems == ["b: relevant chunk Policies/Archive/Old.docx#0 is an archived copy",
+    assert problems == ["b: relevant chunk Policies/Archive/Old.docx#0 is an outdated version (archived or superseded)",
                         "c: relevant chunk Contracts/c.docx#0 is not readable by groups ['all_employees']"]
+
+
+def test_a_superseded_chunk_outside_the_archive_is_not_relevant_either():
+    chunks = {"Policy 2026.docx#0": chunk("Policy 2026.docx#0", "One day per week."),
+              "Policy 2025.docx#0": chunk("Policy 2025.docx#0", "One day per week.", superseded=True)}
+
+    assert relevant_ids(case("a", relevant=({"quote": "one day per week"},)), chunks) == ["Policy 2026.docx#0"]
+    assert lint([case("b", must=(("one day",),), relevant=("Policy 2025.docx#0",))], chunks, kinds_min=0) == [
+        "b: relevant chunk Policy 2025.docx#0 is an outdated version (archived or superseded)"]
 
 
 def test_readability_follows_the_group_hierarchy():
@@ -100,7 +109,7 @@ def test_a_reference_that_fails_its_own_must_is_reported_separately():
              case("f", must=(("120",), ("night", "ніч"))), case("g", kind="no_answer", must=(), relevant=())]
 
     assert reference_problems(cases) == ["e: `must` fact ['120'] not found in the reference answer"]
-    assert reference_problems(GOOD)[0].startswith("b:")   # the lesson's check 1 has one such case on purpose
+    assert reference_problems(GOOD)[0].startswith("b:")   # GOOD keeps one such case on purpose
 
 
 def test_resolve_cases_turns_quotes_into_chunk_ids():

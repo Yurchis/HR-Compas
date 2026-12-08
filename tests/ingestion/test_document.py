@@ -88,6 +88,7 @@ def test_chunk_records_carry_everything_retrieval_needs():
         "section": "Q3 Budget Summary > Headcount", "access": ["finance"], "doc_hash": "d" * 64, "chunk_index": 1,
         "n_tokens": 6, "text": "Headcount is 312.", "pipeline_version": PIPELINE_VERSION,
         "ingested_at": "2026-11-12T10:00:00+00:00", "effective": "2026-10-05", "country": "UA",
+        "superseded": False,   # set by the dedup step at the end of the run, which sees the whole folder
     }
     json.dumps([r.to_dict() for r in records])  # JSON-ready
 

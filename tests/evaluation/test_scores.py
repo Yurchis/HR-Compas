@@ -1,4 +1,4 @@
-"""evaluation.domain.scores: deterministic answer scores, run metrics, stability, the gate (lesson 9)."""
+"""evaluation.domain.scores: deterministic answer scores, run metrics, stability, the gate."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def result(found=True, answer="120 EUR per night.", cited=("x#1",)) -> dict:
 NO_ANSWER = case(kind="no_answer", must=(), relevant=())
 
 
-# ---------------------------------------------------------------- the lesson's check 2
+# ---------------------------------------------------------------- the basic scores
 
 
 def test_a_good_answer_passes() -> None:
@@ -57,7 +57,7 @@ def test_abstaining_on_a_no_answer_case_passes_and_answering_it_fails() -> None:
     assert s["abstain"] is False and not s["pass"]
 
 
-# ---------------------------------------------------------------- beyond the lesson
+# ---------------------------------------------------------------- edge cases
 
 
 def test_every_must_group_needs_one_option() -> None:
@@ -104,12 +104,12 @@ def test_aggregate_over_a_run() -> None:
     assert m["failed"] == ["b", "d"] and "judge" not in m
 
 
-# ---------------------------------------------------------------- stability (TODO 3)
+# ---------------------------------------------------------------- stability
 
 P, F = {"pass": True}, {"pass": False}
 
 
-def test_stability_the_lessons_check_3() -> None:
+def test_stability_over_three_runs() -> None:
     st = stability([[P, P, F], [P, F, F], [P, P, F]], [case("a"), case("b"), case("c")])
 
     assert st["rates"] == {"a": 1.0, "b": pytest.approx(2 / 3), "c": 0.0}
@@ -138,12 +138,12 @@ def test_no_runs() -> None:
     assert stability([], [case("a")]) == {"pass_at_1": None, "pass_all": None, "flaky": [], "rates": {}}
 
 
-# ---------------------------------------------------------------- the gate (TODO 7)
+# ---------------------------------------------------------------- the gate
 
 BASE = {"pass": 0.90, "facts": 0.90, "abstain": 1.0, "false_abstain": 0.03, "grounded": 0.95, "failed": ["q09"]}
 
 
-def test_gate_the_lessons_check_7() -> None:
+def test_gate_against_the_baseline() -> None:
     same = {"pass": 0.87, "facts": 0.92, "abstain": 1.0, "false_abstain": 0.06, "grounded": 0.95, "failed": ["q09"]}
     assert gate(same, BASE) == []
 

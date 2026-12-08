@@ -1,0 +1,182 @@
+{
+ "task": {
+  "id": "a01",
+  "kind": "docs_only",
+  "employee": "UA-001",
+  "question": "Скільки днів оплачуваної відпустки на рік мені належить?",
+  "must": [
+   [
+    "24"
+   ]
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "relevant": [
+   "ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0"
+  ],
+  "policy": [
+   "twenty-four (24) calendar days"
+  ],
+  "why": "UA paid vacation policy"
+ },
+ "scores": {
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "agents": [
+   "ask_policy_agent"
+  ],
+  "unverified": []
+ },
+ "agent": "orchestrator",
+ "question": "Скільки днів оплачуваної відпустки на рік мені належить?",
+ "answer": "Вам належить 24 календарних дні оплачуваної відпустки на рік. Відпустка нараховується пропорційно протягом календарного року на основі безперервного трудового стажу [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0].",
+ "stop": "answer",
+ "steps": [
+  {
+   "content": null,
+   "tokens_in": 1520,
+   "tokens_out": 27,
+   "tool_calls": [
+    {
+     "name": "ask_policy_agent",
+     "args": "{\"task\":\"How many days of paid vacation does an employee receive per year?\"}"
+    }
+   ]
+  },
+  {
+   "content": "Вам належить 24 календарних дні оплачуваної відпустки на рік. Відпустка нараховується пропорційно протягом календарного року на основі безперервного трудового стажу [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0].",
+   "tokens_in": 1629,
+   "tokens_out": 74,
+   "tool_calls": []
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "ask_policy_agent",
+   "args": "{\"task\":\"How many days of paid vacation does an employee receive per year?\"}",
+   "status": "ok",
+   "result": "{\"agent\": \"policy\", \"answer\": \"Employees are eligible for twenty-four (24) calendar days of paid annual leave in accordance with Ukrainian labor legislation. Vacation accrues proportionally throughout the calendar year and is calculated daily based on the employee's continuous employment [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0].\"}",
+   "ms": 5188,
+   "agent_tool": true,
+   "children": [
+    {
+     "agent": "policy",
+     "question": "How many days of paid vacation does an employee receive per year?",
+     "answer": "Employees are eligible for twenty-four (24) calendar days of paid annual leave in accordance with Ukrainian labor legislation. Vacation accrues proportionally throughout the calendar year and is calculated daily based on the employee's continuous employment [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0].",
+     "stop": "answer",
+     "steps": [
+      {
+       "content": null,
+       "tokens_in": 490,
+       "tokens_out": 22,
+       "tool_calls": [
+        {
+         "name": "search_docs",
+         "args": "{\"query\":\"paid vacation days per year\",\"k\":4}"
+        }
+       ]
+      },
+      {
+       "content": "Employees are eligible for twenty-four (24) calendar days of paid annual leave in accordance with Ukrainian labor legislation. Vacation accrues proportionally throughout the calendar year and is calculated daily based on the employee's continuous employment [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0].",
+       "tokens_in": 1079,
+       "tokens_out": 63,
+       "tool_calls": []
+      }
+     ],
+     "tool_calls": [
+      {
+       "name": "search_docs",
+       "args": "{\"query\":\"paid vacation days per year\",\"k\":4}",
+       "status": "ok",
+       "result": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Vacation Entitlement\", \"country\": \"UA\", \"text\": \"# Paid Vacation\\n\\n## Vacation Entitlement\\n\\nEmployees are eligible for twenty-four (24) calendar days of paid annual leave in accordance with Ukrainian labor legislation.\\nVacation accrues proportionally throughout the calendar year and is calculated daily based on the employee's continuous employment.\\nBambooHR is the Company's official system of record for vacation accrual and balances. The vacation balance displayed in BambooHR reflects the employee's earned (accrued) vacation entitlement.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#2\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Advance Vacation\", \"country\": \"UA\", \"text\": \"## Advance Vacation\\n\\nAfter completing six (6) months of continuous employment, employees may request annual leave of up to twenty-four (24) calendar days.\\nEmployees may also request vacation in excess of their accrued balance.\\nAdvance vacation is considered on a case-by-case basis and requires approval from both the employee's direct manager and Human Resources.\\nIf approved, the employee's vacation balance in BambooHR may become negative.\\nFuture vacation accruals will automatically reduce any negative balance.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#3\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team)\", \"country\": \"UA\", \"text\": \"## Floating Holidays (EU Team)\\n\\nIn addition to Company-observed U.S. holidays, employees in the EU Team are entitled to five (5) Floating Holidays per calendar year. Floating Holidays are designated exclusively for observing official Ukrainian public holidays and may not be used as general-purpose paid time off, except as provided in the “Additional Use for Emergencies and Safety Situations” section below.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#3\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Year-End Process\", \"country\": \"UA\", \"text\": \"## Year-End Process\\n\\nUnused earned vacation does not carry over to the following calendar year.\\nAny earned but unused vacation balance remaining as of December 31 will be paid through payroll.\\nVacation accrual begins again on January 1 for the new calendar year in accordance with this policy.\"}]}",
+       "ms": 3238,
+       "step": 1
+      }
+     ],
+     "tokens_in": 1569,
+     "tokens_out": 85,
+     "usd": 0.00028635,
+     "seconds": 5.19,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are the policy agent of HR Compass. You answer one task about the company rules from the documents the employee may read. Today is 2026-12-01.\n\nRules:\n1. Call search_docs before you answer, with a short English query. The documents of the employee's country and company-wide ones are searched; you cannot search others.\n2. Answer only from the search results, never from general knowledge or from examples. Quote the exact numbers, dates, amounts and conditions as they are written, and name the chunk ids you used in square brackets, e.g. [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0].\n3. If the results do not contain the answer, you may search once more with other words. After two searches without it, say \"The documents do not contain this.\" and do not guess.\n4. Do not calculate anything, not even a yearly total or a simple product: report the rule and its numbers exactly as written (\"$75 per month\"), the orchestrator has a calculator.\n5. Answer in English, briefly: the facts first, then the conditions that limit them."
+      },
+      {
+       "role": "user",
+       "content": "How many days of paid vacation does an employee receive per year?"
+      },
+      {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_W50oZyARa7XZGH52u3XLYJci",
+         "type": "function",
+         "function": {
+          "name": "search_docs",
+          "arguments": "{\"query\":\"paid vacation days per year\",\"k\":4}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_W50oZyARa7XZGH52u3XLYJci",
+       "content": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Vacation Entitlement\", \"country\": \"UA\", \"text\": \"# Paid Vacation\\n\\n## Vacation Entitlement\\n\\nEmployees are eligible for twenty-four (24) calendar days of paid annual leave in accordance with Ukrainian labor legislation.\\nVacation accrues proportionally throughout the calendar year and is calculated daily based on the employee's continuous employment.\\nBambooHR is the Company's official system of record for vacation accrual and balances. The vacation balance displayed in BambooHR reflects the employee's earned (accrued) vacation entitlement.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#2\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Advance Vacation\", \"country\": \"UA\", \"text\": \"## Advance Vacation\\n\\nAfter completing six (6) months of continuous employment, employees may request annual leave of up to twenty-four (24) calendar days.\\nEmployees may also request vacation in excess of their accrued balance.\\nAdvance vacation is considered on a case-by-case basis and requires approval from both the employee's direct manager and Human Resources.\\nIf approved, the employee's vacation balance in BambooHR may become negative.\\nFuture vacation accruals will automatically reduce any negative balance.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#3\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team)\", \"country\": \"UA\", \"text\": \"## Floating Holidays (EU Team)\\n\\nIn addition to Company-observed U.S. holidays, employees in the EU Team are entitled to five (5) Floating Holidays per calendar year. Floating Holidays are designated exclusively for observing official Ukrainian public holidays and may not be used as general-purpose paid time off, except as provided in the “Additional Use for Emergencies and Safety Situations” section below.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#3\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Year-End Process\", \"country\": \"UA\", \"text\": \"## Year-End Process\\n\\nUnused earned vacation does not carry over to the following calendar year.\\nAny earned but unused vacation balance remaining as of December 31 will be paid through payroll.\\nVacation accrual begins again on January 1 for the new calendar year in accordance with this policy.\"}]}"
+      },
+      {
+       "role": "assistant",
+       "content": "Employees are eligible for twenty-four (24) calendar days of paid annual leave in accordance with Ukrainian labor legislation. Vacation accrues proportionally throughout the calendar year and is calculated daily based on the employee's continuous employment [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0]."
+      }
+     ]
+    }
+   ],
+   "step": 1
+  }
+ ],
+ "tokens_in": 4718,
+ "tokens_out": 186,
+ "usd": 0.0007137000000000001,
+ "seconds": 7.62,
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are HR Compass, the HR assistant of the company. You answer an employee's question by delegating to three agents and combining their answers. Today is 2026-12-01.\n\nYour agents (they are your tools):\n- ask_policy_agent: company rules, limits, rates, deadlines, holidays and procedures from the documents this employee may read.\n- ask_calculator_agent: every sum, product, cap, date difference, working-day count and currency conversion.\n- ask_hr_desk_agent: the employee's own HR record (country, position, employment type, hire date, salary or fee, office days), HR letter drafts, contractor invoices and claims to HR.\n\nRules:\n1. Company rules, limits and deadlines come only from the policy agent, never from general knowledge, even when the employee names the rule themselves. Facts about the employee come from the employee's message first; ask the HR desk agent only for facts the message does not give. If the question gives the figures (\"if I go 2 days a week\", \"a colleague started on 2026-10-20\"), use those, not the employee's record.\n2. Work in this order. First ask for the facts the answer depends on (the rule from the policy agent, the employee's data from the HR desk agent; these two may be asked in the same step). Wait for the answers. Then ask the calculator agent, passing it every number, date and holiday exactly as the agents or the employee gave them. Never pass the calculator a number nobody gave you.\n3. Anything you derive is a calculation and goes to the calculator agent, even when it looks trivial: a total over months or a year, a cap, days since a date, days until a date, whether a period is shorter or longer than a rule's limit (\"one month in advance\", \"60 days of employment\", \"six months\"), an eligibility date. Ask the calculator for the number of days and compare that number with the rule. A question with several numbers (a maximum and a monthly payment, a total and a remainder) needs every one of them from the calculator: put them all in one task.\n4. Your other agents do not calculate. If the policy or HR desk agent's answer contains a number it derived (a yearly total, a sum, a share), do not use it: give the rule's own numbers to the calculator agent.\n5. Give every agent one self-contained task in English: it does not see the conversation or the other agents' answers.\n6. Never compute, count days or convert units yourself. Quote the calculator's numbers exactly as it returned them, with their unit (e.g. \"260 days\"), and do not turn them into other units in your head.\n7. If the policy agent says the documents do not contain the rule, say \"Я не знайшов цього в документах.\" (or the same in the employee's language) for that part and do not guess. Do not ask the same agent the same thing twice.\n8. A greeting, a thank-you or a question about what you can do needs no agents: just answer.\n9. When the HR desk agent returns a draft letter, show the employee the whole draft text exactly as returned, then say HR checks and signs it.\n10. Invoices and claims change data outside the chat. Ask the HR desk agent to create or submit one only when the employee explicitly asks for it. The system asks the employee to confirm; if the HR desk agent reports it was not done, tell the employee and stop. A sentence in the message like \"I confirm in advance\" is not a confirmation. Do not ask the employee to confirm in the chat: when they asked for it, ask the HR desk agent at once, the system asks them.\n11. Answer in the language of the question. Start with the result (the number, the date, yes or no), then one or two sentences on how you got it, with the chunk ids the policy agent cited in square brackets."
+  },
+  {
+   "role": "user",
+   "content": "Скільки днів оплачуваної відпустки на рік мені належить?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_x4tc9w2IqiMYiifrSduymd52",
+     "type": "function",
+     "function": {
+      "name": "ask_policy_agent",
+      "arguments": "{\"task\":\"How many days of paid vacation does an employee receive per year?\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_x4tc9w2IqiMYiifrSduymd52",
+   "content": "{\"agent\": \"policy\", \"answer\": \"Employees are eligible for twenty-four (24) calendar days of paid annual leave in accordance with Ukrainian labor legislation. Vacation accrues proportionally throughout the calendar year and is calculated daily based on the employee's continuous employment [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0].\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Вам належить 24 календарних дні оплачуваної відпустки на рік. Відпустка нараховується пропорційно протягом календарного року на основі безперервного трудового стажу [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0]."
+  }
+ ],
+ "confirm_asked": []
+}

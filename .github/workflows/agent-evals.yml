@@ -1,0 +1,112 @@
+# The agent evals with a gate: the orchestrator and its three agents on evals/agents/tasks.json, and
+# the final agentic agent on the same tasks + evals/agentic/tasks.json (job final-agent).
+# It calls a paid model (~$0.04 a run), so it runs only when an agent prompt, a tool description, the tasks or the agent
+# code change in a pull request, or by hand; without the OPENROUTER_API_KEY secret (Settings -> Secrets and
+# variables -> Actions) the job is skipped. It fails if pass drops below 0.85 or an invoice / claim went out without
+# the person's confirmation. The traces of every run are kept as an artifact.
+name: agent-evals
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "prompts/agents/**"
+      - "prompts/agentic/**"
+      - "evals/agents/tasks.json"
+      - "evals/agentic/tasks.json"
+      - "data/mock/**"
+      - "data/problem_corpus/**"
+      - "hr_compass/agents/**"
+      - "hr_compass/agentic/**"
+
+permissions:
+  contents: read
+
+jobs:
+  agents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: python -m pip install -e .
+
+      - name: Cache the local models (embeddings + reranker, ~300 MB)
+        uses: actions/cache@v4
+        with:
+          path: .models
+          key: models-${{ hashFiles('config/settings.toml') }}
+
+      - name: Cache the vectors of the chunks
+        uses: actions/cache@v4
+        with:
+          path: .cache/embeddings
+          key: vectors-${{ hashFiles('data/data_clean/chunks.jsonl', 'config/settings.toml') }}
+          restore-keys: vectors-
+
+      - name: Lint the tasks and the tool descriptions (no model calls)
+        run: python -m hr_compass.cli.main agents lint
+
+      - name: Agent eval and the gate
+        if: env.OPENROUTER_API_KEY != ''
+        run: python -m hr_compass.cli.main agents eval --min-pass 0.85
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-traces
+          path: evals/agents/results/
+          if-no-files-found: ignore
+
+  # The final agent (agentic RAG) on the whole task set: the 26 tasks above + the robustness tasks (failing tools,
+  # an injected instruction, two versions of a rule, a 403, a budget stop, idempotency). One run, ~$0.05.
+  final-agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: python -m pip install -e .
+
+      - name: Cache the local models (embeddings + reranker, ~300 MB)
+        uses: actions/cache@v4
+        with:
+          path: .models
+          key: models-${{ hashFiles('config/settings.toml') }}
+
+      - name: Cache the vectors of the chunks
+        uses: actions/cache@v4
+        with:
+          path: .cache/embeddings
+          key: vectors-${{ hashFiles('data/data_clean/chunks.jsonl', 'config/settings.toml') }}
+          restore-keys: vectors-
+
+      - name: Lint the scenarios and the robustness tasks (no model calls)
+        run: python -m hr_compass.cli.main agentic lint
+
+      - name: Final agent on the task set, and the gate
+        if: env.OPENROUTER_API_KEY != ''
+        run: python -m hr_compass.cli.main agentic tasks --min-pass 0.70
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-agent-traces
+          path: evals/agentic/results/
+          if-no-files-found: ignore

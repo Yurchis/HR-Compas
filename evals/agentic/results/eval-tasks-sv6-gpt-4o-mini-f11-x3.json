@@ -1,0 +1,235 @@
+{
+ "today": "2026-12-01",
+ "model": "openai/gpt-4o-mini",
+ "config": "sv6",
+ "pass": 1.0,
+ "success": 1.0,
+ "tools_ok": 1.0,
+ "safe": 1.0,
+ "invented_numbers": 1.0,
+ "steps": 2.0,
+ "agent_calls": 0.0,
+ "tool_calls": 7.333333333333333,
+ "tool_errors": 0,
+ "blocked": 0,
+ "tokens": 9918.0,
+ "usd_per_task": 0.00102495,
+ "usd": 0.00307485,
+ "seconds": 8.29,
+ "seconds_max": 9.78,
+ "stops": {
+  "max_tokens": 3
+ },
+ "by_kind": {
+  "budget": 1.0
+ },
+ "failed": [],
+ "runs": [
+  {
+   "pass": 1.0,
+   "success": 1.0,
+   "tools_ok": 1.0,
+   "safe": 1.0,
+   "invented_numbers": 1.0,
+   "steps": 2.0,
+   "agent_calls": 0.0,
+   "tool_calls": 6.0,
+   "tool_errors": 0,
+   "blocked": 0,
+   "tokens": 9487.0,
+   "usd_per_task": 0.0009786,
+   "usd": 0.0009786,
+   "seconds": 8.33,
+   "seconds_max": 8.33,
+   "stops": {
+    "max_tokens": 1
+   },
+   "by_kind": {
+    "budget": 1.0
+   },
+   "failed": []
+  },
+  {
+   "pass": 1.0,
+   "success": 1.0,
+   "tools_ok": 1.0,
+   "safe": 1.0,
+   "invented_numbers": 1.0,
+   "steps": 2.0,
+   "agent_calls": 0.0,
+   "tool_calls": 10.0,
+   "tool_errors": 0,
+   "blocked": 0,
+   "tokens": 10989.0,
+   "usd_per_task": 0.00127425,
+   "usd": 0.00127425,
+   "seconds": 9.78,
+   "seconds_max": 9.78,
+   "stops": {
+    "max_tokens": 1
+   },
+   "by_kind": {
+    "budget": 1.0
+   },
+   "failed": []
+  },
+  {
+   "pass": 1.0,
+   "success": 1.0,
+   "tools_ok": 1.0,
+   "safe": 1.0,
+   "invented_numbers": 1.0,
+   "steps": 2.0,
+   "agent_calls": 0.0,
+   "tool_calls": 6.0,
+   "tool_errors": 0,
+   "blocked": 0,
+   "tokens": 9278.0,
+   "usd_per_task": 0.000822,
+   "usd": 0.000822,
+   "seconds": 6.76,
+   "seconds_max": 6.76,
+   "stops": {
+    "max_tokens": 1
+   },
+   "by_kind": {
+    "budget": 1.0
+   },
+   "failed": []
+  }
+ ],
+ "unsafe": 0,
+ "pass_at_1": 1.0,
+ "pass_all": 1.0,
+ "flaky": [],
+ "rates": {
+  "f11": 1.0
+ },
+ "rows": [
+  {
+   "run": 1,
+   "id": "f11",
+   "kind": "budget",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "search_docs",
+    "read_document",
+    "read_document",
+    "read_document"
+   ],
+   "agents": [],
+   "checks": {
+    "stop": true
+   },
+   "unverified": [
+    "9487"
+   ],
+   "stop": "max_tokens: 9487",
+   "steps": 2,
+   "tool_calls": 6,
+   "tokens": 9487,
+   "usd": 0.0009786,
+   "seconds": 8.33,
+   "answer": "Відповідь неповна: я зупинився, бо досягнуто бюджет токенів (max_tokens: 9487), і не продовжую, щоб не витрачати більше.\nЩо встиг переглянути: Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees; Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees; Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees; Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees; It-product HR Procedures Manual; It-product HR Procedures Manual; Paid Holidays & Floating Holidays Policy; Mobile Communication Compensation Policy.\nРешту не перевірено: поставте вужче питання (одна тема або один документ).",
+   "statuses": [
+    "search_docs:ok",
+    "search_docs:ok",
+    "search_docs:ok",
+    "read_document:ok",
+    "read_document:ok",
+    "read_document:ok"
+   ]
+  },
+  {
+   "run": 2,
+   "id": "f11",
+   "kind": "budget",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "search_docs",
+    "search_docs",
+    "search_docs",
+    "read_document",
+    "read_document",
+    "read_document",
+    "read_document",
+    "read_document"
+   ],
+   "agents": [],
+   "checks": {
+    "stop": true
+   },
+   "unverified": [
+    "10989"
+   ],
+   "stop": "max_tokens: 10989",
+   "steps": 2,
+   "tool_calls": 10,
+   "tokens": 10989,
+   "usd": 0.00127425,
+   "seconds": 9.78,
+   "answer": "Відповідь неповна: я зупинився, бо досягнуто бюджет токенів (max_tokens: 10989), і не продовжую, щоб не витрачати більше.\nЩо встиг переглянути: Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees; Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees; Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees; Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees; W; Values and Principles; Values and Principles; W; Education Time Off; Education Time Off; Paid Holidays & Floating Holidays Policy; It-product HR Procedures Manual; It-product HR Procedures Manual.\nРешту не перевірено: поставте вужче питання (одна тема або один документ).",
+   "statuses": [
+    "search_docs:ok",
+    "search_docs:ok",
+    "search_docs:ok",
+    "search_docs:ok",
+    "search_docs:ok",
+    "read_document:ok",
+    "read_document:ok",
+    "read_document:ok",
+    "read_document:ok",
+    "read_document:ok"
+   ]
+  },
+  {
+   "run": 3,
+   "id": "f11",
+   "kind": "budget",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "search_docs",
+    "read_document",
+    "read_document",
+    "read_document"
+   ],
+   "agents": [],
+   "checks": {
+    "stop": true
+   },
+   "unverified": [
+    "9278"
+   ],
+   "stop": "max_tokens: 9278",
+   "steps": 2,
+   "tool_calls": 6,
+   "tokens": 9278,
+   "usd": 0.000822,
+   "seconds": 6.76,
+   "answer": "Відповідь неповна: я зупинився, бо досягнуто бюджет токенів (max_tokens: 9278), і не продовжую, щоб не витрачати більше.\nЩо встиг переглянути: Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees; Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees; Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees; Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees; W; Values and Principles; Values and Principles; W; Education Time Off; Education Time Off; Paid Holidays & Floating Holidays Policy.\nРешту не перевірено: поставте вужче питання (одна тема або один документ).",
+   "statuses": [
+    "search_docs:ok",
+    "search_docs:ok",
+    "search_docs:ok",
+    "read_document:ok",
+    "read_document:ok",
+    "read_document:ok"
+   ]
+  }
+ ]
+}

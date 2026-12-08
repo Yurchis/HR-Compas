@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 
 import pytest
 
@@ -72,6 +73,29 @@ def test_rebuilding_replaces_the_collection():
 def test_the_database_filter_applies_access_hierarchy_and_country(vector, groups, country, expected):
     assert set(ids(vector.search(q("anything", groups, k=20, country=country)))) == expected
     assert vector.count(POLICY.expand(groups), country) == len(expected)
+
+
+OUTDATED = [chunk("Archive/handbook-2025#0", "Remote work only after one year of service.", country="USA",
+                  access=("hr",), superseded=True),
+            chunk("handbook-2026#0", "Remote work one day per week from the start.", country="USA", access=("hr",))]
+
+
+@pytest.mark.parametrize("make", [lambda: QdrantRetriever(OUTDATED + CHUNKS, KeywordEmbedder(), DIM),
+                                  lambda: Bm25Retriever(OUTDATED + CHUNKS)], ids=["vector", "bm25"])
+def test_a_superseded_version_is_never_retrieved_for_an_answer_but_can_be_asked_for(make):
+    retriever = make()   # with the other chunks as background: BM25 gives no word of a 2-chunk corpus a positive idf
+    query = q("remote work after one year or from the start", ["hr"], k=10)   # words of both versions
+
+    current = ids(retriever.search(query))
+    every = ids(retriever.search(replace(query, current_only=False)))
+
+    assert "handbook-2026#0" in current and "Archive/handbook-2025#0" not in current
+    assert {"handbook-2026#0", "Archive/handbook-2025#0"} <= set(every)
+
+
+def test_the_access_count_still_sees_superseded_chunks():
+    """`hr-compass index` checks access over every indexed chunk, outdated ones included."""
+    assert QdrantRetriever(OUTDATED, KeywordEmbedder(), DIM).count(POLICY.expand(["hr"])) == 2
 
 
 # ---------------------------------------------------------------- BM25

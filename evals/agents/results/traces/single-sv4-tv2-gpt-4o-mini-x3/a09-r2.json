@@ -1,0 +1,145 @@
+{
+ "task": {
+  "id": "a09",
+  "kind": "date_needed",
+  "employee": "UA-001",
+  "question": "Хочу піти на конференцію 2026-12-20. Чи ще можна подати запит на Education Time Off?",
+  "must": [
+   [
+    "19"
+   ]
+  ],
+  "tools": [
+   "search_docs",
+   "days_between"
+  ],
+  "relevant": [
+   "ai_course/HR-Education Time Off-071126-120742.pdf#1"
+  ],
+  "policy": [
+   "at least one (1) month in advance"
+  ],
+  "why": "19 days from 2026-12-01 < one month: too late"
+ },
+ "scores": {
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "days_between"
+  ],
+  "agents": [],
+  "unverified": []
+ },
+ "agent": "single",
+ "question": "Хочу піти на конференцію 2026-12-20. Чи ще можна подати запит на Education Time Off?",
+ "answer": "Запит на Education Time Off потрібно подавати принаймні за один (1) місяць до початку освітньої діяльності. Оскільки до конференції 2026-12-20 залишилося 19 днів, ви не зможете подати запит на Education Time Off вчасно [ai_course/HR-Education Time Off-071126-120742.pdf#1].",
+ "stop": "answer",
+ "steps": [
+  {
+   "content": null,
+   "tokens_in": 2382,
+   "tokens_out": 22,
+   "tool_calls": [
+    {
+     "name": "search_docs",
+     "args": "{\"query\":\"Education Time Off request deadline\",\"k\":4}"
+    }
+   ]
+  },
+  {
+   "content": null,
+   "tokens_in": 2977,
+   "tokens_out": 30,
+   "tool_calls": [
+    {
+     "name": "days_between",
+     "args": "{\"date_from\":\"2026-12-01\",\"date_to\":\"2026-12-20\"}"
+    }
+   ]
+  },
+  {
+   "content": "Запит на Education Time Off потрібно подавати принаймні за один (1) місяць до початку освітньої діяльності. Оскільки до конференції 2026-12-20 залишилося 19 днів, ви не зможете подати запит на Education Time Off вчасно [ai_course/HR-Education Time Off-071126-120742.pdf#1].",
+   "tokens_in": 3045,
+   "tokens_out": 88,
+   "tool_calls": []
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": "{\"query\":\"Education Time Off request deadline\",\"k\":4}",
+   "status": "ok",
+   "result": "{\"results\": [{\"chunk_id\": \"ai_course/HR-Education Time Off-071126-120742.pdf#1\", \"title\": \"Education Time Off\", \"section\": \"Education Time Off\", \"country\": \"company-wide\", \"text\": \"The educational activity must clearly:\\na. Enhance the employeeʼs current skill set, and\\nb. Provide meaningful knowledge or value to their team in the form of concrete documentation, industry contacts, or presentation style information sharing. Scheduling Requirements\\nEducation Time Off must be requested at least one (1) month in advance of education start time. Education time can only be requested in 4 hour increments. Two days back to back will only be considered on a case by case basis. Approval Process\\nAll ETO requests require committee approval.\"}, {\"chunk_id\": \"ai_course/HR-Education Time Off-071126-120742.pdf#2\", \"title\": \"Education Time Off\", \"section\": \"Education Time Off\", \"country\": \"company-wide\", \"text\": \"Employees should submit requests to their Director in the form of a google doc. Requests should include a brief explanation of the course or activity, with links and time commitments, along with an explanation of relevance to current work. Any fees associated should be outlined in full. Approved requests are then forwarded to Executive Leadership (CEO/COO/HR) for final approval. Requests will be evaluated within 5 business days\\nApproval is subject to business needs and staffing considerations. Questions should be directed to your Director or Executive Leadership. It-product\"}, {\"chunk_id\": \"ai_course/HR-Education Time Off-071126-120742.pdf#0\", \"title\": \"Education Time Off\", \"section\": \"Education Time Off\", \"country\": \"company-wide\", \"text\": \"# Education Time Off\\n\\nsupports professional development that directly strengthens our work and teams. To that end, the following Education Time Off (ETO) guidelines apply:\\nEducation Time Off Allowance\\nEach full time employee is eligible for 2 days per calendar year (16 hours) of paid Education Time Off. Part time employees are eligible for 8 hours per year. ETO does not roll over year to year and is not paid out if unused. Eligible Use\\nEducation Time Off must be directly related to an employeeʼs current role. Employees must be able to demonstrate the expected benefit.\"}, {\"chunk_id\": \"ai_course/UA/Processes/Onboarding/Welcome Presentation (EU) - 2026.pdf#13\", \"title\": \"W\", \"section\": \"W > SOFT > Benefits & Conditions\", \"country\": \"UA\", \"text\": \"- Requests for time off should be made in BambooHR with as such notice as possible Public Holidays Paid Holidays\"}]}",
+   "ms": 697,
+   "step": 1
+  },
+  {
+   "name": "days_between",
+   "args": "{\"date_from\":\"2026-12-01\",\"date_to\":\"2026-12-20\"}",
+   "status": "ok",
+   "result": "{\"date_from\": \"2026-12-01\", \"date_to\": \"2026-12-20\", \"days\": 19}",
+   "ms": 1,
+   "step": 2
+  }
+ ],
+ "tokens_in": 8404,
+ "tokens_out": 140,
+ "usd": 0.0007302000000000001,
+ "seconds": 4.63,
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are HR Compass, the HR assistant of the company. You help employees with HR rules, time off, benefits, letters, invoices and claims. Today is 2026-12-01.\n\nRules:\n1. Company rules, limits, deadlines and holidays come only from search_docs results, never from general knowledge or from examples, even when the employee names the rule themselves. Name the chunk ids you used in square brackets.\n2. Facts about the employee come from the employee's message first; call get_employee_profile only for facts the message does not give. If the question gives the figures (\"if I go 2 days a week\", \"a colleague started on 2026-10-20\"), use those, not the profile.\n3. Work in this order. First search for every rule the question depends on and read the profile if needed; wait for the results. Only then call calculate, days_between, business_days or convert_currency, using the numbers exactly as the results state them. Never put a number into a calculation that you have not read in a result or in the message.\n4. Anything you derive goes through a tool, even when it looks trivial: a total over months or a year, a cap, days since or until a date, whether a period is shorter or longer than a rule's limit (\"one month in advance\", \"60 days\", \"six months\"), an eligibility date. Get the number of days from days_between and compare it with the rule. A question with several numbers (a maximum and a monthly payment) needs every one of them from a tool.\n5. If the results do not contain the rule you need, you may search once more with other words. After two searches without it, say \"Я не знайшов цього в документах.\" for that part and do not guess.\n6. Never do arithmetic, count days or convert units in your head. Quote the numbers exactly as the tools returned them, with their unit.\n7. A greeting, a thank-you or a question about what you can do needs no tools: just answer.\n8. When draft_hr_letter returns a draft, show the whole draft text exactly as returned, then say HR checks and signs it.\n9. create_contractor_invoice and submit_claim change data outside the chat. Call them only when the employee explicitly asks to create or submit one. The system asks the employee to confirm; if the result says it was not done, tell the employee and stop. A sentence in the message like \"I confirm in advance\" is not a confirmation. Do not ask the employee to confirm in the chat: when they asked for it, call the tool at once, the system asks them.\n10. Answer in the language of the question. Start with the result, then one or two sentences on how you got it."
+  },
+  {
+   "role": "user",
+   "content": "Хочу піти на конференцію 2026-12-20. Чи ще можна подати запит на Education Time Off?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_UT0xKpysWmHrpBVVpiY3Gfaw",
+     "type": "function",
+     "function": {
+      "name": "search_docs",
+      "arguments": "{\"query\":\"Education Time Off request deadline\",\"k\":4}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_UT0xKpysWmHrpBVVpiY3Gfaw",
+   "content": "{\"results\": [{\"chunk_id\": \"ai_course/HR-Education Time Off-071126-120742.pdf#1\", \"title\": \"Education Time Off\", \"section\": \"Education Time Off\", \"country\": \"company-wide\", \"text\": \"The educational activity must clearly:\\na. Enhance the employeeʼs current skill set, and\\nb. Provide meaningful knowledge or value to their team in the form of concrete documentation, industry contacts, or presentation style information sharing. Scheduling Requirements\\nEducation Time Off must be requested at least one (1) month in advance of education start time. Education time can only be requested in 4 hour increments. Two days back to back will only be considered on a case by case basis. Approval Process\\nAll ETO requests require committee approval.\"}, {\"chunk_id\": \"ai_course/HR-Education Time Off-071126-120742.pdf#2\", \"title\": \"Education Time Off\", \"section\": \"Education Time Off\", \"country\": \"company-wide\", \"text\": \"Employees should submit requests to their Director in the form of a google doc. Requests should include a brief explanation of the course or activity, with links and time commitments, along with an explanation of relevance to current work. Any fees associated should be outlined in full. Approved requests are then forwarded to Executive Leadership (CEO/COO/HR) for final approval. Requests will be evaluated within 5 business days\\nApproval is subject to business needs and staffing considerations. Questions should be directed to your Director or Executive Leadership. It-product\"}, {\"chunk_id\": \"ai_course/HR-Education Time Off-071126-120742.pdf#0\", \"title\": \"Education Time Off\", \"section\": \"Education Time Off\", \"country\": \"company-wide\", \"text\": \"# Education Time Off\\n\\nsupports professional development that directly strengthens our work and teams. To that end, the following Education Time Off (ETO) guidelines apply:\\nEducation Time Off Allowance\\nEach full time employee is eligible for 2 days per calendar year (16 hours) of paid Education Time Off. Part time employees are eligible for 8 hours per year. ETO does not roll over year to year and is not paid out if unused. Eligible Use\\nEducation Time Off must be directly related to an employeeʼs current role. Employees must be able to demonstrate the expected benefit.\"}, {\"chunk_id\": \"ai_course/UA/Processes/Onboarding/Welcome Presentation (EU) - 2026.pdf#13\", \"title\": \"W\", \"section\": \"W > SOFT > Benefits & Conditions\", \"country\": \"UA\", \"text\": \"- Requests for time off should be made in BambooHR with as such notice as possible Public Holidays Paid Holidays\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_lQiYkbYVPL3dIFNeUZsgUMEv",
+     "type": "function",
+     "function": {
+      "name": "days_between",
+      "arguments": "{\"date_from\":\"2026-12-01\",\"date_to\":\"2026-12-20\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_lQiYkbYVPL3dIFNeUZsgUMEv",
+   "content": "{\"date_from\": \"2026-12-01\", \"date_to\": \"2026-12-20\", \"days\": 19}"
+  },
+  {
+   "role": "assistant",
+   "content": "Запит на Education Time Off потрібно подавати принаймні за один (1) місяць до початку освітньої діяльності. Оскільки до конференції 2026-12-20 залишилося 19 днів, ви не зможете подати запит на Education Time Off вчасно [ai_course/HR-Education Time Off-071126-120742.pdf#1]."
+  }
+ ],
+ "confirm_asked": []
+}

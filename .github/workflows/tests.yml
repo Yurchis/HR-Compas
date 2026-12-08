@@ -7,7 +7,11 @@
 #          1. `eval lint`: every testset case still matches the chunks (quotes found, facts in the sources ...);
 #          2. `eval retrieval --gate`: recall@5 / MRR of vector, bm25, hybrid and hybrid+rerank against
 #             evals/results/retrieval_baseline.json. The run FAILS when a metric drops by more than 0.05, a question
-#             that was found is no longer found, or a search returns a chunk the user may not read (leaks).
+#             that was found is no longer found, or a search returns a chunk the user may not read (leaks);
+#          3. `agents lint`: the agent tasks still match the chunks and the demo HRIS, every tool is described
+#             (agent-evals.yml runs the agents on a paid model).
+#          4. `agentic lint`: the multi-session scenarios of the agentic RAG and the robustness tasks (faults,
+#             checks, cited chunk ids) are well-formed.
 #          Local models only (free, no API key); the models and the vector cache are cached between runs.
 #          The answer evals (`eval answers --gate`) call a paid model and stay a local release step.
 name: tests
@@ -25,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]   # 3.11: the course minimum; 3.12: the development version
+        python-version: ["3.11", "3.12"]   # 3.11: the supported minimum; 3.12: the development version
     steps:
       - uses: actions/checkout@v4
 
@@ -75,6 +79,12 @@ jobs:
 
       - name: "Eval 2: retrieval quality gate (recall@5 / MRR vs baseline, tolerance 0.05, no leaks)"
         run: python -m hr_compass.cli.main eval retrieval --gate
+
+      - name: "Eval 3: the agent tasks match the chunks and the demo HRIS, every tool is described"
+        run: python -m hr_compass.cli.main agents lint
+
+      - name: "Eval 4: the agentic RAG scenarios are well-formed"
+        run: python -m hr_compass.cli.main agentic lint
 
       - name: Keep the measured numbers
         if: always()

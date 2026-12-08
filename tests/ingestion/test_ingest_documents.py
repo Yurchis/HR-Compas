@@ -208,6 +208,64 @@ def test_info_logs_name_documents_by_hash_never_by_path_or_title(tmp_path: Path,
     assert {r.run_id for r in info} - {"-"}                                                       # every line has a run
 
 
+COPY, ARCHIVED = "Usa/Policies/Copies/vacation copy.html", "Usa/Policies/Archive/remote-2025.html"
+LONG_RULE = ("Employees may work remotely one day per week during the first three years of service and two days "
+             "per week after three years of service, on Wednesday or Thursday, with the approval of the manager. "
+             "Requests for additional remote days are submitted in BambooHR at least two weeks in advance and are "
+             "approved by the direct manager. Remote days do not roll over to the next week, and the office "
+             "schedule may change when the business needs it. Employees on probation work from the office.")
+
+
+def test_an_exact_duplicate_is_kept_in_the_manifest_but_has_no_chunks(setup):
+    src, out, run = setup
+    (src / "Usa" / "Policies" / "Copies").mkdir()
+    (src / "Usa" / "Policies" / "Copies" / "vacation copy.html").write_text(
+        PAGE.format(title="Paid Vacation", body="24 days a year."), encoding="utf-8")
+
+    manifest = run()
+
+    assert manifest["files"][COPY]["duplicate_of"] == VACATION and manifest["files"][COPY]["chunks"] == 0
+    assert {c.source for c in load_chunks(out)} == {VACATION, REMOTE}
+    assert manifest["chunks"] == len(load_chunks(out))
+    assert _events(out, manifest["created_at"])[COPY] == "duplicate"
+
+
+def test_when_the_kept_copy_disappears_the_duplicate_takes_its_place(setup):
+    src, out, run = setup
+    (src / "Usa" / "Policies" / "Copies").mkdir()
+    (src / "Usa" / "Policies" / "Copies" / "vacation copy.html").write_text(
+        PAGE.format(title="Paid Vacation", body="24 days a year."), encoding="utf-8")
+    run()
+    (src / "Usa" / "Policies" / "vacation.html").unlink()
+
+    manifest = run()
+
+    assert "duplicate_of" not in manifest["files"][COPY]
+    assert any(c.source == COPY and "24 days" in c.text for c in load_chunks(out))
+
+
+def test_archived_and_replaced_versions_are_superseded_on_every_chunk_and_in_the_manifest(setup):
+    src, out, run = setup
+    (src / "Usa" / "Policies" / "remote.html").write_text(PAGE.format(title="Remote Work", body=LONG_RULE),
+                                                          encoding="utf-8")
+    (src / "Usa" / "Policies" / "Archive").mkdir()
+    (src / "Usa" / "Policies" / "Archive" / "remote-2025.html").write_text(
+        PAGE.format(title="Remote Work", body=LONG_RULE.replace("from the office.", "from home.")), encoding="utf-8")
+
+    manifest = run()
+
+    entry = manifest["files"][ARCHIVED]
+    assert entry["superseded"] is True and entry["superseded_by"] == REMOTE
+    assert {c.source: c.superseded for c in load_chunks(out)} == {ARCHIVED: True, REMOTE: False, VACATION: False}
+    assert _events(out, manifest["created_at"])[ARCHIVED] == "superseded"
+
+    again = run()   # nothing changed: the flags are recomputed, not lost or duplicated
+
+    assert again["files"][ARCHIVED]["superseded_by"] == REMOTE and "superseded" not in again["files"][REMOTE]
+    assert {c.source: c.superseded for c in load_chunks(out)}[ARCHIVED] is True
+    assert again["dataset_version"] == manifest["dataset_version"]
+
+
 def test_the_audit_log_keeps_every_run(setup):
     _src, out, run = setup
     first, second = run(), run()

@@ -18,12 +18,12 @@ DIM = 8
 
 def chunk(chunk_id: str = "Policies/vacation.pdf#0", text: str = "24 days of paid vacation a year.", *,
           section: str = "", access: Iterable[str] = ("all_employees",), country: str | None = None,
-          title: str = "Paid Vacation", effective: str | None = None) -> ChunkRecord:
+          title: str = "Paid Vacation", effective: str | None = None, superseded: bool = False) -> ChunkRecord:
     source, _, index = chunk_id.rpartition("#") if "#" in chunk_id else (chunk_id, "", "0")
     return ChunkRecord(chunk_id=chunk_id, source=source, title=title, section=section, access=tuple(access),
                        doc_hash=f"{abs(hash(source)):064d}"[:64], chunk_index=int(index),
                        n_tokens=len(text.split()), text=text, pipeline_version="test", ingested_at="2026-11-15",
-                       effective=effective, country=country)
+                       effective=effective, country=country, superseded=superseded)
 
 
 class KeywordEmbedder:

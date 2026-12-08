@@ -14,10 +14,10 @@ A case (evals/testset.json):
   languages are fine; at least one option of each group must be in the relevant chunks, or the fact is not
   from the documents;
 - `kind`: paraphrase, exact, cross-lingual, access, stale (an archived copy says otherwise; asked as hr, the only
-  group that can read the archive), no_answer (the documents do not say: the bot must abstain; no `must`, no
-  `relevant`).
+  group that can read the archive, so the search must skip the superseded version), no_answer (the documents do
+  not say: the bot must abstain; no `must`, no `relevant`).
 
-Archived copies are never relevant: an answer from an outdated handbook is a wrong answer.
+Outdated versions (archived or superseded) are never relevant: an answer from an outdated handbook is wrong.
 """
 
 from __future__ import annotations
@@ -65,14 +65,19 @@ def _source(chunk_id: str) -> str:
     return chunk_id.rsplit("#", 1)[0]
 
 
+def _outdated(chunk_id: str, chunk: ChunkRecord | str, archive_marker: str) -> bool:
+    return archive_marker in chunk_id or (isinstance(chunk, ChunkRecord) and chunk.superseded)
+
+
 def resolve(spec: str | Mapping[str, str], chunks: Chunks, archive_marker: str = ARCHIVE_MARKER) -> list[str]:
-    """chunk_ids for one `relevant` entry: a chunk_id as is (checked by `lint`), a quote -> every non-archived
-    chunk containing it (whose source ends with `source`, when given)."""
+    """chunk_ids for one `relevant` entry: a chunk_id as is (checked by `lint`), a quote -> every current
+    (not archived, not superseded) chunk containing it (whose source ends with `source`, when given)."""
     if isinstance(spec, str):
         return [spec]
     quote, source = norm(spec["quote"]), spec.get("source", "")
     return [cid for cid, chunk in chunks.items()
-            if archive_marker not in cid and _source(cid).endswith(source) and quote in norm(_text(chunk))]
+            if not _outdated(cid, chunk, archive_marker) and _source(cid).endswith(source)
+            and quote in norm(_text(chunk))]
 
 
 def relevant_ids(case: Mapping[str, Any], chunks: Chunks, archive_marker: str = ARCHIVE_MARKER) -> list[str]:
@@ -133,9 +138,9 @@ def _case_problems(cid: str, case: Mapping[str, Any], chunks: Chunks, archive_ma
         ids += [i for i in found if i not in ids]
     groups = case.get("groups") or []
     for i in ids:
-        if archive_marker in i:
-            problems.append(f"{cid}: relevant chunk {i} is an archived copy")
         record = chunks[i]
+        if _outdated(i, record, archive_marker):
+            problems.append(f"{cid}: relevant chunk {i} is an outdated version (archived or superseded)")
         if isinstance(record, ChunkRecord) and not can_read(record.access, groups):
             problems.append(f"{cid}: relevant chunk {i} is not readable by groups {sorted(groups)}")
     if ids:
@@ -147,7 +152,7 @@ def _case_problems(cid: str, case: Mapping[str, Any], chunks: Chunks, archive_ma
 
 def reference_problems(cases: list[EvalCase]) -> list[str]:
     """`must` facts missing from the case's own reference answer: the perfect answer would fail its own test,
-    so no answer can ever pass. Kept out of `lint` (the lesson's check 1 has such a case on purpose)."""
+    so no answer can ever pass. Kept out of `lint` (the lint tests keep such a case on purpose)."""
     problems = []
     for case in cases:
         reference = norm(case.get("reference") or "")

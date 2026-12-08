@@ -20,7 +20,9 @@ def ingest(c: Container, args: argparse.Namespace) -> int:
     result = c.ingest(raw=args.raw).run(source, full=args.full)
     print(f"dataset_version {result.dataset_version[:16]} | {len(result.files)} files {result.statuses} "
           f"| reused {result.reused} | removed {len(result.removed)} | chunks {len(result.records)}")
-    print(f"near-duplicate document pairs: {len(result.near_duplicates)} -> {c.settings.ingest.output_dir}")
+    print(f"near-duplicate document pairs: {len(result.near_duplicates)} | exact duplicates dropped: "
+          f"{len(result.duplicates)} | superseded (not used for answers): {len(result.superseded)} "
+          f"-> {c.settings.ingest.output_dir}/manifest.json")
     for source, entry in result.files.items():
         if entry["status"] in ("error", "ocr_required"):
             print(f"  {entry['status']:<13} {source}  {entry.get('error', '')}")

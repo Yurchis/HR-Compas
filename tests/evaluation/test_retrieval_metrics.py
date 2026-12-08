@@ -76,7 +76,7 @@ def test_lenient_drops_a_cut_quote_and_keeps_its_question_as_a_certain_miss():
 # ---------------------------------------------------------------- recall@k and MRR
 
 
-def test_recall_and_mrr_on_the_lessons_fake_example():
+def test_recall_and_mrr_on_a_fake_retriever():
     fake = {"a": ["x", "r1", "y"], "b": ["r2", "x"], "c": ["x", "y", "z"]}
     qs = [{"id": "a", "question": "a", "groups": [], "relevant": ["r1"], "kind": "k"},
           {"id": "b", "question": "b", "groups": [], "relevant": ["r2"], "kind": "k"},

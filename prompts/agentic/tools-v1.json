@@ -1,0 +1,23 @@
+{
+  "_comment": "The tools the agentic RAG adds or changes; every other tool keeps its description from prompts/agents/tools-v2.json.",
+  "search_docs": {
+    "description": "Search the company documents (HR policies, handbooks, benefits, time off, holidays, financial support, onboarding) that this employee may read: their country's and company-wide ones. Write the query in English as a few key terms; a query in another language is sent back. Returns up to k chunks with chunk_id, doc_id, title, section, score and text. If the result has relevance 'weak', nothing clearly answers: rephrase once, then say the documents do not contain it.",
+    "params": {
+      "query": "Key terms in English, e.g. 'paid sick days contractors' or 'education time off request deadline'. Not the whole question, not in Ukrainian or Russian.",
+      "k": "How many chunks to return, 1-8. Default 4 is enough for one topic."
+    }
+  },
+  "read_document": {
+    "description": "Read a whole document by the doc_id of a search result, when the chunk is cut off or a table or a list of conditions continues in other sections (tiers by years of service, eligibility rules). Returns the document as Markdown with the chunk id of every section, cut at about 3000 tokens. Only documents this employee may read.",
+    "params": {
+      "doc_id": "The doc_id of a search_docs result: 12 hexadecimal characters."
+    }
+  },
+  "remember": {
+    "description": "Save something the employee told you about themselves for future conversations. Keys: planned_event (a plan with its date, e.g. 'QA Fest conference 2027-01-15..16'), work_location (how and where they work now, e.g. 'office 2 days a week from 2027-01'), preference (how they want answers, e.g. 'short answers, in English'). Never save company rules or amounts, HR record data (country, employment type, hire date, pay) or health and other sensitive details: they are refused.",
+    "params": {
+      "key": "planned_event, work_location or preference.",
+      "value": "A short fact in the employee's words with exact dates, at most 120 characters."
+    }
+  }
+}

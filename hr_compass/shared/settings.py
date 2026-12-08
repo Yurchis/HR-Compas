@@ -119,7 +119,7 @@ class IngestConfig:
     chunk_tokens: int = 120
     fixed_overlap: int = 20             # fixed only: tokens shared by neighbouring windows
     tokenizer: str = "cl100k_base"
-    archive_marker: str = "/Archive/"   # outdated copies: indexed for hr, never a relevant answer
+    archive_marker: str = "/Archive/"   # outdated copies: indexed (superseded), never retrieved for an answer
     countries: Mapping[str, str] = field(
         default_factory=lambda: {"Usa": "USA", "UA": "UA", "costa Rica": "Costa Rica"})   # path segment -> country
 

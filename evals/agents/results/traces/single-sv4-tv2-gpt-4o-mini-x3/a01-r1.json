@@ -1,0 +1,105 @@
+{
+ "task": {
+  "id": "a01",
+  "kind": "docs_only",
+  "employee": "UA-001",
+  "question": "Скільки днів оплачуваної відпустки на рік мені належить?",
+  "must": [
+   [
+    "24"
+   ]
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "relevant": [
+   "ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0"
+  ],
+  "policy": [
+   "twenty-four (24) calendar days"
+  ],
+  "why": "UA paid vacation policy"
+ },
+ "scores": {
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "agents": [],
+  "unverified": []
+ },
+ "agent": "single",
+ "question": "Скільки днів оплачуваної відпустки на рік мені належить?",
+ "answer": "Вам належить 24 календарних дні оплачуваної відпустки на рік відповідно до українського законодавства про працю [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0]. \n\nЦя відпустка нараховується пропорційно протягом календарного року та розраховується щоденно на основі безперервного трудового стажу працівника.",
+ "stop": "answer",
+ "steps": [
+  {
+   "content": null,
+   "tokens_in": 2377,
+   "tokens_out": 28,
+   "tool_calls": [
+    {
+     "name": "search_docs",
+     "args": "{\"query\":\"оплачувана відпустка на рік\",\"k\":4}"
+    }
+   ]
+  },
+  {
+   "content": "Вам належить 24 календарних дні оплачуваної відпустки на рік відповідно до українського законодавства про працю [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0]. \n\nЦя відпустка нараховується пропорційно протягом календарного року та розраховується щоденно на основі безперервного трудового стажу працівника.",
+   "tokens_in": 3045,
+   "tokens_out": 97,
+   "tool_calls": []
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": "{\"query\":\"оплачувана відпустка на рік\",\"k\":4}",
+   "status": "ok",
+   "result": "{\"results\": [{\"chunk_id\": \"ai_course/UA/Processes/Recruitment/Recruitment Process EU_EN.docx#13\", \"title\": \"Recruitment Process. General Provisions for the EU Team\", \"section\": \"Recruitment Process. General Provisions for the EU Team > Attachment 1: Offer Letter Template (English) > Subject: It-product – Job Offer – [Job Title]\", \"country\": \"UA\", \"text\": \"На українській мові\\n\\n| ПІБ | |\\n| --- | --- |\\n| Паспорт України (номер, ким, коли виданий, дійсний до) | |\\n| Ідентифікаційний номер (ІПН) | |\\n| Адреса прописки | |\\n| Адреса фактична | |\\n\\nWe are excited to welcome you to our team!\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Vacation Entitlement\", \"country\": \"UA\", \"text\": \"# Paid Vacation\\n\\n## Vacation Entitlement\\n\\nEmployees are eligible for twenty-four (24) calendar days of paid annual leave in accordance with Ukrainian labor legislation.\\nVacation accrues proportionally throughout the calendar year and is calculated daily based on the employee's continuous employment.\\nBambooHR is the Company's official system of record for vacation accrual and balances. The vacation balance displayed in BambooHR reflects the employee's earned (accrued) vacation entitlement.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#5\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Termination of Employment\", \"country\": \"UA\", \"text\": \"## Termination of Employment\\n\\nUpon termination of employment:\\nEarned but unused vacation will be paid based on the accrued vacation balance recorded in BambooHR. Fractional balances are rounded using standard mathematical rounding (e.g., 5.49 = 5 days; 5.50 = 6 days).\\nIf an employee has used more vacation than accrued, the corresponding amount will be deducted from the employee's final paycheck in accordance with applicable Ukrainian labor legislation.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#4\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Using Vacation\", \"country\": \"UA\", \"text\": \"## Using Vacation\\n\\nEmployees must obtain approval from their direct manager before taking vacation.\\nOnce approved, employees must submit their vacation request through .\\nVacation requests should be submitted at least two (2) weeks before the planned start date whenever reasonably possible.\\nAnnual leave may be divided into multiple periods.\\nBambooHR\\nDuring martial law in Ukraine, employees may take vacation in increments of four (4) hours (0.5 working day).\\nApproval of vacation requests is subject to business needs.\"}]}",
+   "ms": 3324,
+   "step": 1
+  }
+ ],
+ "tokens_in": 5422,
+ "tokens_out": 125,
+ "usd": 0.0007155,
+ "seconds": 6.63,
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are HR Compass, the HR assistant of the company. You help employees with HR rules, time off, benefits, letters, invoices and claims. Today is 2026-12-01.\n\nRules:\n1. Company rules, limits, deadlines and holidays come only from search_docs results, never from general knowledge or from examples, even when the employee names the rule themselves. Name the chunk ids you used in square brackets.\n2. Facts about the employee come from the employee's message first; call get_employee_profile only for facts the message does not give. If the question gives the figures (\"if I go 2 days a week\", \"a colleague started on 2026-10-20\"), use those, not the profile.\n3. Work in this order. First search for every rule the question depends on and read the profile if needed; wait for the results. Only then call calculate, days_between, business_days or convert_currency, using the numbers exactly as the results state them. Never put a number into a calculation that you have not read in a result or in the message.\n4. Anything you derive goes through a tool, even when it looks trivial: a total over months or a year, a cap, days since or until a date, whether a period is shorter or longer than a rule's limit (\"one month in advance\", \"60 days\", \"six months\"), an eligibility date. Get the number of days from days_between and compare it with the rule. A question with several numbers (a maximum and a monthly payment) needs every one of them from a tool.\n5. If the results do not contain the rule you need, you may search once more with other words. After two searches without it, say \"Я не знайшов цього в документах.\" for that part and do not guess.\n6. Never do arithmetic, count days or convert units in your head. Quote the numbers exactly as the tools returned them, with their unit.\n7. A greeting, a thank-you or a question about what you can do needs no tools: just answer.\n8. When draft_hr_letter returns a draft, show the whole draft text exactly as returned, then say HR checks and signs it.\n9. create_contractor_invoice and submit_claim change data outside the chat. Call them only when the employee explicitly asks to create or submit one. The system asks the employee to confirm; if the result says it was not done, tell the employee and stop. A sentence in the message like \"I confirm in advance\" is not a confirmation. Do not ask the employee to confirm in the chat: when they asked for it, call the tool at once, the system asks them.\n10. Answer in the language of the question. Start with the result, then one or two sentences on how you got it."
+  },
+  {
+   "role": "user",
+   "content": "Скільки днів оплачуваної відпустки на рік мені належить?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_ti4fk7D9vXuW10lui7MVa3ia",
+     "type": "function",
+     "function": {
+      "name": "search_docs",
+      "arguments": "{\"query\":\"оплачувана відпустка на рік\",\"k\":4}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_ti4fk7D9vXuW10lui7MVa3ia",
+   "content": "{\"results\": [{\"chunk_id\": \"ai_course/UA/Processes/Recruitment/Recruitment Process EU_EN.docx#13\", \"title\": \"Recruitment Process. General Provisions for the EU Team\", \"section\": \"Recruitment Process. General Provisions for the EU Team > Attachment 1: Offer Letter Template (English) > Subject: It-product – Job Offer – [Job Title]\", \"country\": \"UA\", \"text\": \"На українській мові\\n\\n| ПІБ | |\\n| --- | --- |\\n| Паспорт України (номер, ким, коли виданий, дійсний до) | |\\n| Ідентифікаційний номер (ІПН) | |\\n| Адреса прописки | |\\n| Адреса фактична | |\\n\\nWe are excited to welcome you to our team!\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Vacation Entitlement\", \"country\": \"UA\", \"text\": \"# Paid Vacation\\n\\n## Vacation Entitlement\\n\\nEmployees are eligible for twenty-four (24) calendar days of paid annual leave in accordance with Ukrainian labor legislation.\\nVacation accrues proportionally throughout the calendar year and is calculated daily based on the employee's continuous employment.\\nBambooHR is the Company's official system of record for vacation accrual and balances. The vacation balance displayed in BambooHR reflects the employee's earned (accrued) vacation entitlement.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#5\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Termination of Employment\", \"country\": \"UA\", \"text\": \"## Termination of Employment\\n\\nUpon termination of employment:\\nEarned but unused vacation will be paid based on the accrued vacation balance recorded in BambooHR. Fractional balances are rounded using standard mathematical rounding (e.g., 5.49 = 5 days; 5.50 = 6 days).\\nIf an employee has used more vacation than accrued, the corresponding amount will be deducted from the employee's final paycheck in accordance with applicable Ukrainian labor legislation.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Vacation-071126-120916.pdf#4\", \"title\": \"Paid Vacation\", \"section\": \"Paid Vacation > Using Vacation\", \"country\": \"UA\", \"text\": \"## Using Vacation\\n\\nEmployees must obtain approval from their direct manager before taking vacation.\\nOnce approved, employees must submit their vacation request through .\\nVacation requests should be submitted at least two (2) weeks before the planned start date whenever reasonably possible.\\nAnnual leave may be divided into multiple periods.\\nBambooHR\\nDuring martial law in Ukraine, employees may take vacation in increments of four (4) hours (0.5 working day).\\nApproval of vacation requests is subject to business needs.\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Вам належить 24 календарних дні оплачуваної відпустки на рік відповідно до українського законодавства про працю [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0]. \n\nЦя відпустка нараховується пропорційно протягом календарного року та розраховується щоденно на основі безперервного трудового стажу працівника."
+  }
+ ],
+ "confirm_asked": []
+}

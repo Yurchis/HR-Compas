@@ -1,0 +1,37 @@
+{
+  "_comment": "A demo HRIS for the agents (hr_compass/agents). Every person and number here is invented: no real employee data.",
+  "UA-001": {
+    "employee_id": "UA-001",
+    "name": "Demo Employee UA",
+    "country": "UA",
+    "position": "QA Engineer",
+    "employment": "full_time",
+    "hire_date": "2026-03-16",
+    "manager": "Demo Manager UA",
+    "net_salary_usd": 2000,
+    "groups": ["all_employees"]
+  },
+  "US-001": {
+    "employee_id": "US-001",
+    "name": "Demo Employee US",
+    "country": "USA",
+    "position": "Business Analyst",
+    "employment": "full_time",
+    "hire_date": "2022-09-12",
+    "manager": "Demo Manager US",
+    "office": "New York",
+    "office_days_per_week": 4,
+    "groups": ["all_employees"]
+  },
+  "CR-001": {
+    "employee_id": "CR-001",
+    "name": "Demo Contractor CR",
+    "country": "Costa Rica",
+    "position": "Data Specialist",
+    "employment": "contractor",
+    "hire_date": "2025-11-03",
+    "manager": "Demo Manager US",
+    "monthly_fee_usd": 3100,
+    "groups": ["all_employees"]
+  }
+}

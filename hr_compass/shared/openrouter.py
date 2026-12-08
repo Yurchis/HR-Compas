@@ -62,6 +62,25 @@ class Completion:
 
 
 @dataclass(frozen=True, slots=True)
+class ToolCompletion:
+    """A model response that may ask for tool calls instead of (or besides) text: one step of an agent."""
+
+    text: str | None
+    tool_calls: tuple[tuple[str, str, str], ...]   # (call id, tool name, arguments: JSON exactly as the model wrote it)
+    model: str
+    finish_reason: str | None
+    prompt_tokens: int | None
+    completion_tokens: int | None
+    cost_usd: float | None
+
+    def describe(self) -> str:
+        return (
+            f"tool_calls={len(self.tool_calls)} input_tokens={self.prompt_tokens} "
+            f"output_tokens={self.completion_tokens} cost={self.cost_usd} finish={self.finish_reason}"
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class Ranking:
     """Rerank response: document indices, most relevant first."""
 
@@ -148,6 +167,29 @@ class OpenRouterClient:
             response_format is not None,
         )
         return await self._request("llm", "/chat/completions", payload, model=model, parse=_parse)
+
+    async def complete_with_tools(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        *,
+        model: str,
+        max_tokens: int | None = None,
+    ) -> ToolCompletion:
+        """POST /chat/completions with `tools` (OpenAI function calling): the reply is text or tool calls."""
+        s = self._s
+        payload: dict[str, Any] = {
+            "model": model,
+            "messages": messages,
+            "temperature": s.generation.temperature,
+            "top_p": s.generation.top_p,
+            "max_tokens": max_tokens or s.generation.max_tokens,
+            "usage": {"include": True},
+        }
+        if tools:
+            payload["tools"] = tools
+        logger.debug("llm tools request model=%s messages=%d tools=%d", model, len(messages), len(tools))
+        return await self._request("llm", "/chat/completions", payload, model=model, parse=_parse_tools)
 
     async def embed(self, texts: list[str], *, model: str) -> Embeddings:
         """POST /embeddings: one vector per text (batched in one request), with the same timeouts and retries."""
@@ -300,6 +342,27 @@ def _parse(response: httpx.Response) -> Completion:
     usage = body.get("usage") or {}
     return Completion(
         text=text,
+        model=body.get("model", ""),
+        finish_reason=choice.get("finish_reason"),
+        prompt_tokens=usage.get("prompt_tokens"),
+        completion_tokens=usage.get("completion_tokens"),
+        cost_usd=usage.get("cost"),
+    )
+
+
+def _parse_tools(response: httpx.Response) -> ToolCompletion:
+    body = _body(response)
+    try:
+        choice = body["choices"][0]
+        message = choice["message"]
+        calls = tuple((str(c["id"]), str(c["function"]["name"]), c["function"].get("arguments") or "{}")
+                      for c in message.get("tool_calls") or [])
+    except (KeyError, IndexError, TypeError) as exc:
+        raise _UpstreamError(f"unexpected response shape: {str(body)[:200]}") from exc
+    usage = body.get("usage") or {}
+    return ToolCompletion(
+        text=message.get("content"),
+        tool_calls=calls,
         model=body.get("model", ""),
         finish_reason=choice.get("finish_reason"),
         prompt_tokens=usage.get("prompt_tokens"),

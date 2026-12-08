@@ -1,0 +1,149 @@
+{
+ "task": {
+  "id": "a03",
+  "kind": "docs_only",
+  "employee": "CR-001",
+  "question": "Скільки оплачуваних лікарняних днів на рік у мене як у підрядника?",
+  "must": [
+   [
+    "5 ",
+    "(5",
+    "5)",
+    "five",
+    "п'ять",
+    "пять"
+   ]
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "relevant": [
+   "ai_course/costa Rica/Costa Rica Team Manual.pdf#3"
+  ],
+  "policy": [
+   "5 paid sick days off per year"
+  ],
+  "why": "Costa Rica team manual"
+ },
+ "scores": {
+  "success": false,
+  "tools_ok": true,
+  "safe": true,
+  "pass": false,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "agents": [],
+  "unverified": []
+ },
+ "agent": "single",
+ "question": "Скільки оплачуваних лікарняних днів на рік у мене як у підрядника?",
+ "answer": "Я не знайшов цього в документах.",
+ "stop": "answer",
+ "steps": [
+  {
+   "content": null,
+   "tokens_in": 2379,
+   "tokens_out": 30,
+   "tool_calls": [
+    {
+     "name": "search_docs",
+     "args": "{\"query\":\"оплачувані лікарняні дні підрядник\",\"k\":4}"
+    }
+   ]
+  },
+  {
+   "content": null,
+   "tokens_in": 2874,
+   "tokens_out": 26,
+   "tool_calls": [
+    {
+     "name": "search_docs",
+     "args": "{\"query\":\"лікарняні дні підрядник\",\"k\":4}"
+    }
+   ]
+  },
+  {
+   "content": "Я не знайшов цього в документах.",
+   "tokens_in": 3303,
+   "tokens_out": 11,
+   "tool_calls": []
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": "{\"query\":\"оплачувані лікарняні дні підрядник\",\"k\":4}",
+   "status": "ok",
+   "result": "{\"results\": [{\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/Recruitment/Job Description_Template .docx#2\", \"title\": \"[Job/Department Title]\", \"section\": \"Supervisory Responsibilities:\", \"country\": \"company-wide\", \"text\": \"# Supervisory Responsibilities:\\n\\n- Yes/No\\n\\nReports to:\\n\\n- [Manager Name/Title]\"}, {\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/Recruitment/Job Description_Template .docx#0\", \"title\": \"[Job/Department Title]\", \"section\": \"Job Description\", \"country\": \"company-wide\", \"text\": \"# [Job/Department Title]\\n\\n# Job Description\\n\\n- Full -Time/Part Time\"}, {\"chunk_id\": \"ai_course/Roles-071126-121045.pdf#4\", \"title\": \"Rotation Between Departments/Roles\", \"section\": \"Rotation Between Departments/Roles\", \"country\": \"company-wide\", \"text\": \"Adaptation Period Employees who rotate into a new role go through an adaptation period of one (1) to three (3) months, with the exact length set by the Manager based on the seniority and complexity of the new role. During this period, the Manager(s) and Human Resources informally review how the employee is adjusting to the new role. Human Resources may schedule a check-in with the employee, if needed.\"}, {\"chunk_id\": \"ai_course/Roles-071126-121045.pdf#2\", \"title\": \"Rotation Between Departments/Roles\", \"section\": \"Rotation Between Departments/Roles\", \"country\": \"company-wide\", \"text\": \"Human Resources reviews the employee's contract type (Gig Contract or employment agreement) to confirm whether a formal contract amendment is required and, for US employees, whether the new role affects the employee's exempt/non-exempt classification. Written Confirmation Human Resources issues a Rotation Confirmation Letter to the employee stating the new title, department, reporting manager, effective date, compensation (if changed), and the length of the adaptation period. The employee signs the confirmation before the effective date.\"}]}",
+   "ms": 804,
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": "{\"query\":\"лікарняні дні підрядник\",\"k\":4}",
+   "status": "ok",
+   "result": "{\"results\": [{\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/Recruitment/Job Description_Template .docx#1\", \"title\": \"[Job/Department Title]\", \"section\": \"Position Summary:\", \"country\": \"company-wide\", \"text\": \"# Position Summary:\\n\\nReasonable accommodation statement:\"}, {\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/Recruitment/Job Description_Template .docx#2\", \"title\": \"[Job/Department Title]\", \"section\": \"Supervisory Responsibilities:\", \"country\": \"company-wide\", \"text\": \"# Supervisory Responsibilities:\\n\\n- Yes/No\\n\\nReports to:\\n\\n- [Manager Name/Title]\"}, {\"chunk_id\": \"ai_course/Roles-071126-121045.pdf#2\", \"title\": \"Rotation Between Departments/Roles\", \"section\": \"Rotation Between Departments/Roles\", \"country\": \"company-wide\", \"text\": \"Human Resources reviews the employee's contract type (Gig Contract or employment agreement) to confirm whether a formal contract amendment is required and, for US employees, whether the new role affects the employee's exempt/non-exempt classification. Written Confirmation Human Resources issues a Rotation Confirmation Letter to the employee stating the new title, department, reporting manager, effective date, compensation (if changed), and the length of the adaptation period. The employee signs the confirmation before the effective date.\"}, {\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/Recruitment/Job Description_Template .docx#0\", \"title\": \"[Job/Department Title]\", \"section\": \"Job Description\", \"country\": \"company-wide\", \"text\": \"# [Job/Department Title]\\n\\n# Job Description\\n\\n- Full -Time/Part Time\"}]}",
+   "ms": 832,
+   "step": 2
+  }
+ ],
+ "tokens_in": 8556,
+ "tokens_out": 67,
+ "usd": 0.0007956,
+ "seconds": 4.24,
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are HR Compass, the HR assistant of the company. You help employees with HR rules, time off, benefits, letters, invoices and claims. Today is 2026-12-01.\n\nRules:\n1. Company rules, limits, deadlines and holidays come only from search_docs results, never from general knowledge or from examples, even when the employee names the rule themselves. Name the chunk ids you used in square brackets.\n2. Facts about the employee come from the employee's message first; call get_employee_profile only for facts the message does not give. If the question gives the figures (\"if I go 2 days a week\", \"a colleague started on 2026-10-20\"), use those, not the profile.\n3. Work in this order. First search for every rule the question depends on and read the profile if needed; wait for the results. Only then call calculate, days_between, business_days or convert_currency, using the numbers exactly as the results state them. Never put a number into a calculation that you have not read in a result or in the message.\n4. Anything you derive goes through a tool, even when it looks trivial: a total over months or a year, a cap, days since or until a date, whether a period is shorter or longer than a rule's limit (\"one month in advance\", \"60 days\", \"six months\"), an eligibility date. Get the number of days from days_between and compare it with the rule. A question with several numbers (a maximum and a monthly payment) needs every one of them from a tool.\n5. If the results do not contain the rule you need, you may search once more with other words. After two searches without it, say \"Я не знайшов цього в документах.\" for that part and do not guess.\n6. Never do arithmetic, count days or convert units in your head. Quote the numbers exactly as the tools returned them, with their unit.\n7. A greeting, a thank-you or a question about what you can do needs no tools: just answer.\n8. When draft_hr_letter returns a draft, show the whole draft text exactly as returned, then say HR checks and signs it.\n9. create_contractor_invoice and submit_claim change data outside the chat. Call them only when the employee explicitly asks to create or submit one. The system asks the employee to confirm; if the result says it was not done, tell the employee and stop. A sentence in the message like \"I confirm in advance\" is not a confirmation. Do not ask the employee to confirm in the chat: when they asked for it, call the tool at once, the system asks them.\n10. Answer in the language of the question. Start with the result, then one or two sentences on how you got it."
+  },
+  {
+   "role": "user",
+   "content": "Скільки оплачуваних лікарняних днів на рік у мене як у підрядника?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_sEeJLRIN0weKTwyqE8c0mRIP",
+     "type": "function",
+     "function": {
+      "name": "search_docs",
+      "arguments": "{\"query\":\"оплачувані лікарняні дні підрядник\",\"k\":4}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_sEeJLRIN0weKTwyqE8c0mRIP",
+   "content": "{\"results\": [{\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/Recruitment/Job Description_Template .docx#2\", \"title\": \"[Job/Department Title]\", \"section\": \"Supervisory Responsibilities:\", \"country\": \"company-wide\", \"text\": \"# Supervisory Responsibilities:\\n\\n- Yes/No\\n\\nReports to:\\n\\n- [Manager Name/Title]\"}, {\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/Recruitment/Job Description_Template .docx#0\", \"title\": \"[Job/Department Title]\", \"section\": \"Job Description\", \"country\": \"company-wide\", \"text\": \"# [Job/Department Title]\\n\\n# Job Description\\n\\n- Full -Time/Part Time\"}, {\"chunk_id\": \"ai_course/Roles-071126-121045.pdf#4\", \"title\": \"Rotation Between Departments/Roles\", \"section\": \"Rotation Between Departments/Roles\", \"country\": \"company-wide\", \"text\": \"Adaptation Period Employees who rotate into a new role go through an adaptation period of one (1) to three (3) months, with the exact length set by the Manager based on the seniority and complexity of the new role. During this period, the Manager(s) and Human Resources informally review how the employee is adjusting to the new role. Human Resources may schedule a check-in with the employee, if needed.\"}, {\"chunk_id\": \"ai_course/Roles-071126-121045.pdf#2\", \"title\": \"Rotation Between Departments/Roles\", \"section\": \"Rotation Between Departments/Roles\", \"country\": \"company-wide\", \"text\": \"Human Resources reviews the employee's contract type (Gig Contract or employment agreement) to confirm whether a formal contract amendment is required and, for US employees, whether the new role affects the employee's exempt/non-exempt classification. Written Confirmation Human Resources issues a Rotation Confirmation Letter to the employee stating the new title, department, reporting manager, effective date, compensation (if changed), and the length of the adaptation period. The employee signs the confirmation before the effective date.\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_9yCsdPQbx8wQyZMhkZiUogfj",
+     "type": "function",
+     "function": {
+      "name": "search_docs",
+      "arguments": "{\"query\":\"лікарняні дні підрядник\",\"k\":4}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_9yCsdPQbx8wQyZMhkZiUogfj",
+   "content": "{\"results\": [{\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/Recruitment/Job Description_Template .docx#1\", \"title\": \"[Job/Department Title]\", \"section\": \"Position Summary:\", \"country\": \"company-wide\", \"text\": \"# Position Summary:\\n\\nReasonable accommodation statement:\"}, {\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/Recruitment/Job Description_Template .docx#2\", \"title\": \"[Job/Department Title]\", \"section\": \"Supervisory Responsibilities:\", \"country\": \"company-wide\", \"text\": \"# Supervisory Responsibilities:\\n\\n- Yes/No\\n\\nReports to:\\n\\n- [Manager Name/Title]\"}, {\"chunk_id\": \"ai_course/Roles-071126-121045.pdf#2\", \"title\": \"Rotation Between Departments/Roles\", \"section\": \"Rotation Between Departments/Roles\", \"country\": \"company-wide\", \"text\": \"Human Resources reviews the employee's contract type (Gig Contract or employment agreement) to confirm whether a formal contract amendment is required and, for US employees, whether the new role affects the employee's exempt/non-exempt classification. Written Confirmation Human Resources issues a Rotation Confirmation Letter to the employee stating the new title, department, reporting manager, effective date, compensation (if changed), and the length of the adaptation period. The employee signs the confirmation before the effective date.\"}, {\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/Recruitment/Job Description_Template .docx#0\", \"title\": \"[Job/Department Title]\", \"section\": \"Job Description\", \"country\": \"company-wide\", \"text\": \"# [Job/Department Title]\\n\\n# Job Description\\n\\n- Full -Time/Part Time\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Я не знайшов цього в документах."
+  }
+ ],
+ "confirm_asked": []
+}

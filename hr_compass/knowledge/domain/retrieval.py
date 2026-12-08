@@ -1,7 +1,9 @@
 """Retrieval language: a Query, the Hits it returns, and the ports search is built from.
 
 A Query carries the user's groups already expanded by the AccessPolicy: every Retriever returns only chunks
-those groups may read, and, when a country is known, only chunks of that country or company-wide ones.
+those groups may read, and, when a country is known, only chunks of that country or company-wide ones. By default
+it also skips superseded chunks (archived copies, versions replaced by a newer document): an answer must come from
+the rule in force, and the prompt rule "the newer source wins" cannot help when only the old version is retrieved.
 """
 
 from __future__ import annotations
@@ -19,14 +21,16 @@ class Query:
     groups: frozenset[str]          # expanded: AccessPolicy.expand
     k: int = 5
     country: str | None = None      # None = any country
+    current_only: bool = True       # skip superseded chunks (False: also outdated versions, e.g. a history question)
 
     def with_k(self, k: int) -> Query:
         return replace(self, k=k)
 
     def admits(self, chunk: ChunkRecord) -> bool:
-        """The access and country rules every retriever applies."""
+        """The access, country and version rules every retriever applies."""
         readable = bool(set(chunk.access) & self.groups)
-        return readable and (self.country is None or chunk.country in (None, self.country))
+        current = not (self.current_only and chunk.superseded)
+        return readable and current and (self.country is None or chunk.country in (None, self.country))
 
 
 @dataclass(frozen=True, slots=True)

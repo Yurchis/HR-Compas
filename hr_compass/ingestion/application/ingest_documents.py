@@ -6,6 +6,12 @@ countries are always recomputed from the rules, so editing them needs no re-inge
 are retried; a file gone from the input folder loses its records and its text. Scans without a text layer and
 unsupported types are reported instead of indexed.
 
+Dedup runs over the whole folder at the end of every run, since it depends on the other files:
+- an exact duplicate (the same content hash as another document) keeps its manifest entry (`duplicate_of`) but has
+  no chunks;
+- an outdated version (archived, or a near-duplicate with an older effective date) keeps its chunks, flagged
+  `superseded` (manifest: `superseded_by`), and search skips them for answers.
+
 Every event goes once to two sinks: audit.jsonl (durable lineage, with paths) and the log (hash refs only:
 paths hold people's names).
 """
@@ -23,7 +29,13 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from hr_compass.ingestion.domain.chunking import ChunkDraft, chunk_by_headings, chunk_fixed
-from hr_compass.ingestion.domain.dedup import NEAR_DUP_JACCARD, content_hash, near_duplicates
+from hr_compass.ingestion.domain.dedup import (
+    NEAR_DUP_JACCARD,
+    content_hash,
+    exact_duplicates,
+    near_duplicates,
+    superseded,
+)
 from hr_compass.ingestion.domain.document import (
     PIPELINE_VERSION,
     Document,
@@ -42,6 +54,9 @@ from hr_compass.shared.refs import doc_ref
 from hr_compass.shared.tokens import Tokenizer
 
 logger = logging.getLogger(__name__)
+
+# Manifest fields that depend on the other files of the folder: never taken over from the last run.
+_RECOMPUTED = frozenset({"near_duplicates", "duplicate_of", "superseded", "superseded_by"})
 
 
 class DatasetStore(Protocol):
@@ -63,6 +78,8 @@ class IngestResult:
     near_duplicates: list[tuple[str, str, float]]
     reused: int
     removed: list[str]
+    duplicates: dict[str, str] = field(default_factory=dict)            # dropped source -> the copy kept
+    superseded: dict[str, str | None] = field(default_factory=dict)     # outdated source -> its newer version
 
     @property
     def statuses(self) -> dict[str, int]:
@@ -90,6 +107,12 @@ def _ms(started: float) -> int:
     return round((time.perf_counter() - started) * 1000)
 
 
+def _audience(report: dict[str, dict]) -> dict[str, tuple[str | None, tuple[str, ...]]]:
+    """{source: (country, access groups)}: who can read each document. Deduplication only merges documents with
+    the same audience, so dropping a copy never hides a document from someone who could read only that copy."""
+    return {rel: (e.get("country"), tuple(sorted(e.get("access") or ()))) for rel, e in report.items()}
+
+
 def _run_id(previous: str | None) -> str:
     """The run's UTC start time in microseconds, always after the previous run's id: two quick runs must never
     share an id (their audit events would mix), and the clock on Windows ticks only every ~15 ms."""
@@ -102,11 +125,13 @@ def _run_id(previous: str | None) -> str:
 class IngestDocuments:
     def __init__(self, store: DatasetStore, extract: Callable[[Path], Extracted], supported: Collection[str],
                  policy: AccessPolicy, tokenizer: Tokenizer, *, chunk_tokens: int, countries: Mapping[str, str],
-                 raw: bool = False, strategy: str = "headings", fixed_overlap: int = 20) -> None:
+                 raw: bool = False, strategy: str = "headings", fixed_overlap: int = 20,
+                 archive_marker: str = "/Archive/") -> None:
         self._store, self._extract, self._supported = store, extract, supported
         self._policy, self._tokenizer = policy, tokenizer
         self._chunk_tokens, self._countries, self._raw = chunk_tokens, countries, raw
         self._strategy, self._fixed_overlap = strategy, fixed_overlap
+        self._archive_marker = archive_marker
 
     @property
     def _config(self) -> dict[str, Any]:
@@ -132,10 +157,13 @@ class IngestDocuments:
             for n, path in enumerate(files, start=1):
                 self._file(run, path, path.relative_to(src).as_posix(), n, len(files))
             removed = self._remove_gone(run)
+            duplicates = self._drop_exact_duplicates(run)
             pairs = self._near_duplicates(run)
-            result = self._finish(run, removed, pairs)
+            outdated = self._mark_superseded(run, pairs)
+            result = replace(self._finish(run, removed, pairs), duplicates=duplicates, superseded=outdated)
             logger.info("ingest finished", extra=kv(files=len(result.files), reused=result.reused,
-                                                    removed=len(removed), chunks=len(result.records),
+                                                    removed=len(removed), duplicates=len(duplicates),
+                                                    superseded=len(outdated), chunks=len(result.records),
                                                     statuses=result.statuses, ms=_ms(started)))
         return result
 
@@ -156,7 +184,7 @@ class IngestDocuments:
         """One event, two sinks: audit.jsonl gets the full record, the log only log-safe fields."""
         self._store.audit(name, source, run=run.run_id, **extra)
         safe = {k: (doc_ref(v) if k.endswith("hash") and isinstance(v, str) else v)
-                for k, v in extra.items() if k not in ("error", "of")}
+                for k, v in extra.items() if k not in ("error", "of", "by")}
         logger.info("file %s", name, extra=kv(event=name, **safe))
 
     def _file(self, run: _Run, path: Path, rel: str, n: int, total: int) -> None:
@@ -169,11 +197,14 @@ class IngestDocuments:
     def _reused(self, run: _Run, rel: str, raw_hash: str) -> bool:
         """Take the file over from the last run when its bytes did not change and its outputs are complete."""
         prev = run.previous_files.get(rel)
-        if not prev or prev.get("raw_hash") != raw_hash or prev.get("status") == "error":
-            reason = "new" if not prev else "changed" if prev.get("raw_hash") != raw_hash else "failed before"
+        if (not prev or prev.get("raw_hash") != raw_hash or prev.get("status") == "error"
+                or prev.get("duplicate_of")):
+            reason = ("new" if not prev else "changed" if prev.get("raw_hash") != raw_hash
+                      else "failed before" if prev.get("status") == "error"
+                      else "a duplicate before (its chunks were not kept)")
             logger.info("ingest", extra=kv(step="plan", decision="ingest", reason=reason))
             return False
-        entry = {k: v for k, v in prev.items() if k != "near_duplicates"}  # recomputed at the end
+        entry = {k: v for k, v in prev.items() if k not in _RECOMPUTED}
         if prev["status"] != "ok":
             run.report[rel] = entry
             self._event(run, "unchanged", rel, raw_hash=raw_hash, status=prev["status"])
@@ -278,9 +309,39 @@ class IngestDocuments:
             self._event(run, "near_duplicate", a, of=b, jaccard=round(score, 3))
         return pairs
 
+    def _drop_exact_duplicates(self, run: _Run) -> dict[str, str]:
+        """Documents with the same content hash as another one: the manifest keeps them (`duplicate_of`, 0 chunks),
+        the index does not. Their text leaves the near-duplicate check too, so a copy is reported once."""
+        hashes = {rel: e["doc_hash"] for rel, e in run.report.items() if e.get("status") == "ok" and e.get("doc_hash")}
+        dropped = exact_duplicates(hashes, self._archive_marker, _audience(run.report))
+        for rel, kept in dropped.items():
+            run.report[rel] = {**run.report[rel], "chunks": 0, "duplicate_of": kept}
+            run.texts.pop(rel, None)
+            with log_context(doc=doc_ref(run.report[rel].get("raw_hash", ""))):
+                self._event(run, "duplicate", rel, of=kept, doc_hash=hashes[rel])
+        if dropped:
+            run.records = [r for r in run.records if r.source not in dropped]
+        logger.info("exact-duplicate check", extra=kv(docs=len(hashes), dropped=len(dropped)))
+        return dropped
+
+    def _mark_superseded(self, run: _Run, pairs: list[tuple[str, str, float]]) -> dict[str, str | None]:
+        """Archived documents and near-duplicates replaced by a newer version: flagged in the manifest and on every
+        chunk (`superseded`), recomputed on every run from the whole folder."""
+        effective = {rel: e.get("effective") for rel, e in run.report.items()}
+        outdated = superseded(run.texts, pairs, self._archive_marker, effective, _audience(run.report))
+        for rel, newer in outdated.items():
+            run.report[rel] = {**run.report[rel], "superseded": True, "superseded_by": newer}
+            with log_context(doc=doc_ref(run.report[rel].get("raw_hash", ""))):
+                self._event(run, "superseded", rel, by=newer)
+        run.records = [r if r.superseded == (r.source in outdated) else replace(r, superseded=r.source in outdated)
+                       for r in run.records]
+        logger.info("superseded check", extra=kv(docs=len(run.texts), superseded=len(outdated)))
+        return outdated
+
     def _finish(self, run: _Run, removed: list[str], pairs: list[tuple[str, str, float]]) -> IngestResult:
         version = dataset_version(run.report, config={"access": {k: list(v) for k, v in self._policy.rules.items()},
-                                                      "countries": dict(self._countries), **self._config})
+                                                      "countries": dict(self._countries),
+                                                      "archive_marker": self._archive_marker, **self._config})
         manifest = {"dataset_version": version, "pipeline_version": PIPELINE_VERSION, "extract_config": self._config,
                     "created_at": run.run_id, "chunks": len(run.records), "files": run.report}
         self._store.save(manifest, run.records)

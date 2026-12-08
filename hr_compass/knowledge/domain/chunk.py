@@ -31,6 +31,7 @@ class ChunkRecord:
     ingested_at: str
     effective: str | None = None    # "Effective ..." date of the document, YYYY-MM-DD
     country: str | None = None      # None = company-wide
+    superseded: bool = False        # an outdated version (archived, or replaced by a newer one): never answered from
 
     @property
     def ref(self) -> str:
@@ -55,4 +56,5 @@ class ChunkRecord:
         if missing:
             raise ValueError(f"chunk record {data.get('chunk_id', '?')} misses {missing}")
         return cls(**{**{k: data[k] for k in REQUIRED}, "access": tuple(data["access"]),
-                      "effective": data.get("effective"), "country": data.get("country")})
+                      "effective": data.get("effective"), "country": data.get("country"),
+                      "superseded": bool(data.get("superseded", False))})

@@ -2,6 +2,8 @@
 
 Every prompt version is a separate file in `prompts/` (e.g. `v1_<name>.md`).
 Published versions are never edited: a change = a new version + an entry below.
+The prompts and tool descriptions of the agents have their own changelog: `prompts/agents/CHANGELOG.md`;
+those of the agentic RAG with memory: `prompts/agentic/CHANGELOG.md`.
 
 <!-- Entry template:
 ## vN — `vN_<name>.md` (YYYY-MM-DD)
@@ -58,10 +60,10 @@ an English prompt also does not pull answers to English questions into Ukrainian
 
 ## judge v3 — `judge-v3/correct.txt`, `judge-v3/grounded.txt` (2026-11-14)
 **Hypothesis:** an LLM judge that compares only the key fact the question asks for (not every detail of the reference) grades answers that `must` lists cannot: yes/no, paraphrases, Ukrainian answers to English references.
-- taken unchanged from lesson 9 (`prompts/judge-v3`), where it agreed with people on 0.92 of 90 hand-labelled answers (0.99 after one reference was fixed); v1/v2 were its earlier calibration steps there
+- taken unchanged from the earlier judge (`prompts/judge-v3`), which agreed with people on 0.92 of 90 hand-labelled answers (0.99 after one reference was fixed); v1/v2 were its earlier calibration steps there
 - used by `hr_compass/rag_eval.judge`; the reply is JSON by `Verdict` (reason first, then `correct`/`incorrect`)
 - not yet calibrated on HR Compass answers: needs answers labelled by a person (`calibrate`); a live smoke test (`HR_COMPASS_LIVE=1`) passes 5/5 on gpt-4o-mini: right, wrong number, Ukrainian answer, correct abstain, invented answer to a no_answer case
-- `grounded.txt` (lesson 9, unchanged): splits the answer into claims and marks each supported or not by the cited sources; used by `hr_compass/rag_eval.grounded` (JSON by `Claims`). Live smoke test on gpt-4o-mini: a faithful and a Ukrainian answer are grounded; an added rule ("can be extended by 2 months") and a wrong number are caught
+- `grounded.txt` (unchanged): splits the answer into claims and marks each supported or not by the cited sources; used by `hr_compass/rag_eval.grounded` (JSON by `Claims`). Live smoke test on gpt-4o-mini: a faithful and a Ukrainian answer are grounded; an added rule ("can be extended by 2 months") and a wrong number are caught
 
 ## Retired with the handbook — v1–v4, intake v1–v2 (2026-11-15)
 The old knowledge base (`data/raw/*.json`, one country-tagged handbook per country) was deleted; the bot now answers
@@ -73,7 +75,7 @@ run on the RAG context.
 **Hypothesis:** answering only from the retrieved sources, each under a label (`[S1] title · section · country ·
 effective date`), with citations checked by code, keeps the answers grounded on a corpus of 1989 chunks that no
 longer fits a prompt.
-- based on the lesson 8 RAG prompt (only the sources; "discontinued / does not apply" is an answer; the newer source
+- based on the earlier RAG prompt (only the sources; "discontinued / does not apply" is an answer; the newer source
   wins; numbers copied exactly) plus v4's rules: the answer in the question's language, and a clarifying question when
   the sources hold rules of several countries and no country is known
 - JSON `{found, answer, citations, confidence, needs_clarification}` (`assistant.domain.answer.RagAnswer`); a label the
@@ -105,6 +107,6 @@ as well, and a broad "in scope" keeps HR tool questions from being refused.
 ## condense v1 — `condense_v1.md` (2026-11-15)
 **Hypothesis:** a follow-up ("and after 3 years?") searched as it is finds nothing; rewritten with the dialog into a
 standalone question it finds the same chunks as a full question.
-- the lesson 8 condense prompt, answering JSON `{question}` like every other call (structured output with repair)
+- the earlier condense prompt, answering JSON `{question}` like every other call (structured output with repair)
 - only for follow-ups in the interactive chat (the last `[rag].history_turns` exchanges); a failure falls back to the
   follow-up as it is

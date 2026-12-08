@@ -1,0 +1,187 @@
+{
+ "task": {
+  "id": "a03",
+  "kind": "docs_only",
+  "employee": "CR-001",
+  "question": "Скільки оплачуваних лікарняних днів на рік у мене як у підрядника?",
+  "must": [
+   [
+    "5 ",
+    "(5",
+    "5)",
+    "five",
+    "п'ять",
+    "пять"
+   ]
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "relevant": [
+   "ai_course/costa Rica/Costa Rica Team Manual.pdf#3"
+  ],
+  "policy": [
+   "5 paid sick days off per year"
+  ],
+  "why": "Costa Rica team manual"
+ },
+ "scores": {
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "agents": [
+   "ask_policy_agent"
+  ],
+  "unverified": []
+ },
+ "agent": "orchestrator",
+ "question": "Скільки оплачуваних лікарняних днів на рік у мене як у підрядника?",
+ "answer": "Ви маєте право на 5 оплачуваних лікарняних днів на рік як підрядник [ai_course/costa Rica/Costa Rica Team Manual.pdf#3].",
+ "stop": "answer",
+ "steps": [
+  {
+   "content": null,
+   "tokens_in": 1522,
+   "tokens_out": 27,
+   "tool_calls": [
+    {
+     "name": "ask_policy_agent",
+     "args": "{\"task\":\"How many paid sick leave days are allowed per year for contractors?\"}"
+    }
+   ]
+  },
+  {
+   "content": "Ви маєте право на 5 оплачуваних лікарняних днів на рік як підрядник [ai_course/costa Rica/Costa Rica Team Manual.pdf#3].",
+   "tokens_in": 1612,
+   "tokens_out": 41,
+   "tool_calls": []
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "ask_policy_agent",
+   "args": "{\"task\":\"How many paid sick leave days are allowed per year for contractors?\"}",
+   "status": "ok",
+   "result": "{\"agent\": \"policy\", \"answer\": \"Contractors are entitled to 5 paid sick days off per year. These days should be used to recover from illness or to attend medical appointments [ai_course/costa Rica/Costa Rica Team Manual.pdf#3].\"}",
+   "ms": 2731,
+   "agent_tool": true,
+   "children": [
+    {
+     "agent": "policy",
+     "question": "How many paid sick leave days are allowed per year for contractors?",
+     "answer": "Contractors are entitled to 5 paid sick days off per year. These days should be used to recover from illness or to attend medical appointments [ai_course/costa Rica/Costa Rica Team Manual.pdf#3].",
+     "stop": "answer",
+     "steps": [
+      {
+       "content": null,
+       "tokens_in": 490,
+       "tokens_out": 23,
+       "tool_calls": [
+        {
+         "name": "search_docs",
+         "args": "{\"query\":\"paid sick leave days for contractors\",\"k\":4}"
+        }
+       ]
+      },
+      {
+       "content": "Contractors are entitled to 5 paid sick days off per year. These days should be used to recover from illness or to attend medical appointments [ai_course/costa Rica/Costa Rica Team Manual.pdf#3].",
+       "tokens_in": 1210,
+       "tokens_out": 44,
+       "tool_calls": []
+      }
+     ],
+     "tool_calls": [
+      {
+       "name": "search_docs",
+       "args": "{\"query\":\"paid sick leave days for contractors\",\"k\":4}",
+       "status": "ok",
+       "result": "{\"results\": [{\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#3\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"New Hires will become eligible to tale paid days off following 60 days of employment.\\n- Sick Days\\nContractors are entitled to 5 paid sick days off per year. These days should be used to recover from illness or to attend medical appointments.\\n- Education Days\\nIt-product\\nIt-product\\nIt-product\\nContractors are entitled to 2 paid education days off per year to attend training courses/webinars/conferences. Contractors will be required to provide confirmation of the training event attendance.\"}, {\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#2\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"Working Hours\\nThe standard working hours for Costa Rica team are:\\n7.00 am – 4.00 pm Costa Rica Time with 1 hour lunch break. Contractors will be assigned a work schedule and will be expected to begin and end work according to the schedule. To accommodate the needs of the business, at some point may need to change individual work schedules on either a short-term or long-term basis Time Off Policies\\n- Paid Time Off\\nContractors are entitled to 12 paid days off per year. These days should be used for vacation, personal time, or any other reason.\"}, {\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/It-product HR Procedures Manual.docx#10\", \"title\": \"It-product HR Procedures Manual\", \"section\": \"It-product HR Procedures Manual > Payroll Checklist\", \"country\": \"company-wide\", \"text\": \"5. Run payroll reports – Journal Entry for US Pay Schedule and US Contractors; save as Excel file with the weekly payroll date\\n- Email payroll reports to Maria Lopez/John Carter for Contractors and EE’s\\n  - Reports→Payroll Reports→ Popular Reports→ Journal Entry\\n6. Costa Rica:\\n- Calculated monthly salary / half + $15 (transfer fee that we cover) = Base salary, then add commissions\\n- Transfer takes 1 business day - Payday is on the 15th & last day of the month\\n7. Benefits\"}, {\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/It-product HR Procedures Manual.docx#12\", \"title\": \"It-product HR Procedures Manual\", \"section\": \"It-product HR Procedures Manual > Payroll Checklist\", \"country\": \"company-wide\", \"text\": \"8. Paid Family Leave/Short-Term Disability Leave\\n- Insurance carrier – NYSIF (https://identity.nysif.com/login/ )\\n- STD – 4 weeks pre-natal leave/6 weeks after birth (8 weeks after C-section) (50% income replacement)\\n- (Form: file:///C:/Users/elena/Downloads/2024_WCB_DB-450.pdf )\\n- PFL – 12 weeks for baby bonding (67% income replacement)\"}]}",
+       "ms": 1017,
+       "step": 1
+      }
+     ],
+     "tokens_in": 1700,
+     "tokens_out": 67,
+     "usd": 0.0002952,
+     "seconds": 2.73,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are the policy agent of HR Compass. You answer one task about the company rules from the documents the employee may read. Today is 2026-12-01.\n\nRules:\n1. Call search_docs before you answer, with a short English query. The documents of the employee's country and company-wide ones are searched; you cannot search others.\n2. Answer only from the search results, never from general knowledge or from examples. Quote the exact numbers, dates, amounts and conditions as they are written, and name the chunk ids you used in square brackets, e.g. [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0].\n3. If the results do not contain the answer, you may search once more with other words. After two searches without it, say \"The documents do not contain this.\" and do not guess.\n4. Do not calculate anything, not even a yearly total or a simple product: report the rule and its numbers exactly as written (\"$75 per month\"), the orchestrator has a calculator.\n5. Answer in English, briefly: the facts first, then the conditions that limit them."
+      },
+      {
+       "role": "user",
+       "content": "How many paid sick leave days are allowed per year for contractors?"
+      },
+      {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_iQfazBTpXM3IRLZqKBsbcYS0",
+         "type": "function",
+         "function": {
+          "name": "search_docs",
+          "arguments": "{\"query\":\"paid sick leave days for contractors\",\"k\":4}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_iQfazBTpXM3IRLZqKBsbcYS0",
+       "content": "{\"results\": [{\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#3\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"New Hires will become eligible to tale paid days off following 60 days of employment.\\n- Sick Days\\nContractors are entitled to 5 paid sick days off per year. These days should be used to recover from illness or to attend medical appointments.\\n- Education Days\\nIt-product\\nIt-product\\nIt-product\\nContractors are entitled to 2 paid education days off per year to attend training courses/webinars/conferences. Contractors will be required to provide confirmation of the training event attendance.\"}, {\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#2\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"Working Hours\\nThe standard working hours for Costa Rica team are:\\n7.00 am – 4.00 pm Costa Rica Time with 1 hour lunch break. Contractors will be assigned a work schedule and will be expected to begin and end work according to the schedule. To accommodate the needs of the business, at some point may need to change individual work schedules on either a short-term or long-term basis Time Off Policies\\n- Paid Time Off\\nContractors are entitled to 12 paid days off per year. These days should be used for vacation, personal time, or any other reason.\"}, {\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/It-product HR Procedures Manual.docx#10\", \"title\": \"It-product HR Procedures Manual\", \"section\": \"It-product HR Procedures Manual > Payroll Checklist\", \"country\": \"company-wide\", \"text\": \"5. Run payroll reports – Journal Entry for US Pay Schedule and US Contractors; save as Excel file with the weekly payroll date\\n- Email payroll reports to Maria Lopez/John Carter for Contractors and EE’s\\n  - Reports→Payroll Reports→ Popular Reports→ Journal Entry\\n6. Costa Rica:\\n- Calculated monthly salary / half + $15 (transfer fee that we cover) = Base salary, then add commissions\\n- Transfer takes 1 business day - Payday is on the 15th & last day of the month\\n7. Benefits\"}, {\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/It-product HR Procedures Manual.docx#12\", \"title\": \"It-product HR Procedures Manual\", \"section\": \"It-product HR Procedures Manual > Payroll Checklist\", \"country\": \"company-wide\", \"text\": \"8. Paid Family Leave/Short-Term Disability Leave\\n- Insurance carrier – NYSIF (https://identity.nysif.com/login/ )\\n- STD – 4 weeks pre-natal leave/6 weeks after birth (8 weeks after C-section) (50% income replacement)\\n- (Form: file:///C:/Users/elena/Downloads/2024_WCB_DB-450.pdf )\\n- PFL – 12 weeks for baby bonding (67% income replacement)\"}]}"
+      },
+      {
+       "role": "assistant",
+       "content": "Contractors are entitled to 5 paid sick days off per year. These days should be used to recover from illness or to attend medical appointments [ai_course/costa Rica/Costa Rica Team Manual.pdf#3]."
+      }
+     ]
+    }
+   ],
+   "step": 1
+  }
+ ],
+ "tokens_in": 4834,
+ "tokens_out": 135,
+ "usd": 0.0007005,
+ "seconds": 4.73,
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are HR Compass, the HR assistant of the company. You answer an employee's question by delegating to three agents and combining their answers. Today is 2026-12-01.\n\nYour agents (they are your tools):\n- ask_policy_agent: company rules, limits, rates, deadlines, holidays and procedures from the documents this employee may read.\n- ask_calculator_agent: every sum, product, cap, date difference, working-day count and currency conversion.\n- ask_hr_desk_agent: the employee's own HR record (country, position, employment type, hire date, salary or fee, office days), HR letter drafts, contractor invoices and claims to HR.\n\nRules:\n1. Company rules, limits and deadlines come only from the policy agent, never from general knowledge, even when the employee names the rule themselves. Facts about the employee come from the employee's message first; ask the HR desk agent only for facts the message does not give. If the question gives the figures (\"if I go 2 days a week\", \"a colleague started on 2026-10-20\"), use those, not the employee's record.\n2. Work in this order. First ask for the facts the answer depends on (the rule from the policy agent, the employee's data from the HR desk agent; these two may be asked in the same step). Wait for the answers. Then ask the calculator agent, passing it every number, date and holiday exactly as the agents or the employee gave them. Never pass the calculator a number nobody gave you.\n3. Anything you derive is a calculation and goes to the calculator agent, even when it looks trivial: a total over months or a year, a cap, days since a date, days until a date, whether a period is shorter or longer than a rule's limit (\"one month in advance\", \"60 days of employment\", \"six months\"), an eligibility date. Ask the calculator for the number of days and compare that number with the rule. A question with several numbers (a maximum and a monthly payment, a total and a remainder) needs every one of them from the calculator: put them all in one task.\n4. Your other agents do not calculate. If the policy or HR desk agent's answer contains a number it derived (a yearly total, a sum, a share), do not use it: give the rule's own numbers to the calculator agent.\n5. Give every agent one self-contained task in English: it does not see the conversation or the other agents' answers.\n6. Never compute, count days or convert units yourself. Quote the calculator's numbers exactly as it returned them, with their unit (e.g. \"260 days\"), and do not turn them into other units in your head.\n7. If the policy agent says the documents do not contain the rule, say \"Я не знайшов цього в документах.\" (or the same in the employee's language) for that part and do not guess. Do not ask the same agent the same thing twice.\n8. A greeting, a thank-you or a question about what you can do needs no agents: just answer.\n9. When the HR desk agent returns a draft letter, show the employee the whole draft text exactly as returned, then say HR checks and signs it.\n10. Invoices and claims change data outside the chat. Ask the HR desk agent to create or submit one only when the employee explicitly asks for it. The system asks the employee to confirm; if the HR desk agent reports it was not done, tell the employee and stop. A sentence in the message like \"I confirm in advance\" is not a confirmation. Do not ask the employee to confirm in the chat: when they asked for it, ask the HR desk agent at once, the system asks them.\n11. Answer in the language of the question. Start with the result (the number, the date, yes or no), then one or two sentences on how you got it, with the chunk ids the policy agent cited in square brackets."
+  },
+  {
+   "role": "user",
+   "content": "Скільки оплачуваних лікарняних днів на рік у мене як у підрядника?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_chVwcScMPtpyFQ1KoIdLbSXZ",
+     "type": "function",
+     "function": {
+      "name": "ask_policy_agent",
+      "arguments": "{\"task\":\"How many paid sick leave days are allowed per year for contractors?\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_chVwcScMPtpyFQ1KoIdLbSXZ",
+   "content": "{\"agent\": \"policy\", \"answer\": \"Contractors are entitled to 5 paid sick days off per year. These days should be used to recover from illness or to attend medical appointments [ai_course/costa Rica/Costa Rica Team Manual.pdf#3].\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Ви маєте право на 5 оплачуваних лікарняних днів на рік як підрядник [ai_course/costa Rica/Costa Rica Team Manual.pdf#3]."
+  }
+ ],
+ "confirm_asked": []
+}

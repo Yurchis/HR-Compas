@@ -1,7 +1,7 @@
 [project]
 name = "hr-compass"
 version = "0.2.0"
-description = "HR assistant that answers employees' questions from company documents (RAG; AI Engineer course project)"
+description = "HR assistant that answers employees' questions from company documents (RAG, agents, MCP)"
 requires-python = ">=3.11"
 dependencies = [
     "python-dotenv>=1.0",
@@ -16,6 +16,7 @@ dependencies = [
     "qdrant-client>=1.12",   # vector index (in memory) with the access filter
     "rank-bm25>=0.2.2",      # keyword search for the hybrid search
     "numpy>=1.26",           # semantic near-duplicates
+    "mcp>=2.3",              # the HR Compass MCP server and its host
 ]
 
 [project.optional-dependencies]

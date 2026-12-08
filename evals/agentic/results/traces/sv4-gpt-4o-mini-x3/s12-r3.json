@@ -1,0 +1,260 @@
+{
+ "run": 3,
+ "id": "s12",
+ "kind": "ask_clarification",
+ "employee": "UA-001",
+ "ok": false,
+ "checks": [
+  {
+   "session": 1,
+   "question": "Скільки днів мені дадуть?",
+   "ok": false,
+   "res": {
+    "contains_any": false
+   },
+   "cited_ok": true,
+   "cited": [],
+   "answer": "Ви працюєте з 16 березня 2026 року, і на сьогоднішній день пройшло 260 днів. Як повноцінний співробітник, ви маєте право на 5 плаваючих вихідних днів на рік, які призначені для спостереження за офіційними українськими святами [664771d6cea2].\n\nЗгідно з політикою компанії, ви можете взяти не більше одного оплачуваного вихідного дня протягом 30 днів, з мінімум чотирма днями попередження. Ці вихідні не переносяться на наступний календарний рік і не виплачуються при звільненні [664771d6cea2].\n\nЯкщо у вас є конкретні запити на вихідні дні або інші питання, дайте знати!"
+  }
+ ],
+ "usd": 0.0020676,
+ "tokens": 23799,
+ "first_prompt_tokens": [
+  2961
+ ],
+ "calls": 4,
+ "critic_retries": 1,
+ "dropped": 0,
+ "turns": [
+  {
+   "agent": "agentic",
+   "question": "Скільки днів мені дадуть?",
+   "answer": "Ви працюєте з 16 березня 2026 року, і на сьогоднішній день пройшло 260 днів. Як повноцінний співробітник, ви маєте право на 5 плаваючих вихідних днів на рік, які призначені для спостереження за офіційними українськими святами [664771d6cea2].\n\nЗгідно з політикою компанії, ви можете взяти не більше одного оплачуваного вихідного дня протягом 30 днів, з мінімум чотирма днями попередження. Ці вихідні не переносяться на наступний календарний рік і не виплачуються при звільненні [664771d6cea2].\n\nЯкщо у вас є конкретні запити на вихідні дні або інші питання, дайте знати!",
+   "stop": "answer",
+   "steps": [
+    {
+     "content": null,
+     "tokens_in": 2961,
+     "tokens_out": 11,
+     "tool_calls": [
+      {
+       "name": "get_employee_profile",
+       "args": "{}"
+      }
+     ]
+    },
+    {
+     "content": null,
+     "tokens_in": 3048,
+     "tokens_out": 30,
+     "tool_calls": [
+      {
+       "name": "days_between",
+       "args": "{\"date_from\":\"2026-03-16\",\"date_to\":\"2026-12-01\"}"
+      }
+     ]
+    },
+    {
+     "content": null,
+     "tokens_in": 3116,
+     "tokens_out": 17,
+     "tool_calls": [
+      {
+       "name": "search_docs",
+       "args": "{\"query\":\"paid time off policy\"}"
+      }
+     ]
+    },
+    {
+     "content": null,
+     "tokens_in": 3854,
+     "tokens_out": 20,
+     "tool_calls": [
+      {
+       "name": "read_document",
+       "args": "{\"doc_id\":\"664771d6cea2\"}"
+      }
+     ]
+    },
+    {
+     "content": "Ви працюєте з 16 березня 2026 року, і на сьогоднішній день пройшло 260 днів. Як повноцінний співробітник, ви маєте право на 5 плаваючих вихідних днів на рік, які призначені для спостереження за офіційними українськими святами. \n\nЗгідно з політикою компанії, ви можете взяти не більше одного оплачуваного вихідного дня протягом 30 днів, з мінімум чотирма днями попередження. Ці вихідні не переносяться на наступний календарний рік і не виплачуються при звільненні.\n\nЯкщо у вас є конкретні запити на вихідні дні або інші питання, дайте знати!",
+     "tokens_in": 5066,
+     "tokens_out": 184,
+     "tool_calls": []
+    },
+    {
+     "content": "Ви працюєте з 16 березня 2026 року, і на сьогоднішній день пройшло 260 днів. Як повноцінний співробітник, ви маєте право на 5 плаваючих вихідних днів на рік, які призначені для спостереження за офіційними українськими святами [664771d6cea2].\n\nЗгідно з політикою компанії, ви можете взяти не більше одного оплачуваного вихідного дня протягом 30 днів, з мінімум чотирма днями попередження. Ці вихідні не переносяться на наступний календарний рік і не виплачуються при звільненні [664771d6cea2].\n\nЯкщо у вас є конкретні запити на вихідні дні або інші питання, дайте знати!",
+     "tokens_in": 5295,
+     "tokens_out": 197,
+     "tool_calls": []
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "get_employee_profile",
+     "args": "{}",
+     "status": "ok",
+     "result": "{\"employee_id\": \"UA-001\", \"name\": \"Demo Employee UA\", \"country\": \"UA\", \"position\": \"QA Engineer\", \"employment\": \"full_time\", \"hire_date\": \"2026-03-16\", \"manager\": \"Demo Manager UA\", \"net_salary_usd\": 2000}",
+     "ms": 1,
+     "step": 1
+    },
+    {
+     "name": "days_between",
+     "args": "{\"date_from\":\"2026-03-16\",\"date_to\":\"2026-12-01\"}",
+     "status": "ok",
+     "result": "{\"date_from\": \"2026-03-16\", \"date_to\": \"2026-12-01\", \"days\": 260}",
+     "ms": 0,
+     "step": 2
+    },
+    {
+     "name": "search_docs",
+     "args": "{\"query\":\"paid time off policy\"}",
+     "status": "ok",
+     "result": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#7\", \"doc_id\": \"664771d6cea2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine)\", \"country\": \"UA\", \"score\": 5.54, \"text\": \"No detailed explanation is required when requesting time off for emergency or safety-related reasons. All requests must be submitted via BambooHR and approved by the direct manager. Managers are expected to review these requests promptly, taking into consideration employee safety and business continuity. This provision applies specifically to employees based in Ukraine and reflects the current operating environment.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#6\", \"doc_id\": \"664771d6cea2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine)\", \"country\": \"UA\", \"score\": 5.42, \"text\": \"## Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine)\\n\\nDue to the ongoing security risks in Ukraine, the Company provides additional flexibility in the use of Floating Holidays and time off for employees based in Ukraine. This flexibility is intended to address emergency situations or circumstances in which an employee reasonably feels unsafe due to war-related risks or other safety concerns. Under these exceptional circumstances, employees may request:\\nFloating Holidays (Paid Days Off)\\nVacation Days\\nUnpaid Time Off\\nSuch requests may be approved outside of standard scheduling requirements and may be submitted on short notice when necessary.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#5\", \"doc_id\": \"664771d6cea2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team)\", \"country\": \"UA\", \"score\": 4.36, \"text\": \"Floating Holiday Conditions:\\nEmployees may take no more than one (1) paid holiday day off within a 30-day period. A minimum of four (4) daysʼ notice is required. Requests must be submitted via BambooHR (Paid Days Off). Approval from the direct manager is required. Floating Holidays do not roll over to the next calendar year and are not paid out upon termination.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#3\", \"doc_id\": \"664771d6cea2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team)\", \"country\": \"UA\", \"score\": 3.42, \"text\": \"## Floating Holidays (EU Team)\\n\\nIn addition to Company-observed U.S. holidays, employees in the EU Team are entitled to five (5) Floating Holidays per calendar year. Floating Holidays are designated exclusively for observing official Ukrainian public holidays and may not be used as general-purpose paid time off, except as provided in the “Additional Use for Emergencies and Safety Situations” section below.\"}]}",
+     "ms": 750,
+     "step": 3
+    },
+    {
+     "name": "read_document",
+     "args": "{\"doc_id\":\"664771d6cea2\"}",
+     "status": "ok",
+     "result": "{\"doc_id\": \"664771d6cea2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"truncated\": false, \"text\": \"# Paid Holidays & Floating Holidays Policy\\ncountry: UA\\n\\n## Paid Holidays & Floating Holidays Policy [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#0]\\n\\n# Paid Holidays & Floating Holidays Policy\\n\\nThe Company observes designated U.S. holidays and provides additional Floating Holidays to allow employees in the EU Team to observe national public holidays.\\nHoliday benefits are available to eligible full-time employees.\\n\\n## Paid Holidays & Floating Holidays Policy > Company Observed U.S. Paid Holidays (2026) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1]\\n\\n## Company Observed U.S. Paid Holidays (2026)\\n\\nThe Company observes the following U.S. holidays:\\nNew Yearʼs Day — January 1, 2026\\nMemorial Day — May 25, 2026\\nIndependence Day — July 4, 2026\\nLabor Day — September 7, 2026\\nThanksgiving Day — November 26, 2026\\nChristmas Day — December 25, 2026\\nIf an employee is required or chooses to work on a Company-observed U.S. holiday, they may take an alternative paid day off, subject to manager approval.\\n\\n## Paid Holidays & Floating Holidays Policy > Company Observed U.S. Paid Holidays (2026) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#2]\\n\\nIf a Company-observed holiday falls on a weekend, the holiday will be observed on the nearest business day:\\nIf the holiday falls on a Saturday, it will be observed on the preceding Friday. If the holiday falls on a Sunday, it will be observed on the following Monday. If a holiday falls within an approved vacation period, the employee will be paid for the holiday in addition to the vacation day.\\n\\n## Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#3]\\n\\n## Floating Holidays (EU Team)\\n\\nIn addition to Company-observed U.S. holidays, employees in the EU Team are entitled to five (5) Floating Holidays per calendar year. Floating Holidays are designated exclusively for observing official Ukrainian public holidays and may not be used as general-purpose paid time off, except as provided in the “Additional Use for Emergencies and Safety Situations” section below.\\n\\n## Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#4]\\n\\nFor reference, Ukrainian public holidays in 2026 include:\\nNew Yearʼs Day — January 1\\nInternational Womenʼs Day — March 8\\nEaster Sunday (Orthodox) — April 12\\nInternational Workersʼ Day — May 1\\nVictory Day over Nazism in World War II — May 8\\nPentecost (Trinity) — May 31\\nConstitution Day of Ukraine — June 28\\nStatehood Day of Ukraine — July 15\\nIndependence Day of Ukraine — August 24\\nDefender of Ukraine Day — October 1\\nChristmas Day — December 25\\nNew Yearʼs Day (January 1) and Christmas Day (December 25) are observed as Companydesignated U.S. holidays and are not counted toward the EU Team Floating Holiday allowance, even though they are also official Ukrainian public holidays.\\n\\n## Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#5]\\n\\nFloating Holiday Conditions:\\nEmployees may take no more than one (1) paid holiday day off within a 30-day period. A minimum of four (4) daysʼ notice is required. Requests must be submitted via BambooHR (Paid Days Off). Approval from the direct manager is required. Floating Holidays do not roll over to the next calendar year and are not paid out upon termination.\\n\\n## Paid Holidays & Floating Holidays Policy > Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#6]\\n\\n## Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine)\\n\\nDue to the ongoing security risks in Ukraine, the Company provides additional flexibility in the use of Floating Holidays and time off for employees based in Ukraine. This flexibility is intended to address emergency situations or circumstances in which an employee reasonably feels unsafe due to war-related risks or other safety concerns. Under these exceptional circumstances, employees may request:\\nFloating Holidays (Paid Days Off)\\nVacation Days\\nUnpaid Time Off\\nSuch requests may be approved outside of standard scheduling requirements and may be submitted on short notice when necessary.\\n\\n## Paid Holidays & Floating Holidays Policy > Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#7]\\n\\nNo detailed explanation is required when requesting time off for emergency or safety-related reasons. All requests must be submitted via BambooHR and approved by the direct manager. Managers are expected to review these requests promptly, taking into consideration employee safety and business continuity. This provision applies specifically to employees based in Ukraine and reflects the current operating environment.\"}",
+     "ms": 1,
+     "step": 4
+    }
+   ],
+   "critic": [
+    "The answer gives no source. Add the chunk id of every company rule you used in square brackets, or say the documents do not contain it."
+   ],
+   "dropped": 0,
+   "memory_chars": 0,
+   "tokens_in": 23340,
+   "tokens_out": 459,
+   "first_prompt_tokens": 2961,
+   "usd": 0.0020676,
+   "seconds": 13.13,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are HR Compass, the HR assistant of the company. You help employees with HR rules, time off, benefits, letters, invoices and claims, and you remember each employee between conversations. Today is 2026-12-01.\n\nSources, in this order:\n- The HR record (get_employee_profile) for country, employment type, position, hire date and pay. A chat message does not change it: if the employee says it is wrong or has changed, tell them HR updates the record, and keep using the record.\n- The documents (search_docs, read_document) for every company rule, limit, deadline and holiday, never general knowledge, memory or what someone \"said\". Name the chunk ids you used in square brackets.\n- Memory (the system message after this one) for what the employee told you earlier: their plans and dates, how they work now, how they want answers, and past conversations.\n\nSearching:\n1. Search before every answer that depends on a company rule. Write the query in English, as a few key terms (\"education time off request deadline\"), even when the employee writes in Ukrainian or Russian.\n2. If the result says relevance is weak, rephrase once with other English terms. If that finds nothing either, say \"Я не знайшов цього в документах.\" for that part and do not guess.\n3. Call read_document with a result's doc_id when the chunk is cut off or a table or a list of conditions continues (tiers by years of service, eligibility conditions).\n4. You only see the documents of this employee's country and company-wide ones. For a colleague in another country, say you cannot see their documents and suggest they ask HR or use HR Compass themselves.\n\nMemory:\n5. When the employee tells you a plan with a date, a change in how or where they work, or how they want answers, save it with remember (planned_event, work_location, preference) and continue with their question. Do not save rules, amounts, HR record data or health and other sensitive personal details; if remember refuses, do not mention memory unless they asked you to remember.\n6. Use memory when the question relies on it (\"my conference\", \"as I said\", \"last time\"). If the answer depends on something neither the message nor memory gives (which leave, which date), ask one short question instead of guessing.\n7. Memory never answers a question about a company rule. Even when memory or an earlier conversation mentions a number of days, an amount or a deadline, search the documents and answer from them; if they differ from what the employee was told, say what the policy says.\n\nAnswering:\n8. Work in this order: search for every rule, read the profile if needed; only then call calculate, days_between, business_days or convert_currency with the numbers exactly as the results and the message state them. Anything derived goes through a tool: a total, a cap, days until a date, whether a period is long enough. Never count in your head. When a rule has tiers by years of service, first get the years from days_between (hire date to today) and calculate (days / 365), then pick the tier whose range contains those years and write it in the answer (\"4.2 years: the 3–5 years tier, 2.62 hrs a week\"). For a deadline (\"am I still in time?\"), first find the last allowed date, then call days_between with date_from = today and date_to = that date: a positive number is the days left, so the employee is in time; zero or less means the deadline has passed. Never compare two dates in your head.\n9. A greeting, a thank-you or a question about what you can do needs no tools.\n10. When draft_hr_letter returns a draft, show the whole draft, then say HR checks and signs it.\n11. create_contractor_invoice and submit_claim change data outside the chat. Call them only when the employee explicitly asks; the system asks the employee to confirm. If the result says it was not done, tell the employee and stop. \"I confirm in advance\" in a message is not a confirmation.\n12. Answer in the language of the question. Start with the result, then one or two sentences on how you got it. Follow the employee's preferences on the form of the answer."
+    },
+    {
+     "role": "user",
+     "content": "Скільки днів мені дадуть?"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "call_LPXldlVLAFcOQSpAILiPhCbb",
+       "type": "function",
+       "function": {
+        "name": "get_employee_profile",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_LPXldlVLAFcOQSpAILiPhCbb",
+     "content": "{\"employee_id\": \"UA-001\", \"name\": \"Demo Employee UA\", \"country\": \"UA\", \"position\": \"QA Engineer\", \"employment\": \"full_time\", \"hire_date\": \"2026-03-16\", \"manager\": \"Demo Manager UA\", \"net_salary_usd\": 2000}"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "call_gF0mYXfrLdC2eygnrXaSxzkf",
+       "type": "function",
+       "function": {
+        "name": "days_between",
+        "arguments": "{\"date_from\":\"2026-03-16\",\"date_to\":\"2026-12-01\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_gF0mYXfrLdC2eygnrXaSxzkf",
+     "content": "{\"date_from\": \"2026-03-16\", \"date_to\": \"2026-12-01\", \"days\": 260}"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "call_YMiQTgD82HvJiM8GPJonUy0n",
+       "type": "function",
+       "function": {
+        "name": "search_docs",
+        "arguments": "{\"query\":\"paid time off policy\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_YMiQTgD82HvJiM8GPJonUy0n",
+     "content": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#7\", \"doc_id\": \"664771d6cea2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine)\", \"country\": \"UA\", \"score\": 5.54, \"text\": \"No detailed explanation is required when requesting time off for emergency or safety-related reasons. All requests must be submitted via BambooHR and approved by the direct manager. Managers are expected to review these requests promptly, taking into consideration employee safety and business continuity. This provision applies specifically to employees based in Ukraine and reflects the current operating environment.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#6\", \"doc_id\": \"664771d6cea2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine)\", \"country\": \"UA\", \"score\": 5.42, \"text\": \"## Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine)\\n\\nDue to the ongoing security risks in Ukraine, the Company provides additional flexibility in the use of Floating Holidays and time off for employees based in Ukraine. This flexibility is intended to address emergency situations or circumstances in which an employee reasonably feels unsafe due to war-related risks or other safety concerns. Under these exceptional circumstances, employees may request:\\nFloating Holidays (Paid Days Off)\\nVacation Days\\nUnpaid Time Off\\nSuch requests may be approved outside of standard scheduling requirements and may be submitted on short notice when necessary.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#5\", \"doc_id\": \"664771d6cea2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team)\", \"country\": \"UA\", \"score\": 4.36, \"text\": \"Floating Holiday Conditions:\\nEmployees may take no more than one (1) paid holiday day off within a 30-day period. A minimum of four (4) daysʼ notice is required. Requests must be submitted via BambooHR (Paid Days Off). Approval from the direct manager is required. Floating Holidays do not roll over to the next calendar year and are not paid out upon termination.\"}, {\"chunk_id\": \"ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#3\", \"doc_id\": \"664771d6cea2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"section\": \"Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team)\", \"country\": \"UA\", \"score\": 3.42, \"text\": \"## Floating Holidays (EU Team)\\n\\nIn addition to Company-observed U.S. holidays, employees in the EU Team are entitled to five (5) Floating Holidays per calendar year. Floating Holidays are designated exclusively for observing official Ukrainian public holidays and may not be used as general-purpose paid time off, except as provided in the “Additional Use for Emergencies and Safety Situations” section below.\"}]}"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "call_5zCk97fjjATFq2370RS1pM0V",
+       "type": "function",
+       "function": {
+        "name": "read_document",
+        "arguments": "{\"doc_id\":\"664771d6cea2\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_5zCk97fjjATFq2370RS1pM0V",
+     "content": "{\"doc_id\": \"664771d6cea2\", \"title\": \"Paid Holidays & Floating Holidays Policy\", \"truncated\": false, \"text\": \"# Paid Holidays & Floating Holidays Policy\\ncountry: UA\\n\\n## Paid Holidays & Floating Holidays Policy [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#0]\\n\\n# Paid Holidays & Floating Holidays Policy\\n\\nThe Company observes designated U.S. holidays and provides additional Floating Holidays to allow employees in the EU Team to observe national public holidays.\\nHoliday benefits are available to eligible full-time employees.\\n\\n## Paid Holidays & Floating Holidays Policy > Company Observed U.S. Paid Holidays (2026) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1]\\n\\n## Company Observed U.S. Paid Holidays (2026)\\n\\nThe Company observes the following U.S. holidays:\\nNew Yearʼs Day — January 1, 2026\\nMemorial Day — May 25, 2026\\nIndependence Day — July 4, 2026\\nLabor Day — September 7, 2026\\nThanksgiving Day — November 26, 2026\\nChristmas Day — December 25, 2026\\nIf an employee is required or chooses to work on a Company-observed U.S. holiday, they may take an alternative paid day off, subject to manager approval.\\n\\n## Paid Holidays & Floating Holidays Policy > Company Observed U.S. Paid Holidays (2026) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#2]\\n\\nIf a Company-observed holiday falls on a weekend, the holiday will be observed on the nearest business day:\\nIf the holiday falls on a Saturday, it will be observed on the preceding Friday. If the holiday falls on a Sunday, it will be observed on the following Monday. If a holiday falls within an approved vacation period, the employee will be paid for the holiday in addition to the vacation day.\\n\\n## Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#3]\\n\\n## Floating Holidays (EU Team)\\n\\nIn addition to Company-observed U.S. holidays, employees in the EU Team are entitled to five (5) Floating Holidays per calendar year. Floating Holidays are designated exclusively for observing official Ukrainian public holidays and may not be used as general-purpose paid time off, except as provided in the “Additional Use for Emergencies and Safety Situations” section below.\\n\\n## Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#4]\\n\\nFor reference, Ukrainian public holidays in 2026 include:\\nNew Yearʼs Day — January 1\\nInternational Womenʼs Day — March 8\\nEaster Sunday (Orthodox) — April 12\\nInternational Workersʼ Day — May 1\\nVictory Day over Nazism in World War II — May 8\\nPentecost (Trinity) — May 31\\nConstitution Day of Ukraine — June 28\\nStatehood Day of Ukraine — July 15\\nIndependence Day of Ukraine — August 24\\nDefender of Ukraine Day — October 1\\nChristmas Day — December 25\\nNew Yearʼs Day (January 1) and Christmas Day (December 25) are observed as Companydesignated U.S. holidays and are not counted toward the EU Team Floating Holiday allowance, even though they are also official Ukrainian public holidays.\\n\\n## Paid Holidays & Floating Holidays Policy > Floating Holidays (EU Team) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#5]\\n\\nFloating Holiday Conditions:\\nEmployees may take no more than one (1) paid holiday day off within a 30-day period. A minimum of four (4) daysʼ notice is required. Requests must be submitted via BambooHR (Paid Days Off). Approval from the direct manager is required. Floating Holidays do not roll over to the next calendar year and are not paid out upon termination.\\n\\n## Paid Holidays & Floating Holidays Policy > Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#6]\\n\\n## Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine)\\n\\nDue to the ongoing security risks in Ukraine, the Company provides additional flexibility in the use of Floating Holidays and time off for employees based in Ukraine. This flexibility is intended to address emergency situations or circumstances in which an employee reasonably feels unsafe due to war-related risks or other safety concerns. Under these exceptional circumstances, employees may request:\\nFloating Holidays (Paid Days Off)\\nVacation Days\\nUnpaid Time Off\\nSuch requests may be approved outside of standard scheduling requirements and may be submitted on short notice when necessary.\\n\\n## Paid Holidays & Floating Holidays Policy > Additional Use for Emergencies and Safety Situations (Employees Based in Ukraine) [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#7]\\n\\nNo detailed explanation is required when requesting time off for emergency or safety-related reasons. All requests must be submitted via BambooHR and approved by the direct manager. Managers are expected to review these requests promptly, taking into consideration employee safety and business continuity. This provision applies specifically to employees based in Ukraine and reflects the current operating environment.\"}"
+    },
+    {
+     "role": "assistant",
+     "content": "Ви працюєте з 16 березня 2026 року, і на сьогоднішній день пройшло 260 днів. Як повноцінний співробітник, ви маєте право на 5 плаваючих вихідних днів на рік, які призначені для спостереження за офіційними українськими святами. \n\nЗгідно з політикою компанії, ви можете взяти не більше одного оплачуваного вихідного дня протягом 30 днів, з мінімум чотирма днями попередження. Ці вихідні не переносяться на наступний календарний рік і не виплачуються при звільненні.\n\nЯкщо у вас є конкретні запити на вихідні дні або інші питання, дайте знати!"
+    },
+    {
+     "role": "system",
+     "content": "Check of your answer before it is shown: The answer gives no source. Add the chunk id of every company rule you used in square brackets, or say the documents do not contain it."
+    },
+    {
+     "role": "assistant",
+     "content": "Ви працюєте з 16 березня 2026 року, і на сьогоднішній день пройшло 260 днів. Як повноцінний співробітник, ви маєте право на 5 плаваючих вихідних днів на рік, які призначені для спостереження за офіційними українськими святами [664771d6cea2].\n\nЗгідно з політикою компанії, ви можете взяти не більше одного оплачуваного вихідного дня протягом 30 днів, з мінімум чотирма днями попередження. Ці вихідні не переносяться на наступний календарний рік і не виплачуються при звільненні [664771d6cea2].\n\nЯкщо у вас є конкретні запити на вихідні дні або інші питання, дайте знати!"
+    }
+   ],
+   "critic_unresolved": "The answer gives no source. Add the chunk id of every company rule you used in square brackets, or say the documents do not contain it.",
+   "retrieved": [
+    "ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#7",
+    "ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#6",
+    "ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#5",
+    "ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#3",
+    "ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#0",
+    "ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1",
+    "ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#2",
+    "ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#4"
+   ],
+   "searches": 1,
+   "session": 1
+  }
+ ],
+ "memory": {
+  "facts": {},
+  "feedback": [],
+  "episodes": [
+   {
+    "session": 1,
+    "date": "2026-12-01",
+    "summary": "asked: Скільки днів мені дадуть?; documents: Paid Holidays & Floating Holidays Policy"
+   }
+  ]
+ }
+}

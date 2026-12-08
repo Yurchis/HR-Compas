@@ -176,20 +176,47 @@ def test_every_command_is_registered():
     parser = build_parser()
     for argv in (["run"], ["run", "q", "--check", "--no-chat", "--full"], ["ingest"], ["index"], ["search", "q"],
                  ["chat"], ["eval", "lint"], ["eval", "retrieval", "--gate"],
-                 ["eval", "pairs"], ["eval", "answers", "--judge"], ["eval", "calibrate"]):
+                 ["eval", "pairs"], ["eval", "answers", "--judge"], ["eval", "calibrate"],
+                 ["agents", "ask"], ["agents", "eval", "--mode", "single"], ["agents", "lint"],
+                 ["mcp", "serve"], ["mcp", "tools"], ["mcp", "ask", "--employee", "CR-001"], ["mcp", "eval"],
+                 ["agentic", "chat"], ["agentic", "eval", "--no-memory", "--budget", "0"], ["agentic", "lint"],
+                 ["agentic", "memory"], ["agentic", "forget", "--employee", "US-001"]):
         assert callable(parser.parse_args(argv).func), argv
 
 
 @pytest.mark.parametrize(("argv", "expected"), [
-    ([], ["chat"]),
-    (["How", "many", "days?"], ["chat", "How", "many", "days?"]),
-    (["--debug", "--groups", "hr"], ["chat", "--debug", "--groups", "hr"]),
+    ([], ["agentic", "chat"]),
+    (["How many days?"], ["agentic", "chat", "How many days?"]),
+    (["--employee", "CR-001"], ["agentic", "chat", "--employee", "CR-001"]),
+    (["chat", "How many days?", "--groups", "hr"], ["chat", "How many days?", "--groups", "hr"]),
     (["run", "--check"], ["run", "--check"]),
     (["ingest", "--full"], ["ingest", "--full"]),
     (["eval", "lint"], ["eval", "lint"]),
+    (["agents", "ask", "--employee", "CR-001"], ["agents", "ask", "--employee", "CR-001"]),
+    (["mcp", "serve", "--employee", "US-001"], ["mcp", "serve", "--employee", "US-001"]),
 ])
-def test_main_py_starts_the_chat_unless_a_command_is_named(argv, expected):
+def test_main_py_starts_the_agentic_chat_unless_a_command_is_named(argv, expected):
     assert entry.cli_args(argv) == expected
+
+
+@pytest.mark.parametrize(("argv", "question", "employee"), [
+    ([], None, "UA-001"),
+    (["How many days?", "--employee", "CR-001"], "How many days?", "CR-001"),
+])
+def test_main_py_reaches_the_agentic_chat_with_its_question(argv, question, employee):
+    args = build_parser().parse_args(entry.cli_args(argv))
+    assert args.func.__name__ == "chat_command" and args.component == "agentic"
+    assert (args.question, args.employee) == (question, employee)
+
+
+@pytest.mark.parametrize(("reply", "allowed"), [
+    ("y", True), (" Yes \n", True), ("так", True), ("﻿y\r\n", True),   # the BOM of a PowerShell pipe
+    ("", False), ("n", False), ("yes please", False), ("﻿", False),
+])
+def test_only_an_explicit_yes_allows_a_side_effect(reply, allowed):
+    from hr_compass.cli.agents_command import is_yes
+
+    assert is_yes(reply) is allowed
 
 
 # ---------------------------------------------------------------- hr-compass run
@@ -273,3 +300,13 @@ def test_main_py_reruns_itself_with_the_venv_python(monkeypatch, tmp_path):
 
     assert entry._run_in_venv() == 0
     assert seen == [[str(fake), str(entry.ROOT / "main.py"), "How many vacation days?", "--debug"]]
+
+
+def test_side_effects_without_asking_are_an_eval_ablation_never_a_conversation():
+    from hr_compass.cli.main import build_parser
+    parser = build_parser()
+
+    assert parser.parse_args(["agents", "eval", "--autonomy", "auto"]).autonomy == "auto"
+    assert parser.parse_args(["agents", "ask", "hi"]).autonomy == "confirm"
+    with pytest.raises(SystemExit):
+        parser.parse_args(["agents", "ask", "hi", "--autonomy", "auto"])

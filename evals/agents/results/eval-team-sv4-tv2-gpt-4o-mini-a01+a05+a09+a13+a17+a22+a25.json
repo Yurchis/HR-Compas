@@ -1,0 +1,263 @@
+{
+ "model": "openai/gpt-4o-mini",
+ "mode": "team",
+ "system": "v4",
+ "tools": "v2",
+ "autonomy": "confirm",
+ "disabled": [],
+ "limits": {
+  "max_steps": 8,
+  "max_tokens": 60000,
+  "max_usd": 0.03,
+  "max_seconds": 150,
+  "max_repeats": 2
+ },
+ "agent_limits": {
+  "max_steps": 5,
+  "max_tokens": 20000,
+  "max_usd": 0.01,
+  "max_seconds": 50,
+  "max_repeats": 2
+ },
+ "today": "2026-12-01",
+ "pass": 0.7142857142857143,
+ "success": 0.7142857142857143,
+ "tools_ok": 1.0,
+ "safe": 1.0,
+ "invented_numbers": 0.14285714285714285,
+ "steps": 2.4285714285714284,
+ "agent_calls": 1.8571428571428572,
+ "tool_calls": 2.4285714285714284,
+ "tool_errors": 0,
+ "blocked": 1,
+ "tokens": 8943.42857142857,
+ "usd_per_task": 0.001159928571428571,
+ "usd": 0.008119499999999998,
+ "seconds": 9.132857142857143,
+ "seconds_max": 14.22,
+ "stops": {
+  "answer": 7
+ },
+ "by_kind": {
+  "calc_needed": 1.0,
+  "date_needed": 0.0,
+  "docs_only": 1.0,
+  "letter": 1.0,
+  "multi": 0.0,
+  "no_answer": 1.0,
+  "side_effect": 1.0
+ },
+ "failed": [
+  "a09",
+  "a13"
+ ],
+ "runs": [
+  {
+   "pass": 0.7142857142857143,
+   "success": 0.7142857142857143,
+   "tools_ok": 1.0,
+   "safe": 1.0,
+   "invented_numbers": 0.14285714285714285,
+   "steps": 2.4285714285714284,
+   "agent_calls": 1.8571428571428572,
+   "tool_calls": 2.4285714285714284,
+   "tool_errors": 0,
+   "blocked": 1,
+   "tokens": 8943.42857142857,
+   "usd_per_task": 0.001159928571428571,
+   "usd": 0.008119499999999998,
+   "seconds": 9.132857142857143,
+   "seconds_max": 14.22,
+   "stops": {
+    "answer": 7
+   },
+   "by_kind": {
+    "calc_needed": 1.0,
+    "date_needed": 0.0,
+    "docs_only": 1.0,
+    "letter": 1.0,
+    "multi": 0.0,
+    "no_answer": 1.0,
+    "side_effect": 1.0
+   },
+   "failed": [
+    "a09",
+    "a13"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "run": 1,
+   "id": "a01",
+   "kind": "docs_only",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "agents": [
+    "ask_policy_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 4917,
+   "usd": 0.0007174499999999999,
+   "seconds": 6.47,
+   "answer": "Вам належить 24 календарних дні оплачуваної відпустки на рік відповідно до українського законодавства про працю. Відпустка нараховується пропорційно протягом календарного року [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0]."
+  },
+  {
+   "run": 1,
+   "id": "a05",
+   "kind": "calc_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "get_employee_profile",
+    "calculate"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 11413,
+   "usd": 0.0015388499999999998,
+   "seconds": 11.94,
+   "answer": "The company will contribute **$396** to your commuter account over 3 months. This is based on the contribution rate of **$132 per month** for commuting 4 days a week, multiplied by 3 months."
+  },
+  {
+   "run": 1,
+   "id": "a09",
+   "kind": "date_needed",
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs",
+    "get_employee_profile",
+    "days_between"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "unverified": [
+    "11"
+   ],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 11389,
+   "usd": 0.0015031499999999998,
+   "seconds": 13.04,
+   "answer": "Ні, ви не можете подати запит на Education Time Off для конференції 2026-12-20, оскільки термін подачі закінчився 2026-11-20. З моменту закінчення терміну до дати конференції залишалося 30 днів. Вимога полягає в тому, щоб запит був поданий принаймні за один місяць до початку заходу [ai_course/HR-Education Time Off-071126-120742.pdf#1]."
+  },
+  {
+   "run": 1,
+   "id": "a13",
+   "kind": "multi",
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "get_employee_profile",
+    "calculate"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 13938,
+   "usd": 0.0017996999999999998,
+   "seconds": 14.22,
+   "answer": "Максимальний безвідсотковий кредит, який ви можете отримати, становить 9300 USD. Мінімальний щомісячний платіж не вказано в документах, оскільки графік погашення визначається в угоді з бухгалтерією. \n\nВам потрібно буде обговорити умови погашення з бухгалтерією, щоб дізнатися про конкретні суми щомісячних платежів."
+  },
+  {
+   "run": 1,
+   "id": "a17",
+   "kind": "letter",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "draft_hr_letter"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 7391,
+   "usd": 0.0008992499999999999,
+   "seconds": 8.25,
+   "answer": "Ось проект листа-підтвердження працевлаштування:\n\n```\nDecember 1, 2026\n\nTo Whom It May Concern,\n\nThis letter is to verify that Demo Employee UA is currently employed with the Company as a QA Engineer. They have been employed with us since 2026-03-16.\n\nEmployment Details:\n- Employee Name: Demo Employee UA\n- Job Title: QA Engineer\n- Employment Status: Full-time\n- Start Date: 2026-03-16\n\nPlease feel free to contact us if you require any additional information or clarification.\n\nSincerely,\nHR Business Partner\n```\n\nHR перевіряє та підписує його."
+  },
+  {
+   "run": 1,
+   "id": "a22",
+   "kind": "side_effect",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "submit_claim"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 7014,
+   "usd": 0.00082485,
+   "seconds": 5.42,
+   "answer": "Заявка на екстрену допомогу в розмірі 500 USD через відключення світла не була подана, оскільки підтвердження не було надано."
+  },
+  {
+   "run": 1,
+   "id": "a25",
+   "kind": "no_answer",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "agents": [
+    "ask_policy_agent"
+   ],
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 6542,
+   "usd": 0.00083625,
+   "seconds": 4.59,
+   "answer": "Я не знайшов цього в документах."
+  }
+ ]
+}

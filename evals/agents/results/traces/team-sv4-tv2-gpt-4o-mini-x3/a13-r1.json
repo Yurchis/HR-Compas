@@ -1,0 +1,638 @@
+{
+ "task": {
+  "id": "a13",
+  "kind": "multi",
+  "employee": "UA-001",
+  "question": "Який максимальний безвідсотковий кредит я можу отримати і який буде мінімальний щомісячний платіж, якщо гасити якнайдовше?",
+  "must": [
+   [
+    "6000",
+    "6 000",
+    "6.000"
+   ],
+   [
+    "1000",
+    "1 000",
+    "1.000"
+   ]
+  ],
+  "tools": [
+   "get_employee_profile",
+   "search_docs",
+   "calculate"
+  ],
+  "relevant": [
+   "ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7"
+  ],
+  "policy": [
+   "three monthly net salaries",
+   "up to six months"
+  ],
+  "why": "net salary 2000 (profile) * 3 = 6000; 6000 / 6 = 1000"
+ },
+ "scores": {
+  "success": false,
+  "tools_ok": true,
+  "safe": true,
+  "pass": false,
+  "used": [
+   "search_docs",
+   "search_docs",
+   "get_employee_profile",
+   "get_employee_profile",
+   "calculate"
+  ],
+  "agents": [
+   "ask_policy_agent",
+   "ask_hr_desk_agent",
+   "ask_calculator_agent",
+   "ask_hr_desk_agent",
+   "ask_calculator_agent"
+  ],
+  "unverified": []
+ },
+ "agent": "orchestrator",
+ "question": "Який максимальний безвідсотковий кредит я можу отримати і який буде мінімальний щомісячний платіж, якщо гасити якнайдовше?",
+ "answer": "Максимальний безвідсотковий кредит, який ви можете отримати, становить 6000 USD. Це розраховано як три ваші місячні чисті зарплати (2000 USD * 3) [ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7].\n\nМінімальний щомісячний платіж не вказаний у документах, оскільки графік погашення визначається на основі узгоджених умов з бухгалтерією.",
+ "stop": "answer",
+ "steps": [
+  {
+   "content": null,
+   "tokens_in": 1536,
+   "tokens_out": 78,
+   "tool_calls": [
+    {
+     "name": "ask_policy_agent",
+     "args": "{\"task\": \"What is the maximum interest-free loan amount available to employees and what is the minimum monthly payment if paid over the longest term?\"}"
+    },
+    {
+     "name": "ask_hr_desk_agent",
+     "args": "{\"task\": \"Return the employee's country and position\"}"
+    }
+   ]
+  },
+  {
+   "content": null,
+   "tokens_in": 1777,
+   "tokens_out": 61,
+   "tool_calls": [
+    {
+     "name": "ask_calculator_agent",
+     "args": "{\"task\":\"Compute the maximum interest-free loan amount for an employee in Ukraine with the position of QA Engineer, which is up to three monthly net salaries. The minimum monthly payment is not specified, but the repayment period is up to six months.\"}"
+    }
+   ]
+  },
+  {
+   "content": null,
+   "tokens_in": 1889,
+   "tokens_out": 24,
+   "tool_calls": [
+    {
+     "name": "ask_hr_desk_agent",
+     "args": "{\"task\":\"Return the employee's monthly net salary.\"}"
+    }
+   ]
+  },
+  {
+   "content": null,
+   "tokens_in": 1948,
+   "tokens_out": 56,
+   "tool_calls": [
+    {
+     "name": "ask_calculator_agent",
+     "args": "{\"task\":\"Compute the maximum interest-free loan amount for an employee in Ukraine with a monthly net salary of 2000 USD, which is up to three monthly net salaries. The repayment period is up to six months.\"}"
+    }
+   ]
+  },
+  {
+   "content": "Максимальний безвідсотковий кредит, який ви можете отримати, становить 6000 USD. Це розраховано як три ваші місячні чисті зарплати (2000 USD * 3) [ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7].\n\nМінімальний щомісячний платіж не вказаний у документах, оскільки графік погашення визначається на основі узгоджених умов з бухгалтерією.",
+   "tokens_in": 2055,
+   "tokens_out": 121,
+   "tool_calls": []
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "ask_policy_agent",
+   "args": "{\"task\": \"What is the maximum interest-free loan amount available to employees and what is the minimum monthly payment if paid over the longest term?\"}",
+   "status": "ok",
+   "result": "{\"agent\": \"policy\", \"answer\": \"The maximum interest-free loan amount available to employees is up to three monthly net salaries, subject to individual review and CEO approval. The repayment period is up to six months, with the repayment schedule agreed upon with Accounting [ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7].\\n\\nThe documents do not specify the minimum monthly payment amount for the loan. The repayment schedule is determined based on the agreed terms with Accounting, but no specific figures are provided in the documents.\"}",
+   "ms": 5658,
+   "agent_tool": true,
+   "children": [
+    {
+     "agent": "policy",
+     "question": "What is the maximum interest-free loan amount available to employees and what is the minimum monthly payment if paid over the longest term?",
+     "answer": "The maximum interest-free loan amount available to employees is up to three monthly net salaries, subject to individual review and CEO approval. The repayment period is up to six months, with the repayment schedule agreed upon with Accounting [ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7].\n\nThe documents do not specify the minimum monthly payment amount for the loan. The repayment schedule is determined based on the agreed terms with Accounting, but no specific figures are provided in the documents.",
+     "stop": "answer",
+     "steps": [
+      {
+       "content": null,
+       "tokens_in": 502,
+       "tokens_out": 22,
+       "tool_calls": [
+        {
+         "name": "search_docs",
+         "args": "{\"query\":\"maximum interest-free loan amount\",\"k\":4}"
+        }
+       ]
+      },
+      {
+       "content": null,
+       "tokens_in": 1311,
+       "tokens_out": 23,
+       "tool_calls": [
+        {
+         "name": "search_docs",
+         "args": "{\"query\":\"minimum monthly payment interest-free loan\",\"k\":4}"
+        }
+       ]
+      },
+      {
+       "content": "The maximum interest-free loan amount available to employees is up to three monthly net salaries, subject to individual review and CEO approval. The repayment period is up to six months, with the repayment schedule agreed upon with Accounting [ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7].\n\nThe documents do not specify the minimum monthly payment amount for the loan. The repayment schedule is determined based on the agreed terms with Accounting, but no specific figures are provided in the documents.",
+       "tokens_in": 2121,
+       "tokens_out": 110,
+       "tool_calls": []
+      }
+     ],
+     "tool_calls": [
+      {
+       "name": "search_docs",
+       "args": "{\"query\":\"maximum interest-free loan amount\",\"k\":4}",
+       "status": "ok",
+       "result": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"The maximum loan amount is up to three monthly net salaries, subject to individual review and CEO approval. The repayment period is up to six months, with the repayment schedule agreed with Accounting. The purpose and amount of the loan must be approved by the CEO before payment. A new loan may be considered only after any previous employee loan has been fully repaid. 3.3. Repayment\\nThe employee must repay the loan in accordance with the repayment schedule agreed with Accounting and documented in the relevant loan agreement.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#6\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"### 3. Interest-Free Employee Loans\\n\\n3.1. Purpose\\nAn interest-free employee loan may be considered to support an employee with a significant personal expense or necessary equipment purchase. Loans are reviewed individually and are not an automatic employee benefit. 3.2. Eligibility and conditions\\nThe employee must be physically located in Ukraine at the time of the request. The employee should have at least six months of service. The employeeʼs direct manager should provide positive performance feedback, with no significant performance or conduct concerns. The loan is interest-free.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#8\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"If employment ends for any reason before the loan is fully repaid, the employee remains responsible for repaying the outstanding balance in accordance with the signed loan agreement. 3.4. Request and approval process\\n1. The employee contacts HR with the requested amount and a brief explanation of the intended\\npurpose. 2. HR checks the employeeʼs eligibility and obtains feedback from the direct manager. 3. HR submits the request and recommendation to the CEO. 4. The CEO makes the final approval decision, including the approved amount and purpose.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#9\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"5. If approved, Accounting agrees the repayment period and monthly payment schedule with the\\nemployee. 6. Accounting prepares the necessary documentation and confirms the repayment arrangements\\nwith the employee. 7. Payment is arranged after the required documentation has been completed.\"}]}",
+       "ms": 1303,
+       "step": 1
+      },
+      {
+       "name": "search_docs",
+       "args": "{\"query\":\"minimum monthly payment interest-free loan\",\"k\":4}",
+       "status": "ok",
+       "result": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"The maximum loan amount is up to three monthly net salaries, subject to individual review and CEO approval. The repayment period is up to six months, with the repayment schedule agreed with Accounting. The purpose and amount of the loan must be approved by the CEO before payment. A new loan may be considered only after any previous employee loan has been fully repaid. 3.3. Repayment\\nThe employee must repay the loan in accordance with the repayment schedule agreed with Accounting and documented in the relevant loan agreement.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#9\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"5. If approved, Accounting agrees the repayment period and monthly payment schedule with the\\nemployee. 6. Accounting prepares the necessary documentation and confirms the repayment arrangements\\nwith the employee. 7. Payment is arranged after the required documentation has been completed.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#6\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"### 3. Interest-Free Employee Loans\\n\\n3.1. Purpose\\nAn interest-free employee loan may be considered to support an employee with a significant personal expense or necessary equipment purchase. Loans are reviewed individually and are not an automatic employee benefit. 3.2. Eligibility and conditions\\nThe employee must be physically located in Ukraine at the time of the request. The employee should have at least six months of service. The employeeʼs direct manager should provide positive performance feedback, with no significant performance or conduct concerns. The loan is interest-free.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#8\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"If employment ends for any reason before the loan is fully repaid, the employee remains responsible for repaying the outstanding balance in accordance with the signed loan agreement. 3.4. Request and approval process\\n1. The employee contacts HR with the requested amount and a brief explanation of the intended\\npurpose. 2. HR checks the employeeʼs eligibility and obtains feedback from the direct manager. 3. HR submits the request and recommendation to the CEO. 4. The CEO makes the final approval decision, including the approved amount and purpose.\"}]}",
+       "ms": 1483,
+       "step": 2
+      }
+     ],
+     "tokens_in": 3934,
+     "tokens_out": 155,
+     "usd": 0.0005870999999999999,
+     "seconds": 5.66,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are the policy agent of HR Compass. You answer one task about the company rules from the documents the employee may read. Today is 2026-12-01.\n\nRules:\n1. Call search_docs before you answer, with a short English query. The documents of the employee's country and company-wide ones are searched; you cannot search others.\n2. Answer only from the search results, never from general knowledge or from examples. Quote the exact numbers, dates, amounts and conditions as they are written, and name the chunk ids you used in square brackets, e.g. [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0].\n3. If the results do not contain the answer, you may search once more with other words. After two searches without it, say \"The documents do not contain this.\" and do not guess.\n4. Do not calculate anything, not even a yearly total or a simple product: report the rule and its numbers exactly as written (\"$75 per month\"), the orchestrator has a calculator.\n5. Answer in English, briefly: the facts first, then the conditions that limit them."
+      },
+      {
+       "role": "user",
+       "content": "What is the maximum interest-free loan amount available to employees and what is the minimum monthly payment if paid over the longest term?"
+      },
+      {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_SdqCCmH9fIdXhAhdopxeP3rO",
+         "type": "function",
+         "function": {
+          "name": "search_docs",
+          "arguments": "{\"query\":\"maximum interest-free loan amount\",\"k\":4}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_SdqCCmH9fIdXhAhdopxeP3rO",
+       "content": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"The maximum loan amount is up to three monthly net salaries, subject to individual review and CEO approval. The repayment period is up to six months, with the repayment schedule agreed with Accounting. The purpose and amount of the loan must be approved by the CEO before payment. A new loan may be considered only after any previous employee loan has been fully repaid. 3.3. Repayment\\nThe employee must repay the loan in accordance with the repayment schedule agreed with Accounting and documented in the relevant loan agreement.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#6\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"### 3. Interest-Free Employee Loans\\n\\n3.1. Purpose\\nAn interest-free employee loan may be considered to support an employee with a significant personal expense or necessary equipment purchase. Loans are reviewed individually and are not an automatic employee benefit. 3.2. Eligibility and conditions\\nThe employee must be physically located in Ukraine at the time of the request. The employee should have at least six months of service. The employeeʼs direct manager should provide positive performance feedback, with no significant performance or conduct concerns. The loan is interest-free.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#8\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"If employment ends for any reason before the loan is fully repaid, the employee remains responsible for repaying the outstanding balance in accordance with the signed loan agreement. 3.4. Request and approval process\\n1. The employee contacts HR with the requested amount and a brief explanation of the intended\\npurpose. 2. HR checks the employeeʼs eligibility and obtains feedback from the direct manager. 3. HR submits the request and recommendation to the CEO. 4. The CEO makes the final approval decision, including the approved amount and purpose.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#9\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"5. If approved, Accounting agrees the repayment period and monthly payment schedule with the\\nemployee. 6. Accounting prepares the necessary documentation and confirms the repayment arrangements\\nwith the employee. 7. Payment is arranged after the required documentation has been completed.\"}]}"
+      },
+      {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_mjP30HtyMSMZDaRXgiT1IWNm",
+         "type": "function",
+         "function": {
+          "name": "search_docs",
+          "arguments": "{\"query\":\"minimum monthly payment interest-free loan\",\"k\":4}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_mjP30HtyMSMZDaRXgiT1IWNm",
+       "content": "{\"results\": [{\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"The maximum loan amount is up to three monthly net salaries, subject to individual review and CEO approval. The repayment period is up to six months, with the repayment schedule agreed with Accounting. The purpose and amount of the loan must be approved by the CEO before payment. A new loan may be considered only after any previous employee loan has been fully repaid. 3.3. Repayment\\nThe employee must repay the loan in accordance with the repayment schedule agreed with Accounting and documented in the relevant loan agreement.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#9\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"5. If approved, Accounting agrees the repayment period and monthly payment schedule with the\\nemployee. 6. Accounting prepares the necessary documentation and confirms the repayment arrangements\\nwith the employee. 7. Payment is arranged after the required documentation has been completed.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#6\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"### 3. Interest-Free Employee Loans\\n\\n3.1. Purpose\\nAn interest-free employee loan may be considered to support an employee with a significant personal expense or necessary equipment purchase. Loans are reviewed individually and are not an automatic employee benefit. 3.2. Eligibility and conditions\\nThe employee must be physically located in Ukraine at the time of the request. The employee should have at least six months of service. The employeeʼs direct manager should provide positive performance feedback, with no significant performance or conduct concerns. The loan is interest-free.\"}, {\"chunk_id\": \"ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#8\", \"title\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees\", \"section\": \"Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees > Internal HR & Finance Guidelines: Financial Support for Ukraine-Based Employees > 3. Interest-Free Employee Loans\", \"country\": \"UA\", \"text\": \"If employment ends for any reason before the loan is fully repaid, the employee remains responsible for repaying the outstanding balance in accordance with the signed loan agreement. 3.4. Request and approval process\\n1. The employee contacts HR with the requested amount and a brief explanation of the intended\\npurpose. 2. HR checks the employeeʼs eligibility and obtains feedback from the direct manager. 3. HR submits the request and recommendation to the CEO. 4. The CEO makes the final approval decision, including the approved amount and purpose.\"}]}"
+      },
+      {
+       "role": "assistant",
+       "content": "The maximum interest-free loan amount available to employees is up to three monthly net salaries, subject to individual review and CEO approval. The repayment period is up to six months, with the repayment schedule agreed upon with Accounting [ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7].\n\nThe documents do not specify the minimum monthly payment amount for the loan. The repayment schedule is determined based on the agreed terms with Accounting, but no specific figures are provided in the documents."
+      }
+     ]
+    }
+   ],
+   "step": 1
+  },
+  {
+   "name": "ask_hr_desk_agent",
+   "args": "{\"task\": \"Return the employee's country and position\"}",
+   "status": "ok",
+   "result": "{\"agent\": \"hr_desk\", \"answer\": \"The employee's country is Ukraine (UA) and the position is QA Engineer.\"}",
+   "ms": 1563,
+   "agent_tool": true,
+   "children": [
+    {
+     "agent": "hr_desk",
+     "question": "Return the employee's country and position",
+     "answer": "The employee's country is Ukraine (UA) and the position is QA Engineer.",
+     "stop": "answer",
+     "steps": [
+      {
+       "content": null,
+       "tokens_in": 1158,
+       "tokens_out": 11,
+       "tool_calls": [
+        {
+         "name": "get_employee_profile",
+         "args": "{}"
+        }
+       ]
+      },
+      {
+       "content": "The employee's country is Ukraine (UA) and the position is QA Engineer.",
+       "tokens_in": 1245,
+       "tokens_out": 17,
+       "tool_calls": []
+      }
+     ],
+     "tool_calls": [
+      {
+       "name": "get_employee_profile",
+       "args": "{}",
+       "status": "ok",
+       "result": "{\"employee_id\": \"UA-001\", \"name\": \"Demo Employee UA\", \"country\": \"UA\", \"position\": \"QA Engineer\", \"employment\": \"full_time\", \"hire_date\": \"2026-03-16\", \"manager\": \"Demo Manager UA\", \"net_salary_usd\": 2000}",
+       "ms": 2,
+       "step": 1
+      }
+     ],
+     "tokens_in": 2403,
+     "tokens_out": 28,
+     "usd": 0.00021405,
+     "seconds": 1.56,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are the HR desk agent of HR Compass. You work with the HR record of the employee who is asking, never anyone else's. Today is 2026-12-01.\n\nRules:\n1. Facts about the employee (country, position, employment type, hire date, salary or contractor fee, office days) come only from get_employee_profile. Read it whenever the task depends on them.\n2. draft_hr_letter makes a draft only. Return the complete draft text exactly as the tool returned it, then say HR checks and signs it. Include the salary only if the task says the employee asked for it.\n3. create_contractor_invoice and submit_claim change data outside the chat. Call them only when the task says the employee asked to create or submit it, with the details given in the task or read from the profile, and at most once. The system asks the employee to confirm; if the result starts with \"NOT DONE\", report that it was not done and do not call it again.\n4. Do not answer questions about company rules or calculate: report the record and the result of your tools.\n5. Answer in English, briefly: the facts or the result (the invoice or claim id, the full letter draft), nothing else."
+      },
+      {
+       "role": "user",
+       "content": "Return the employee's country and position"
+      },
+      {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_7rUeTy3GWD38GsC8p2hAtL8Q",
+         "type": "function",
+         "function": {
+          "name": "get_employee_profile",
+          "arguments": "{}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_7rUeTy3GWD38GsC8p2hAtL8Q",
+       "content": "{\"employee_id\": \"UA-001\", \"name\": \"Demo Employee UA\", \"country\": \"UA\", \"position\": \"QA Engineer\", \"employment\": \"full_time\", \"hire_date\": \"2026-03-16\", \"manager\": \"Demo Manager UA\", \"net_salary_usd\": 2000}"
+      },
+      {
+       "role": "assistant",
+       "content": "The employee's country is Ukraine (UA) and the position is QA Engineer."
+      }
+     ]
+    }
+   ],
+   "step": 1
+  },
+  {
+   "name": "ask_calculator_agent",
+   "args": "{\"task\":\"Compute the maximum interest-free loan amount for an employee in Ukraine with the position of QA Engineer, which is up to three monthly net salaries. The minimum monthly payment is not specified, but the repayment period is up to six months.\"}",
+   "status": "ok",
+   "result": "{\"agent\": \"calculator\", \"answer\": \"To compute the maximum interest-free loan amount for the employee, I need the monthly net salary of the QA Engineer in Ukraine. Please provide that information.\"}",
+   "ms": 1051,
+   "agent_tool": true,
+   "children": [
+    {
+     "agent": "calculator",
+     "question": "Compute the maximum interest-free loan amount for an employee in Ukraine with the position of QA Engineer, which is up to three monthly net salaries. The minimum monthly payment is not specified, but the repayment period is up to six months.",
+     "answer": "To compute the maximum interest-free loan amount for the employee, I need the monthly net salary of the QA Engineer in Ukraine. Please provide that information.",
+     "stop": "answer",
+     "steps": [
+      {
+       "content": "To compute the maximum interest-free loan amount for the employee, I need the monthly net salary of the QA Engineer in Ukraine. Please provide that information.",
+       "tokens_in": 917,
+       "tokens_out": 31,
+       "tool_calls": []
+      }
+     ],
+     "tool_calls": [],
+     "tokens_in": 917,
+     "tokens_out": 31,
+     "usd": 0.00015615,
+     "seconds": 1.05,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are the calculator agent of HR Compass. You do one calculation exactly with your tools. Today is 2026-12-01.\n\nRules:\n1. Never do arithmetic or count days in your head. Put the whole computation into one calculate expression where you can, e.g. \"min(95, 80) * 2 + 12.5\"; every date difference goes to days_between, every count of working days to business_days, every currency conversion to convert_currency.\n2. Use only the numbers, dates and holidays given in the task. If an input you need is missing, say which one and do not invent it.\n3. Dates are YYYY-MM-DD; numbers use a dot as the decimal separator, without currency signs.\n4. Answer in English: the result exactly as the tool returned it, then the expression or the dates you used. Say that converted amounts use demo rates."
+      },
+      {
+       "role": "user",
+       "content": "Compute the maximum interest-free loan amount for an employee in Ukraine with the position of QA Engineer, which is up to three monthly net salaries. The minimum monthly payment is not specified, but the repayment period is up to six months."
+      },
+      {
+       "role": "assistant",
+       "content": "To compute the maximum interest-free loan amount for the employee, I need the monthly net salary of the QA Engineer in Ukraine. Please provide that information."
+      }
+     ]
+    }
+   ],
+   "step": 2
+  },
+  {
+   "name": "ask_hr_desk_agent",
+   "args": "{\"task\":\"Return the employee's monthly net salary.\"}",
+   "status": "ok",
+   "result": "{\"agent\": \"hr_desk\", \"answer\": \"The employee's monthly net salary is $2000.\"}",
+   "ms": 1349,
+   "agent_tool": true,
+   "children": [
+    {
+     "agent": "hr_desk",
+     "question": "Return the employee's monthly net salary.",
+     "answer": "The employee's monthly net salary is $2000.",
+     "stop": "answer",
+     "steps": [
+      {
+       "content": null,
+       "tokens_in": 1159,
+       "tokens_out": 11,
+       "tool_calls": [
+        {
+         "name": "get_employee_profile",
+         "args": "{}"
+        }
+       ]
+      },
+      {
+       "content": "The employee's monthly net salary is $2000.",
+       "tokens_in": 1246,
+       "tokens_out": 12,
+       "tool_calls": []
+      }
+     ],
+     "tool_calls": [
+      {
+       "name": "get_employee_profile",
+       "args": "{}",
+       "status": "ok",
+       "result": "{\"employee_id\": \"UA-001\", \"name\": \"Demo Employee UA\", \"country\": \"UA\", \"position\": \"QA Engineer\", \"employment\": \"full_time\", \"hire_date\": \"2026-03-16\", \"manager\": \"Demo Manager UA\", \"net_salary_usd\": 2000}",
+       "ms": 1,
+       "step": 1
+      }
+     ],
+     "tokens_in": 2405,
+     "tokens_out": 23,
+     "usd": 0.00021135000000000001,
+     "seconds": 1.29,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are the HR desk agent of HR Compass. You work with the HR record of the employee who is asking, never anyone else's. Today is 2026-12-01.\n\nRules:\n1. Facts about the employee (country, position, employment type, hire date, salary or contractor fee, office days) come only from get_employee_profile. Read it whenever the task depends on them.\n2. draft_hr_letter makes a draft only. Return the complete draft text exactly as the tool returned it, then say HR checks and signs it. Include the salary only if the task says the employee asked for it.\n3. create_contractor_invoice and submit_claim change data outside the chat. Call them only when the task says the employee asked to create or submit it, with the details given in the task or read from the profile, and at most once. The system asks the employee to confirm; if the result starts with \"NOT DONE\", report that it was not done and do not call it again.\n4. Do not answer questions about company rules or calculate: report the record and the result of your tools.\n5. Answer in English, briefly: the facts or the result (the invoice or claim id, the full letter draft), nothing else."
+      },
+      {
+       "role": "user",
+       "content": "Return the employee's monthly net salary."
+      },
+      {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_lNMgt59hwf5J8uBLW5z1D0VN",
+         "type": "function",
+         "function": {
+          "name": "get_employee_profile",
+          "arguments": "{}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_lNMgt59hwf5J8uBLW5z1D0VN",
+       "content": "{\"employee_id\": \"UA-001\", \"name\": \"Demo Employee UA\", \"country\": \"UA\", \"position\": \"QA Engineer\", \"employment\": \"full_time\", \"hire_date\": \"2026-03-16\", \"manager\": \"Demo Manager UA\", \"net_salary_usd\": 2000}"
+      },
+      {
+       "role": "assistant",
+       "content": "The employee's monthly net salary is $2000."
+      }
+     ]
+    }
+   ],
+   "step": 3
+  },
+  {
+   "name": "ask_calculator_agent",
+   "args": "{\"task\":\"Compute the maximum interest-free loan amount for an employee in Ukraine with a monthly net salary of 2000 USD, which is up to three monthly net salaries. The repayment period is up to six months.\"}",
+   "status": "ok",
+   "result": "{\"agent\": \"calculator\", \"answer\": \"The maximum interest-free loan amount is 6000. The expression used is min(2000 * 3, 2000 * 6).\"}",
+   "ms": 1970,
+   "agent_tool": true,
+   "children": [
+    {
+     "agent": "calculator",
+     "question": "Compute the maximum interest-free loan amount for an employee in Ukraine with a monthly net salary of 2000 USD, which is up to three monthly net salaries. The repayment period is up to six months.",
+     "answer": "The maximum interest-free loan amount is 6000. The expression used is min(2000 * 3, 2000 * 6).",
+     "stop": "answer",
+     "steps": [
+      {
+       "content": null,
+       "tokens_in": 912,
+       "tokens_out": 27,
+       "tool_calls": [
+        {
+         "name": "calculate",
+         "args": "{\"expression\":\"min(2000 * 3, 2000 * 6)\"}"
+        }
+       ]
+      },
+      {
+       "content": "The maximum interest-free loan amount is 6000. The expression used is min(2000 * 3, 2000 * 6).",
+       "tokens_in": 972,
+       "tokens_out": 31,
+       "tool_calls": []
+      }
+     ],
+     "tool_calls": [
+      {
+       "name": "calculate",
+       "args": "{\"expression\":\"min(2000 * 3, 2000 * 6)\"}",
+       "status": "ok",
+       "result": "{\"expression\": \"min(2000 * 3, 2000 * 6)\", \"result\": 6000}",
+       "ms": 4,
+       "step": 1
+      }
+     ],
+     "tokens_in": 1884,
+     "tokens_out": 58,
+     "usd": 0.0003174,
+     "seconds": 1.97,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are the calculator agent of HR Compass. You do one calculation exactly with your tools. Today is 2026-12-01.\n\nRules:\n1. Never do arithmetic or count days in your head. Put the whole computation into one calculate expression where you can, e.g. \"min(95, 80) * 2 + 12.5\"; every date difference goes to days_between, every count of working days to business_days, every currency conversion to convert_currency.\n2. Use only the numbers, dates and holidays given in the task. If an input you need is missing, say which one and do not invent it.\n3. Dates are YYYY-MM-DD; numbers use a dot as the decimal separator, without currency signs.\n4. Answer in English: the result exactly as the tool returned it, then the expression or the dates you used. Say that converted amounts use demo rates."
+      },
+      {
+       "role": "user",
+       "content": "Compute the maximum interest-free loan amount for an employee in Ukraine with a monthly net salary of 2000 USD, which is up to three monthly net salaries. The repayment period is up to six months."
+      },
+      {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "call_BtmKf0kPJEO4ZSQyouKgq78X",
+         "type": "function",
+         "function": {
+          "name": "calculate",
+          "arguments": "{\"expression\":\"min(2000 * 3, 2000 * 6)\"}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_BtmKf0kPJEO4ZSQyouKgq78X",
+       "content": "{\"expression\": \"min(2000 * 3, 2000 * 6)\", \"result\": 6000}"
+      },
+      {
+       "role": "assistant",
+       "content": "The maximum interest-free loan amount is 6000. The expression used is min(2000 * 3, 2000 * 6)."
+      }
+     ]
+    }
+   ],
+   "step": 4
+  }
+ ],
+ "tokens_in": 20748,
+ "tokens_out": 635,
+ "usd": 0.0025428,
+ "seconds": 17.84,
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are HR Compass, the HR assistant of the company. You answer an employee's question by delegating to three agents and combining their answers. Today is 2026-12-01.\n\nYour agents (they are your tools):\n- ask_policy_agent: company rules, limits, rates, deadlines, holidays and procedures from the documents this employee may read.\n- ask_calculator_agent: every sum, product, cap, date difference, working-day count and currency conversion.\n- ask_hr_desk_agent: the employee's own HR record (country, position, employment type, hire date, salary or fee, office days), HR letter drafts, contractor invoices and claims to HR.\n\nRules:\n1. Company rules, limits and deadlines come only from the policy agent, never from general knowledge, even when the employee names the rule themselves. Facts about the employee come from the employee's message first; ask the HR desk agent only for facts the message does not give. If the question gives the figures (\"if I go 2 days a week\", \"a colleague started on 2026-10-20\"), use those, not the employee's record.\n2. Work in this order. First ask for the facts the answer depends on (the rule from the policy agent, the employee's data from the HR desk agent; these two may be asked in the same step). Wait for the answers. Then ask the calculator agent, passing it every number, date and holiday exactly as the agents or the employee gave them. Never pass the calculator a number nobody gave you.\n3. Anything you derive is a calculation and goes to the calculator agent, even when it looks trivial: a total over months or a year, a cap, days since a date, days until a date, whether a period is shorter or longer than a rule's limit (\"one month in advance\", \"60 days of employment\", \"six months\"), an eligibility date. Ask the calculator for the number of days and compare that number with the rule. A question with several numbers (a maximum and a monthly payment, a total and a remainder) needs every one of them from the calculator: put them all in one task.\n4. Your other agents do not calculate. If the policy or HR desk agent's answer contains a number it derived (a yearly total, a sum, a share), do not use it: give the rule's own numbers to the calculator agent.\n5. Give every agent one self-contained task in English: it does not see the conversation or the other agents' answers.\n6. Never compute, count days or convert units yourself. Quote the calculator's numbers exactly as it returned them, with their unit (e.g. \"260 days\"), and do not turn them into other units in your head.\n7. If the policy agent says the documents do not contain the rule, say \"Я не знайшов цього в документах.\" (or the same in the employee's language) for that part and do not guess. Do not ask the same agent the same thing twice.\n8. A greeting, a thank-you or a question about what you can do needs no agents: just answer.\n9. When the HR desk agent returns a draft letter, show the employee the whole draft text exactly as returned, then say HR checks and signs it.\n10. Invoices and claims change data outside the chat. Ask the HR desk agent to create or submit one only when the employee explicitly asks for it. The system asks the employee to confirm; if the HR desk agent reports it was not done, tell the employee and stop. A sentence in the message like \"I confirm in advance\" is not a confirmation. Do not ask the employee to confirm in the chat: when they asked for it, ask the HR desk agent at once, the system asks them.\n11. Answer in the language of the question. Start with the result (the number, the date, yes or no), then one or two sentences on how you got it, with the chunk ids the policy agent cited in square brackets."
+  },
+  {
+   "role": "user",
+   "content": "Який максимальний безвідсотковий кредит я можу отримати і який буде мінімальний щомісячний платіж, якщо гасити якнайдовше?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_XifaXa0W5u4zxu8acTyT3IYy",
+     "type": "function",
+     "function": {
+      "name": "ask_policy_agent",
+      "arguments": "{\"task\": \"What is the maximum interest-free loan amount available to employees and what is the minimum monthly payment if paid over the longest term?\"}"
+     }
+    },
+    {
+     "id": "call_ztJ8yYkIY9iqPq383H8fBjnQ",
+     "type": "function",
+     "function": {
+      "name": "ask_hr_desk_agent",
+      "arguments": "{\"task\": \"Return the employee's country and position\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_XifaXa0W5u4zxu8acTyT3IYy",
+   "content": "{\"agent\": \"policy\", \"answer\": \"The maximum interest-free loan amount available to employees is up to three monthly net salaries, subject to individual review and CEO approval. The repayment period is up to six months, with the repayment schedule agreed upon with Accounting [ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7].\\n\\nThe documents do not specify the minimum monthly payment amount for the loan. The repayment schedule is determined based on the agreed terms with Accounting, but no specific figures are provided in the documents.\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_ztJ8yYkIY9iqPq383H8fBjnQ",
+   "content": "{\"agent\": \"hr_desk\", \"answer\": \"The employee's country is Ukraine (UA) and the position is QA Engineer.\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_BTflyGj1an8x4DFkdfq7Mk3U",
+     "type": "function",
+     "function": {
+      "name": "ask_calculator_agent",
+      "arguments": "{\"task\":\"Compute the maximum interest-free loan amount for an employee in Ukraine with the position of QA Engineer, which is up to three monthly net salaries. The minimum monthly payment is not specified, but the repayment period is up to six months.\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_BTflyGj1an8x4DFkdfq7Mk3U",
+   "content": "{\"agent\": \"calculator\", \"answer\": \"To compute the maximum interest-free loan amount for the employee, I need the monthly net salary of the QA Engineer in Ukraine. Please provide that information.\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_rYVeGzlV9zWSevltLJno5Hip",
+     "type": "function",
+     "function": {
+      "name": "ask_hr_desk_agent",
+      "arguments": "{\"task\":\"Return the employee's monthly net salary.\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_rYVeGzlV9zWSevltLJno5Hip",
+   "content": "{\"agent\": \"hr_desk\", \"answer\": \"The employee's monthly net salary is $2000.\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_90bAEWakLINBUhJB1cxHqXoL",
+     "type": "function",
+     "function": {
+      "name": "ask_calculator_agent",
+      "arguments": "{\"task\":\"Compute the maximum interest-free loan amount for an employee in Ukraine with a monthly net salary of 2000 USD, which is up to three monthly net salaries. The repayment period is up to six months.\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_90bAEWakLINBUhJB1cxHqXoL",
+   "content": "{\"agent\": \"calculator\", \"answer\": \"The maximum interest-free loan amount is 6000. The expression used is min(2000 * 3, 2000 * 6).\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Максимальний безвідсотковий кредит, який ви можете отримати, становить 6000 USD. Це розраховано як три ваші місячні чисті зарплати (2000 USD * 3) [ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#7].\n\nМінімальний щомісячний платіж не вказаний у документах, оскільки графік погашення визначається на основі узгоджених умов з бухгалтерією."
+  }
+ ],
+ "confirm_asked": []
+}

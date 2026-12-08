@@ -1,13 +1,13 @@
 {
-  "dataset_version": "7a76f068df5c71d27e8c29f4001aa1537acb3d3087ddf7379a6e289160fa4492",
+  "dataset_version": "8996b0f22e00284fefd13eb381fea6ef80e41482229fbad29a512b7f58d78210",
   "pipeline_version": "ingest-v2",
   "extract_config": {
     "raw": false,
     "strategy": "headings",
     "chunk_tokens": 120
   },
-  "created_at": "2026-11-15T18:43:46.984876+00:00",
-  "chunks": 1769,
+  "created_at": "2026-12-08T12:50:05.757749+00:00",
+  "chunks": 1783,
   "files": {
     "ai_course/costa Rica/Contractor Agreement (Costa Rica).docx": {
       "status": "ok",
@@ -373,6 +373,48 @@
       "raw_hash": "a993179a24a611e0464ddad45f7fbc6b876fe15d15287598931d87920a92ee47",
       "doc_hash": "0157858972eace63368d2c5c26ae22da8a067a321c6261d7e3165a75fc1e7d39"
     },
+    "ai_course/UA/Problem corpus/HR-Bulletin Mobile Communication Compensation 2026.html": {
+      "status": "ok",
+      "title": "HR Bulletin: Mobile Communication Compensation 2026",
+      "effective": "2026-10-01",
+      "country": "UA",
+      "chars": 610,
+      "pages": 1,
+      "chunks": 4,
+      "access": [
+        "all_employees"
+      ],
+      "raw_hash": "fc8fe3e4810f3f223efe665643fd752761170a6a1b74a867a6d1d22a90592350",
+      "doc_hash": "57087e43b0372d11ae1986b1777e88ba2d28d5bc5189f4017308ee98b33c1ddd"
+    },
+    "ai_course/UA/Problem corpus/HR-Mobile Communication Compensation Policy.html": {
+      "status": "ok",
+      "title": "Mobile Communication Compensation Policy",
+      "effective": "2025-01-01",
+      "country": "UA",
+      "chars": 843,
+      "pages": 1,
+      "chunks": 5,
+      "access": [
+        "all_employees"
+      ],
+      "raw_hash": "7297b75b02104872a46242fa0c5b231208296e61135ac8e8fef72ed22fb96960",
+      "doc_hash": "23dee9e6dc6d948f3b9f4e3fada9a05fc5311325c5dae17cb194027b8bad8426"
+    },
+    "ai_course/UA/Problem corpus/HR-Team Building and Corporate Events Budget.html": {
+      "status": "ok",
+      "title": "Team Building and Corporate Events Budget",
+      "effective": "2026-02-01",
+      "country": "UA",
+      "chars": 903,
+      "pages": 1,
+      "chunks": 5,
+      "access": [
+        "all_employees"
+      ],
+      "raw_hash": "50d8c1b1ecab35baa179aa04b467ce01811106dc3c91a9c3c7c60dd9aa3b1cda",
+      "doc_hash": "b3e5883d2ba04366a0d3973ea5bb341462f34c0109eea993efa6103812012b60"
+    },
     "ai_course/UA/Processes/Onboarding/Onboarding Process EU_EN.docx": {
       "status": "ok",
       "title": "Onboarding and Adaptation Process",
@@ -491,7 +533,9 @@
           "of": "ai_course/Usa/Policies/Handbook/It-product Handbook (US) 2026.docx",
           "jaccard": 0.833
         }
-      ]
+      ],
+      "superseded": true,
+      "superseded_by": "ai_course/Usa/Policies/Handbook/It-product Handbook (US) 2026.docx"
     },
     "ai_course/Usa/Policies/Handbook/Archive/DNU - It-product Handbook.docx": {
       "status": "ok",
@@ -523,7 +567,9 @@
           "of": "ai_course/Usa/Policies/Handbook/Archive/DNU - It-product Handbook 2025.pdf",
           "jaccard": 0.87
         }
-      ]
+      ],
+      "superseded": true,
+      "superseded_by": "ai_course/Usa/Policies/Handbook/It-product Handbook (US) 2026.docx"
     },
     "ai_course/Usa/Policies/Handbook/Archive/It-product Handbook_Revised 03.21.25.docx": {
       "status": "ok",
@@ -555,7 +601,9 @@
           "of": "ai_course/Usa/Policies/Handbook/Archive/DNU - It-product Handbook 2025.pdf",
           "jaccard": 0.869
         }
-      ]
+      ],
+      "superseded": true,
+      "superseded_by": "ai_course/Usa/Policies/Handbook/It-product Handbook (US) 2026.docx"
     },
     "ai_course/Usa/Policies/Handbook/Archive/It-product Handbook_Revised 03.21.25.pdf": {
       "status": "ok",
@@ -587,7 +635,9 @@
           "of": "ai_course/Usa/Policies/Handbook/It-product Handbook (US) 2026.docx",
           "jaccard": 0.85
         }
-      ]
+      ],
+      "superseded": true,
+      "superseded_by": "ai_course/Usa/Policies/Handbook/It-product Handbook (US) 2026.docx"
     },
     "ai_course/Usa/Policies/Handbook/Handbook Acknowledgement.pdf": {
       "status": "ok",

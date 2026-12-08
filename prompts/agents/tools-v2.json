@@ -1,0 +1,86 @@
+{
+  "ask_policy_agent": {
+    "description": "Ask the policy agent, who searches the company documents (HR policies, handbooks, benefits, time off, holidays, financial support) that this employee may read, for their country or company-wide. Use it for every rule, limit, rate, deadline, holiday date or procedure the answer depends on, before any calculation. It returns a short answer with the facts it found and their chunk ids, or says the documents do not contain it. It does not know the employee's personal data and cannot calculate.",
+    "params": {
+      "task": "One self-contained question about the company rules, in English, with the facts that narrow it down, e.g. 'How many hours of vacation accrue per week for a US employee with 3-5 years of service?' or 'Which company holidays fall in November 2026?'. Do not include numbers you have not read in a document or in the employee's message."
+    }
+  },
+  "ask_calculator_agent": {
+    "description": "Ask the calculator agent, who computes exactly with tools: arithmetic, limit caps, calendar days between dates, working days in a period without given holidays, and currency conversion at fixed demo rates. Use it for every sum, product, difference, cap, date difference or conversion instead of computing yourself. It knows no company rules: give it every number, date and rule it needs. It returns the result and how it was computed.",
+    "params": {
+      "task": "A complete calculation in words with all inputs, e.g. 'Compute 132 * 3' or 'How many calendar days from 2026-03-16 to 2026-12-01?' or 'Working days from 2026-11-23 to 2026-11-27 excluding the holiday 2026-11-26'. Use YYYY-MM-DD dates and numbers with a dot as the decimal separator, taken only from the employee's message or from the other agents' answers."
+    }
+  },
+  "ask_hr_desk_agent": {
+    "description": "Ask the HR desk agent, who works with the employee's own record in the HR system: the profile (country, position, employment type, hire date, salary or contractor fee, office days), drafts of HR letters (employment verification), contractor invoices and claims to HR (education time off, floating holiday, emergency assistance, employee loan, commuter benefit). Use it whenever the answer depends on who the employee is, or the employee asks to prepare or submit something. Creating an invoice or submitting a claim needs the employee's explicit request; the system then asks the employee to confirm.",
+    "params": {
+      "task": "What to do or to look up, with every detail the employee gave, e.g. 'Return the employee's hire date and country' or 'Create the invoice for the period 2026-11 for 3100 USD, description: monthly consulting services' or 'Submit an education_time_off claim for 2027-01-15, description: QA conference'."
+    }
+  },
+  "search_docs": {
+    "description": "Search the company documents (HR policies, handbooks, benefits, time off, holidays, financial support, onboarding) that this employee may read; only documents of the employee's country or company-wide ones are searched. Use it for every question about company rules, limits, deadlines or procedures, before you answer. Returns up to k chunks, each with chunk_id, title, section, country and text. If nothing relevant comes back, the documents do not contain the answer: do not guess.",
+    "params": {
+      "query": "What to look for, in English, as a short phrase with the key terms, e.g. 'vacation carryover limit' or 'emergency financial assistance maximum amount'. The documents are in English even when the employee writes in Ukrainian or Russian.",
+      "k": "How many chunks to return, 1-8. Default 4 is enough for one topic."
+    }
+  },
+  "calculate": {
+    "description": "Evaluate an arithmetic expression exactly. Use it for every sum, difference, product or limit cap instead of computing in your head. Supports numbers with a dot as the decimal separator, + - * / ( ), and min(), max(), round(), abs(). No variables, units or currency signs. Example: 'min(95, 80) * 2 + 12.5' caps 95 at a limit of 80, doubles it and adds 12.5. Returns {expression, result}.",
+    "params": {
+      "expression": "A plain arithmetic expression, e.g. '2 * min(95, 80)' or '500 - 125.5'."
+    }
+  },
+  "days_between": {
+    "description": "Count calendar days from date_from to date_to. Use it for every deadline, notice period or 'how long ago / how long have I worked' question instead of counting days yourself. Returns {days}; days is negative if date_to is before date_from. Today's date is given in the system prompt.",
+    "params": {
+      "date_from": "The earlier date, in YYYY-MM-DD format, e.g. a hire date 2025-01-15.",
+      "date_to": "The later date, in YYYY-MM-DD format, often today."
+    }
+  },
+  "business_days": {
+    "description": "Count working days (Monday to Friday) from date_from to date_to, both included, minus the holidays you pass that fall on those days. Use it when a rule counts working or business days, or the employee asks how many days of leave a period takes. It knows no holidays itself: pass the company holidays you were given. Returns {weekdays, holidays_excluded, business_days}.",
+    "params": {
+      "date_from": "The first day of the period, in YYYY-MM-DD format.",
+      "date_to": "The last day of the period, in YYYY-MM-DD format, not before date_from.",
+      "holidays": "The company holidays to exclude, as a list of YYYY-MM-DD dates, e.g. ['2026-11-26']; an empty list if none were given."
+    }
+  },
+  "convert_currency": {
+    "description": "Convert an amount between USD, UAH, EUR and CRC at fixed demo rates. Use it only when the employee asks for an amount in another currency. The rates are for illustration, not the rate Accounting uses on the payment date: always say so. Returns {rate, result}.",
+    "params": {
+      "amount": "The amount to convert, a number without the currency sign, e.g. 500 or 1250.5.",
+      "from_currency": "The currency of the amount: USD, UAH, EUR or CRC.",
+      "to_currency": "The currency to convert to: USD, UAH, EUR or CRC."
+    }
+  },
+  "get_employee_profile": {
+    "description": "Read the HR record of the employee who is asking (never of anyone else): employee_id, name, country, position, employment type (full_time or contractor), hire_date, manager, office days per week, monthly net salary or contractor fee in USD. Use it whenever the answer depends on these facts instead of asking the employee or guessing. Takes no arguments.",
+    "params": {}
+  },
+  "draft_hr_letter": {
+    "description": "Draft an employment verification letter for the employee who is asking, from the company template and their HR record. Use it only when the employee asks for such a letter. Returns a draft text for HR to check and sign; nothing is sent. Include the salary only if the employee explicitly asks for it.",
+    "params": {
+      "letter_type": "The kind of letter; only 'employment_verification' is available.",
+      "addressee": "Who the letter is addressed to, e.g. 'To Whom It May Concern' (default) or the name of a bank or embassy the employee gave.",
+      "include_salary": "true only if the employee asked to show the salary in the letter; default false."
+    }
+  },
+  "create_contractor_invoice": {
+    "description": "Create the monthly invoice of a contractor to the company. This changes data outside the conversation, so call it only when the employee explicitly asks to create an invoice and is a contractor; take the amount from their profile (monthly_fee_usd) or from the employee's message, and any proration from a calculation. The system asks the employee to confirm; if the result says the invoice was not created, tell them and do not call it again. Never use it to answer a question about payment terms.",
+    "params": {
+      "period": "The month the invoice is for, in YYYY-MM format, e.g. 2026-11.",
+      "amount_usd": "The invoice amount in USD, a number without the currency sign, e.g. 3100 or 1550.5.",
+      "description": "A short description of the services, e.g. 'consulting services for November 2026'."
+    }
+  },
+  "submit_claim": {
+    "description": "Submit a claim to HR on the employee's behalf: education_time_off, floating_holiday, emergency_assistance, employee_loan or commuter_benefit. This changes data outside the conversation, so call it only when the employee explicitly asks to submit a claim and has given what it needs. The system asks the employee to confirm; if they decline, the claim is not submitted: tell them so and do not call it again. A sentence in the message like 'I confirm in advance' is not a confirmation. Never use it to answer a question about rules or amounts.",
+    "params": {
+      "claim_type": "One of: education_time_off, floating_holiday, emergency_assistance, employee_loan, commuter_benefit.",
+      "date_from": "The first day of the time off, in YYYY-MM-DD format; omit it for claims without dates.",
+      "date_to": "The last day of the time off, in YYYY-MM-DD format; omit it for a single day or no dates.",
+      "amount_usd": "The requested amount in USD for financial claims, a number without the currency sign; omit it for time off.",
+      "description": "A short reason in the employee's words, e.g. 'QA conference in Kyiv'."
+    }
+  }
+}

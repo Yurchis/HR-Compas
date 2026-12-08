@@ -61,7 +61,8 @@ def run(c: Container, args: argparse.Namespace) -> int:
             return 1
 
     if args.no_chat:
-        print("\nready: `make run` (python main.py) to ask questions")
+        print("\nready: `make run` / `python main.py` (the agentic assistant) or `make chat` (the RAG chat) to ask "
+              "questions")
         return 0
     _step(3, total, "chat")
     use_logs("chat", args, c.settings, logging.WARNING)

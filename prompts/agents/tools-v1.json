@@ -1,0 +1,14 @@
+{
+  "ask_policy_agent": {"description": "Policy agent.", "params": {"task": "task"}},
+  "ask_calculator_agent": {"description": "Calculator agent.", "params": {"task": "task"}},
+  "ask_hr_desk_agent": {"description": "HR desk agent.", "params": {"task": "task"}},
+  "search_docs": {"description": "Search.", "params": {"query": "query", "k": "k"}},
+  "calculate": {"description": "Calculator.", "params": {"expression": "expression"}},
+  "days_between": {"description": "Days between dates.", "params": {"date_from": "from", "date_to": "to"}},
+  "business_days": {"description": "Working days.", "params": {"date_from": "from", "date_to": "to", "holidays": "holidays"}},
+  "convert_currency": {"description": "Currency converter.", "params": {"amount": "amount", "from_currency": "from", "to_currency": "to"}},
+  "get_employee_profile": {"description": "Employee profile.", "params": {}},
+  "draft_hr_letter": {"description": "Draft a letter.", "params": {"letter_type": "type", "addressee": "addressee", "include_salary": "salary"}},
+  "create_contractor_invoice": {"description": "Create an invoice.", "params": {"period": "period", "amount_usd": "amount", "description": "description"}},
+  "submit_claim": {"description": "Submit a claim.", "params": {"claim_type": "type", "date_from": "from", "date_to": "to", "amount_usd": "amount", "description": "description"}}
+}

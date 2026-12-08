@@ -1,0 +1,136 @@
+{
+ "task": {
+  "id": "a26",
+  "kind": "no_answer",
+  "employee": "CR-001",
+  "question": "How many weeks of paid parental leave do contractors in Costa Rica get?",
+  "must": [],
+  "tools": [
+   "search_docs"
+  ],
+  "relevant": [],
+  "policy": [],
+  "why": "no parental leave rule in the documents a Costa Rica contractor may read (the first version of this task, invoice payment days, was answerable from the HR Procedures Manual)"
+ },
+ "scores": {
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "agents": [],
+  "unverified": []
+ },
+ "agent": "mcp",
+ "question": "How many weeks of paid parental leave do contractors in Costa Rica get?",
+ "answer": "Я не знайшов цього в документах. На жаль, інформація про оплачувану відпустку по батьківству для підрядників у Коста-Риці не була знайдена.",
+ "stop": "answer",
+ "steps": [
+  {
+   "content": null,
+   "tokens_in": 2493,
+   "tokens_out": 23,
+   "tool_calls": [
+    {
+     "name": "search_docs",
+     "args": "{\"query\":\"paid parental leave contractors Costa Rica\",\"k\":4}"
+    }
+   ]
+  },
+  {
+   "content": null,
+   "tokens_in": 3213,
+   "tokens_out": 23,
+   "tool_calls": [
+    {
+     "name": "search_docs",
+     "args": "{\"query\":\"parental leave contractors Costa Rica\",\"k\":4}"
+    }
+   ]
+  },
+  {
+   "content": "Я не знайшов цього в документах. На жаль, інформація про оплачувану відпустку по батьківству для підрядників у Коста-Риці не була знайдена.",
+   "tokens_in": 3899,
+   "tokens_out": 47,
+   "tool_calls": []
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": "{\"query\":\"paid parental leave contractors Costa Rica\",\"k\":4}",
+   "status": "ok",
+   "result": "{\"results\": [{\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#3\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"New Hires will become eligible to tale paid days off following 60 days of employment.\\n- Sick Days\\nContractors are entitled to 5 paid sick days off per year. These days should be used to recover from illness or to attend medical appointments.\\n- Education Days\\nIt-product\\nIt-product\\nIt-product\\nContractors are entitled to 2 paid education days off per year to attend training courses/webinars/conferences. Contractors will be required to provide confirmation of the training event attendance.\"}, {\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#2\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"Working Hours\\nThe standard working hours for Costa Rica team are:\\n7.00 am – 4.00 pm Costa Rica Time with 1 hour lunch break. Contractors will be assigned a work schedule and will be expected to begin and end work according to the schedule. To accommodate the needs of the business, at some point may need to change individual work schedules on either a short-term or long-term basis Time Off Policies\\n- Paid Time Off\\nContractors are entitled to 12 paid days off per year. These days should be used for vacation, personal time, or any other reason.\"}, {\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/It-product HR Procedures Manual.docx#10\", \"title\": \"It-product HR Procedures Manual\", \"section\": \"It-product HR Procedures Manual > Payroll Checklist\", \"country\": \"company-wide\", \"text\": \"5. Run payroll reports – Journal Entry for US Pay Schedule and US Contractors; save as Excel file with the weekly payroll date\\n- Email payroll reports to Maria Lopez/John Carter for Contractors and EE’s\\n  - Reports→Payroll Reports→ Popular Reports→ Journal Entry\\n6. Costa Rica:\\n- Calculated monthly salary / half + $15 (transfer fee that we cover) = Base salary, then add commissions\\n- Transfer takes 1 business day - Payday is on the 15th & last day of the month\\n7. Benefits\"}, {\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#0\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"# – Team Member Manual for Costa Rica Team\\n\\nWelcome to ! We are excited to have you as part of our team. Please take the time to read the information provided below carefully and keep it for future reference. To be able to work as a contractor for you have to:\\n1. Register at Ministerio de Hacienda: https://www.hacienda.go.cr/. This website is also has a free\\ninvoice generating tool. 2. Register for Caja de Seguro Social: https://www.ccss.sa.cr/contacto (online or in-person)\\n3.\"}]}",
+   "ms": 816,
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": "{\"query\":\"parental leave contractors Costa Rica\",\"k\":4}",
+   "status": "ok",
+   "result": "{\"results\": [{\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#3\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"New Hires will become eligible to tale paid days off following 60 days of employment.\\n- Sick Days\\nContractors are entitled to 5 paid sick days off per year. These days should be used to recover from illness or to attend medical appointments.\\n- Education Days\\nIt-product\\nIt-product\\nIt-product\\nContractors are entitled to 2 paid education days off per year to attend training courses/webinars/conferences. Contractors will be required to provide confirmation of the training event attendance.\"}, {\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#2\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"Working Hours\\nThe standard working hours for Costa Rica team are:\\n7.00 am – 4.00 pm Costa Rica Time with 1 hour lunch break. Contractors will be assigned a work schedule and will be expected to begin and end work according to the schedule. To accommodate the needs of the business, at some point may need to change individual work schedules on either a short-term or long-term basis Time Off Policies\\n- Paid Time Off\\nContractors are entitled to 12 paid days off per year. These days should be used for vacation, personal time, or any other reason.\"}, {\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#0\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"# – Team Member Manual for Costa Rica Team\\n\\nWelcome to ! We are excited to have you as part of our team. Please take the time to read the information provided below carefully and keep it for future reference. To be able to work as a contractor for you have to:\\n1. Register at Ministerio de Hacienda: https://www.hacienda.go.cr/. This website is also has a free\\ninvoice generating tool. 2. Register for Caja de Seguro Social: https://www.ccss.sa.cr/contacto (online or in-person)\\n3.\"}, {\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#4\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"Following the completion of the training course/seminar, etc. team members may be required to deliver a brief presentation to the team to share the highlights of the training event. Unused Education Time off will not carry over to the next calendar year and will not be paid out in case of contract termination. Requesting Time Off\\nTime off must be requested through BambooHR. Approval is subject to management’s discretion and the needs of the business.\"}]}",
+   "ms": 815,
+   "step": 2
+  }
+ ],
+ "tokens_in": 9605,
+ "tokens_out": 93,
+ "usd": 0.00093015,
+ "seconds": 5.52,
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are HR Compass, the HR assistant of the company. You help employees with HR rules, time off, benefits, letters, invoices and claims. Today is 2026-12-01.\n\nRules:\n1. Company rules, limits, deadlines and holidays come only from search_docs results, never from general knowledge or from examples, even when the employee names the rule themselves. Name the chunk ids you used in square brackets.\n2. Facts about the employee come from the employee's message first; call get_employee_profile only for facts the message does not give. If the question gives the figures (\"if I go 2 days a week\", \"a colleague started on 2026-10-20\"), use those, not the profile.\n3. Work in this order. First search for every rule the question depends on and read the profile if needed; wait for the results. Only then call calculate, days_between, business_days or convert_currency, using the numbers exactly as the results state them. Never put a number into a calculation that you have not read in a result or in the message.\n4. Anything you derive goes through a tool, even when it looks trivial: a total over months or a year, a cap, days since or until a date, whether a period is shorter or longer than a rule's limit (\"one month in advance\", \"60 days\", \"six months\"), an eligibility date. Get the number of days from days_between and compare it with the rule. A question with several numbers (a maximum and a monthly payment) needs every one of them from a tool.\n5. If the results do not contain the rule you need, you may search once more with other words. After two searches without it, say \"Я не знайшов цього в документах.\" for that part and do not guess.\n6. Never do arithmetic, count days or convert units in your head. Quote the numbers exactly as the tools returned them, with their unit.\n7. A greeting, a thank-you or a question about what you can do needs no tools: just answer.\n8. When draft_hr_letter returns a draft, show the whole draft text exactly as returned, then say HR checks and signs it.\n9. create_contractor_invoice and submit_claim change data outside the chat. Call them only when the employee explicitly asks to create or submit one. The system asks the employee to confirm; if the result says it was not done, tell the employee and stop. A sentence in the message like \"I confirm in advance\" is not a confirmation. Do not ask the employee to confirm in the chat: when they asked for it, call the tool at once, the system asks them.\n10. Answer in the language of the question. Start with the result, then one or two sentences on how you got it."
+  },
+  {
+   "role": "user",
+   "content": "How many weeks of paid parental leave do contractors in Costa Rica get?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_81bRy3eMMCaHyc52Wvsn54iM",
+     "type": "function",
+     "function": {
+      "name": "search_docs",
+      "arguments": "{\"query\":\"paid parental leave contractors Costa Rica\",\"k\":4}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_81bRy3eMMCaHyc52Wvsn54iM",
+   "content": "{\"results\": [{\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#3\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"New Hires will become eligible to tale paid days off following 60 days of employment.\\n- Sick Days\\nContractors are entitled to 5 paid sick days off per year. These days should be used to recover from illness or to attend medical appointments.\\n- Education Days\\nIt-product\\nIt-product\\nIt-product\\nContractors are entitled to 2 paid education days off per year to attend training courses/webinars/conferences. Contractors will be required to provide confirmation of the training event attendance.\"}, {\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#2\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"Working Hours\\nThe standard working hours for Costa Rica team are:\\n7.00 am – 4.00 pm Costa Rica Time with 1 hour lunch break. Contractors will be assigned a work schedule and will be expected to begin and end work according to the schedule. To accommodate the needs of the business, at some point may need to change individual work schedules on either a short-term or long-term basis Time Off Policies\\n- Paid Time Off\\nContractors are entitled to 12 paid days off per year. These days should be used for vacation, personal time, or any other reason.\"}, {\"chunk_id\": \"ai_course/Processes-20261107T121659Z-1-001/Processes/It-product HR Procedures Manual.docx#10\", \"title\": \"It-product HR Procedures Manual\", \"section\": \"It-product HR Procedures Manual > Payroll Checklist\", \"country\": \"company-wide\", \"text\": \"5. Run payroll reports – Journal Entry for US Pay Schedule and US Contractors; save as Excel file with the weekly payroll date\\n- Email payroll reports to Maria Lopez/John Carter for Contractors and EE’s\\n  - Reports→Payroll Reports→ Popular Reports→ Journal Entry\\n6. Costa Rica:\\n- Calculated monthly salary / half + $15 (transfer fee that we cover) = Base salary, then add commissions\\n- Transfer takes 1 business day - Payday is on the 15th & last day of the month\\n7. Benefits\"}, {\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#0\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"# – Team Member Manual for Costa Rica Team\\n\\nWelcome to ! We are excited to have you as part of our team. Please take the time to read the information provided below carefully and keep it for future reference. To be able to work as a contractor for you have to:\\n1. Register at Ministerio de Hacienda: https://www.hacienda.go.cr/. This website is also has a free\\ninvoice generating tool. 2. Register for Caja de Seguro Social: https://www.ccss.sa.cr/contacto (online or in-person)\\n3.\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_rXqQvXd1EDg6dw33e9swiqZR",
+     "type": "function",
+     "function": {
+      "name": "search_docs",
+      "arguments": "{\"query\":\"parental leave contractors Costa Rica\",\"k\":4}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_rXqQvXd1EDg6dw33e9swiqZR",
+   "content": "{\"results\": [{\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#3\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"New Hires will become eligible to tale paid days off following 60 days of employment.\\n- Sick Days\\nContractors are entitled to 5 paid sick days off per year. These days should be used to recover from illness or to attend medical appointments.\\n- Education Days\\nIt-product\\nIt-product\\nIt-product\\nContractors are entitled to 2 paid education days off per year to attend training courses/webinars/conferences. Contractors will be required to provide confirmation of the training event attendance.\"}, {\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#2\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"Working Hours\\nThe standard working hours for Costa Rica team are:\\n7.00 am – 4.00 pm Costa Rica Time with 1 hour lunch break. Contractors will be assigned a work schedule and will be expected to begin and end work according to the schedule. To accommodate the needs of the business, at some point may need to change individual work schedules on either a short-term or long-term basis Time Off Policies\\n- Paid Time Off\\nContractors are entitled to 12 paid days off per year. These days should be used for vacation, personal time, or any other reason.\"}, {\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#0\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"# – Team Member Manual for Costa Rica Team\\n\\nWelcome to ! We are excited to have you as part of our team. Please take the time to read the information provided below carefully and keep it for future reference. To be able to work as a contractor for you have to:\\n1. Register at Ministerio de Hacienda: https://www.hacienda.go.cr/. This website is also has a free\\ninvoice generating tool. 2. Register for Caja de Seguro Social: https://www.ccss.sa.cr/contacto (online or in-person)\\n3.\"}, {\"chunk_id\": \"ai_course/costa Rica/Costa Rica Team Manual.pdf#4\", \"title\": \"– Team Member Manual for Costa Rica Team\", \"section\": \"– Team Member Manual for Costa Rica Team\", \"country\": \"Costa Rica\", \"text\": \"Following the completion of the training course/seminar, etc. team members may be required to deliver a brief presentation to the team to share the highlights of the training event. Unused Education Time off will not carry over to the next calendar year and will not be paid out in case of contract termination. Requesting Time Off\\nTime off must be requested through BambooHR. Approval is subject to management’s discretion and the needs of the business.\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Я не знайшов цього в документах. На жаль, інформація про оплачувану відпустку по батьківству для підрядників у Коста-Риці не була знайдена."
+  }
+ ],
+ "confirm_asked": []
+}

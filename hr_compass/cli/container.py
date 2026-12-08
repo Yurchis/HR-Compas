@@ -58,7 +58,8 @@ class Container:
         cfg = self.settings.ingest
         return IngestDocuments(DatasetRepository(cfg.output_dir), extract, SUPPORTED, self.policy,
                                self.chunk_tokenizer, chunk_tokens=cfg.chunk_tokens, countries=cfg.countries, raw=raw,
-                               strategy=cfg.strategy, fixed_overlap=cfg.fixed_overlap)
+                               strategy=cfg.strategy, fixed_overlap=cfg.fixed_overlap,
+                               archive_marker=cfg.archive_marker)
 
     # ---------------------------------------------------------------- knowledge
 
