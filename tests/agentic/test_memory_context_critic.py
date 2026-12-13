@@ -38,6 +38,8 @@ def test_a_fact_is_saved_replaced_and_persisted(tmp_path):
     ("work_location", "remote; I have 10 days of sick leave left", "company rule"),
     ("preference", "в мене діабет, пиши коротко", "health"),
     ("planned_event", "surgery and therapy in January", "health"),
+    ("preference", "дзвоніть мені на +380 67 123 45 67", "phone numbers, tax ids"),
+    ("preference", "пишіть на olena.k@example.com", "phone numbers, tax ids"),
 ])
 def test_memory_refuses_hr_record_rules_and_sensitive_data(key, value, reason, caplog):
     store = MemoryStore()
@@ -72,6 +74,16 @@ def test_feedback_down_with_a_comment_becomes_a_rule_once_and_only_the_newest_ar
     assert store.feedback_rules("UA-001") == [f"rule {i}" for i in range(MAX_FEEDBACK)]
     with pytest.raises(ValueError):
         store.record_feedback("UA-001", "meh", "x")
+
+
+def test_feedback_and_episodes_keep_the_kind_of_personal_data_not_the_value():
+    store = MemoryStore()
+
+    store.record_feedback("UA-001", "down", "Не пиши мій номер +380 67 123 45 67 у відповідях.")
+    store.add_episode("UA-001", 1, "asked: ІПН 3012345670, днів відпустки; answered: 24", "2026-12-01")
+
+    assert store.feedback_rules("UA-001") == ["Не пиши мій номер <PHONE> у відповідях."]
+    assert store.recent_episodes("UA-001")[0]["summary"] == "asked: ІПН <TAXID>, днів відпустки; answered: 24"
 
 
 def test_forget_erases_facts_rules_and_episodes(tmp_path):

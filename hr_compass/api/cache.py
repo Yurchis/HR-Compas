@@ -11,7 +11,10 @@ Not cached:
 - a turn that used a tool with a side effect, remembered something, or left an action pending: a cached
   "I prepared your claim" would skip the action;
 - a partial answer (a limit stopped the turn), an answer the critic still objected to, a failed tool, an error:
-  one minute of a provider outage must not become an hour of bad answers.
+  one minute of a provider outage must not become an hour of bad answers;
+- a turn that met personal data (a phone, an ІПН, an e-mail, a card, an IBAN in the question, the memory or a
+  document): the answer goes back with the real values, so caching it would keep them in Redis in clear text, and
+  an answer built on someone's phone number is never asked again anyway.
 TTL: api.cache_ttl_s (an hour). New documents change the index version, so stale answers stop matching at once.
 """
 
@@ -43,6 +46,7 @@ def cache_key(*, question: str, employee_id: str, model: str, settings_fingerpri
 
 def cacheable(trace: dict) -> bool:
     return (trace.get("stop") == "answer" and not trace.get("partial") and not trace.get("critic_unresolved")
+            and not trace.get("pii")            # {kind: count} of the masked values; empty = none
             and all(c["name"] in READ_ONLY_TOOLS and c["status"] == "ok" for c in trace.get("tool_calls", [])))
 
 

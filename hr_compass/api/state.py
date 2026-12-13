@@ -9,6 +9,11 @@
 
 Redis is the one place of state, so the API process can restart (or run twice) and the worker sees the same data.
 Memory lives without TTL: it is the point of the feature; "forget me" (DELETE /v1/memory) erases it.
+
+No personal data is written here (data minimisation): conversations and jobs are stored redacted (a phone, an ІПН,
+an e-mail, a card, an IBAN become "<PHONE>" ...; shared/pii.py), the memory refuses such values, and a turn that met
+them is not cached. The employee still gets the real values in the answer of the turn itself; the stored copy and
+the next turns see only the kind. Pending actions keep their validated arguments: they are needed to run them.
 """
 
 from __future__ import annotations
@@ -29,6 +34,7 @@ from redis.exceptions import WatchError
 from hr_compass.agentic.memory import MemoryStore
 from hr_compass.agents import tools
 from hr_compass.api.errors import ApiError, not_found
+from hr_compass.shared.pii import redact_data, redact_messages, redact_text
 
 P = "hrc:"
 EMPTY_MEMORY = {"facts": {}, "feedback": [], "episodes": []}
@@ -152,11 +158,22 @@ class ConversationStore:
             raise not_found("conversation")
         return conv
 
+    @staticmethod
+    def stored(conv: Conversation) -> dict[str, Any]:
+        """What Redis gets: the texts redacted. Ids, dates, chunk ids and titles of documents are left as they are."""
+        data = asdict(conv)
+        data["title"] = redact_text(conv.title)
+        data["history"] = redact_messages(conv.history)
+        data["traces"] = [{**t, "question": redact_text(t.get("question") or ""),
+                           "answer": redact_text(t.get("answer") or ""),
+                           "tool_calls": redact_data(t.get("tool_calls", []))} for t in conv.traces]
+        return data
+
     async def save(self, conv: Conversation) -> None:
         conv.updated = now_iso()
         index = f"{P}convs:{conv.employee_id}"
         async with self.redis.pipeline(transaction=True) as pipe:
-            pipe.set(f"{P}conv:{conv.id}", json.dumps(asdict(conv), ensure_ascii=False), ex=self.ttl_s)
+            pipe.set(f"{P}conv:{conv.id}", json.dumps(self.stored(conv), ensure_ascii=False), ex=self.ttl_s)
             pipe.zadd(index, {conv.id: time.time()})
             pipe.expire(index, self.ttl_s)
             await pipe.execute()
@@ -229,7 +246,9 @@ class ActionStore:
 
 class JobStore:
     """One hash per job: owner, total, processed, status, created, questions (JSON), r:{index} (JSON results).
-    A result is written once per index: a job that runs again after a worker restart skips what is done."""
+    A result is written once per index: a job that runs again after a worker restart skips what is done.
+    Questions are redacted when the job is created (the worker answers the redacted text: a batch is read-only and
+    needs no phone number to answer), results when they are written."""
 
     def __init__(self, redis: Redis, ttl_s: int) -> None:
         self.redis, self.ttl_s = redis, ttl_s
@@ -243,7 +262,8 @@ class JobStore:
         async with self.redis.pipeline(transaction=True) as pipe:
             pipe.hset(self.key(job_id), mapping={
                 "employee_id": employee_id, "status": "queued", "total": len(questions),
-                "processed": 0, "created": now_iso(), "questions": json.dumps(questions, ensure_ascii=False)})
+                "processed": 0, "created": now_iso(),
+                "questions": json.dumps([redact_text(q) for q in questions], ensure_ascii=False)})
             pipe.expire(self.key(job_id), self.ttl_s)
             await pipe.execute()
         return job_id
@@ -268,5 +288,5 @@ class JobStore:
 
     async def put_result(self, job_id: str, index: int, result: dict) -> None:
         """The result and the progress together; a repeat of the same index changes nothing (HSETNX)."""
-        if await self.redis.hsetnx(self.key(job_id), f"r:{index}", json.dumps(result, ensure_ascii=False)):
+        if await self.redis.hsetnx(self.key(job_id), f"r:{index}", json.dumps(redact_data(result), ensure_ascii=False)):
             await self.redis.hincrby(self.key(job_id), "processed", 1)

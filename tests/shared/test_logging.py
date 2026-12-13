@@ -89,5 +89,22 @@ def test_exceptions_are_written_into_the_json_line(tmp_path):
     assert "ValueError: boom" in line["exc"]
 
 
+def test_a_traceback_that_quotes_personal_data_is_masked_in_the_file_and_on_the_console(tmp_path, capsys):
+    log = tmp_path / "x.log"
+    configure_logging("api", log_file=log, console_level=logging.ERROR)
+    try:
+        raise ValueError("bad input: call +380 67 123 45 67 or ivan.petrenko@example.com, ІПН 3012345670")
+    except ValueError:
+        logger.exception("unhandled error")
+    logger.error("where", stack_info=True, extra=kv(note="+380 67 123 45 67"))
+
+    lines = _lines(log)
+    console = capsys.readouterr().err
+    for text in (json.dumps(lines, ensure_ascii=False), console):
+        assert "123 45 67" not in text and "ivan.petrenko" not in text and "3012345670" not in text
+    assert "ValueError: bad input: call <PHONE_1> or <EMAIL_1>, ІПН <TAXID_1>" in lines[0]["exc"]
+    assert "<PHONE_1>" in console and "stack" in lines[1]
+
+
 def test_refs_hide_paths_behind_hash_prefixes():
     assert doc_ref("a" * 64) == "a" * 12 and chunk_ref("b" * 64, 105) == "b" * 12 + "#105"

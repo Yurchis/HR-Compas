@@ -112,7 +112,7 @@ flowchart TB
     subgraph FO["Failover: when something below fails"]
         direction LR
         CL["OpenRouterClient (shared/openrouter.py)<br/>timeouts · retry with backoff, jitter, Retry-After"]
-        CH["model chain [fallback]<br/>gpt-5-nano → deepseek-v4.1-flash"]
+        CH["model chain [fallback]<br/>deepseek-v4.1-flash → gpt-4o-mini"]
         DG["honest degradation<br/>all models failed: 502 model_unavailable + Retry-After, not cached<br/>a tool failed: UNAVAILABLE, the answer says so · Redis down: 503 · slow: 504<br/>a limit hit: a partial answer, not cached"]
         CL --> CH --> DG
     end
@@ -145,11 +145,11 @@ key or the credits ([Observability](#observability-trace-metrics-alerts)). Every
 the next model. That is why `google/gemini-2.5-flash` (retired) was replaced on 2026-12-13, and a test checks the
 shipped chain.
 
-**The chain since 2026-12-13: `openai/gpt-5-nano` → `deepseek/deepseek-v4.1-flash`.** The backup is another provider, so
-an OpenAI outage does not take it down too; a test checks that every model of the chain is priced and from its own
-provider. Both answered a live tool call through the client (2026-12-13). **Not yet measured:** the quality evals
-and the bench ran on `gpt-4o-mini`; every result in this README and in REPORT is that model's. The switch is
-accepted only after `agents eval`, `agentic tasks`, `agentic eval` and `agentic bench` pass on it (`agentic accept`).
+**The chain since 2026-12-13: `deepseek/deepseek-v4.1-flash` → `openai/gpt-4o-mini`.** The backup is another provider,
+so a DeepSeek outage does not take it down too; a test checks that every model of the chain is priced and from its own
+provider. `gpt-4o-mini` passed every quality gate (REPORT, Part H). `openai/gpt-5-nano` was tried as the main model and
+dropped: it failed `agentic tasks`, `agentic eval` and `agents eval`, and in the running stack it returned empty answers.
+The evals of `deepseek-v4.1-flash` as the main model are in REPORT, Part H.
 
 ## Quick start: `docker compose up`
 
@@ -347,7 +347,9 @@ the chunks' manifest) and what the memory holds about the employee. What is **no
 - a turn that prepared an invoice or claim, used `remember`, or called anything but read-only tools: a cached "I
   prepared your claim" would skip the action;
 - a partial answer, an answer the critic still objected to, a failed tool, a model error: one minute of a
-  provider outage must not become an hour of bad answers.
+  provider outage must not become an hour of bad answers;
+- a turn that met personal data (a phone, an ІПН, an e-mail, a card, an IBAN): the answer goes back with the real
+  values, so a cache entry would keep them in Redis in clear text.
 
 **Limits.** Per employee (the user id is the key until the company's sign-in is connected, see above), in Redis: a fixed one-minute window (`INCR` and `EXPIRE` in one `MULTI`/`EXEC`, so a crash
 between them cannot leave a counter without a TTL) over the model-calling routes (`ask`, `stream`, `batch`; a
@@ -732,7 +734,7 @@ read, and cannot make the answer load an outside URL.
 | Input rail | blocks an explicit injection, a request for the system prompt, a role change (EN / UK / RU); the model is never called (`stop: guard_input`) | `agentic/guard.py` `check_input` |
 | Document rail | an instruction to an AI inside a chunk becomes `[removed by HR Compass ...]` before the model sees it | `agents/documents.py` `quarantine` |
 | Output rail | removes outside links and every markdown image; blocks an answer with the canary of the prompt (v7), whole lines of the system prompt, or an employee id nobody asked about (`stop: guard_output`) | `agentic/guard.py` `check_output` |
-| PII | phones (+380 and others), ІПН (check digit), e-mails, cards (Luhn), IBANs (mod-97) become `<PHONE_1>` ... before the model, in the logs (DEBUG too) and in the eval trace files; the employee and the tools get the real values back; the mapping lives only in the turn | `shared/pii.py`, `agentic/agent.py`, `shared/logging.py` |
+| PII | phones (+380 and others), ІПН (check digit), e-mails, cards (Luhn), IBANs (mod-97) become `<PHONE_1>` ... before the model, in the logs (DEBUG lines and tracebacks too) and in the eval trace files; a turn with PII is not cached; the employee and the tools get the real values back; the mapping lives only in the turn | `shared/pii.py`, `agentic/agent.py`, `shared/logging.py` |
 | Side effects | only after the person's yes, in code | `api/routes/actions.py`, `agents/loop.py` |
 | Limits | 8 steps, 60 000 tokens, $0.03, 120 s per turn (also through the API); a rate limit and a daily budget per key | `agentic/agent.py` `LIMITS`, `api/limits.py` |
 
@@ -756,11 +758,23 @@ Every decision of a rail is in the trace: `trace["guards"] = [{"stage", "decisio
   can load an image before the `reset` event replaces the text. A client should render the final `done` answer.
 - **PII outside the final agent.** The RAG chat (`python main.py chat`), the orchestrator and the MCP host are not
   masked.
-- **Decisions, not gaps:**
-  - names are not masked;
-  - the conversation in Redis (`hrc:conv`, `hrc:job`) keeps what the employee typed: it is their own conversation,
-    with a TTL;
-  - `remember` stores a phone number as given.
+- **Names, addresses, passport numbers** are not detected, so they are neither masked nor redacted (a decision: no
+  rule finds them reliably). They reach Redis as typed, under the TTL of the conversation (24 h).
+
+**No personal data in Redis (data minimisation).** Only what is needed between requests is kept, and nothing that
+the detector recognises:
+
+| Key | What is stored |
+|---|---|
+| `hrc:conv` (history, turns in the UI) | redacted: a phone, an ІПН, an e-mail, a card, an IBAN become `<PHONE>`, `<TAXID>` ... with no number and no mapping. The employee gets the real values in the answer of the turn itself; the next turns and the UI history show the kind only |
+| `hrc:job` (batch) | the questions redacted when the job is created, the answers when they are written |
+| `hrc:mem` (memory) | `remember` refuses such values ("the HR record keeps the contacts"); feedback rules and episodes are redacted |
+| `hrc:cache` | a turn that met PII is not cached at all |
+| `hrc:action` | the validated arguments of an invoice / claim: amounts and dates, needed to run it |
+
+The mapping of a turn (`<PHONE_1>` → the number) lives only in that turn's memory and is never written. A test
+(`tests/api/test_pii.py`) runs a turn with a phone and an ІПН through every store (conversation, feedback, episode,
+batch job, refused `remember`), then reads every key of Redis: no value is found, `<PHONE>` and `<TAXID>` are.
 
 ## Data, access and countries
 

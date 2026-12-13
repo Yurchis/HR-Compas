@@ -9,9 +9,11 @@ Three sources of truth, in this order:
     3. memory: plans and working pattern the HR system does not know (a conference date, "2 office days from now
        on"), the preferred form of answers, rules from feedback and short summaries of past sessions.
 
-Privacy: only FACT_KEYS, short values, no special categories (health, religion, ...); `forget` erases everything
-about the employee. One JSON file (data/memory/memory.json, git-ignored), or nothing on disk when path is None;
-the API keeps each employee's record in Redis (api/memory.py) and uses this class on it in memory.
+Privacy: only FACT_KEYS, short values, no special categories (health, religion, ...), no contact or bank data
+(a phone, an ІПН, an e-mail, a card, an IBAN: the HR record has what is needed; a feedback rule or an episode keeps
+"<PHONE>" in their place); `forget` erases everything about the employee. One JSON file
+(data/memory/memory.json, git-ignored), or nothing on disk when path is None; the API keeps each employee's record
+in Redis (api/state.py) and uses this class on it in memory.
     {"UA-001": {"facts": {"planned_event": {"value": "QA Fest 2027-01-15..16", "updated": "2026-12-01T10:00:00"}},
                 "feedback": ["Answer in 2-3 short sentences."],
                 "episodes": [{"session": 1, "date": "2026-12-01", "summary": "asked: ...; done: CLM-0001 ..."}]}}
@@ -28,6 +30,7 @@ from pathlib import Path
 
 from hr_compass.shared.logging import kv
 from hr_compass.shared.paths import ROOT
+from hr_compass.shared.pii import contains_pii, redact_text
 
 logger = logging.getLogger(__name__)
 
@@ -123,6 +126,9 @@ class MemoryStore:
         elif _SENSITIVE.search(value):
             reason = ("health, religion and similar personal data are not stored; answer the question without "
                       "remembering it")
+        elif contains_pii(value):
+            reason = ("phone numbers, tax ids, e-mails, cards and IBANs are not stored; the HR record keeps the "
+                      "employee's contacts, answer the question without remembering them")
         elif looks_like_rule(value):
             reason = ("this looks like a company rule (a number of days, hours or money); rules come only from the "
                       "documents, never from memory")
@@ -146,7 +152,7 @@ class MemoryStore:
         """A thumbs-down with a comment becomes a rule for the form of future answers. True if one was stored."""
         if rating not in ("up", "down"):
             raise ValueError(f"rating must be 'up' or 'down', not {rating!r}")
-        comment = " ".join(comment.split())[:MAX_COMMENT]
+        comment = redact_text(" ".join(comment.split()))[:MAX_COMMENT]
         logger.info("feedback", extra=kv(user=user_id, rating=rating, has_comment=bool(comment)))
         if rating == "up" or not comment:
             return False
@@ -168,7 +174,7 @@ class MemoryStore:
 
     def add_episode(self, user_id: str, session: int, summary: str, day: str = "") -> None:
         episodes = self.user(user_id)["episodes"]
-        episodes.append({"session": session, "date": day, "summary": summary})
+        episodes.append({"session": session, "date": day, "summary": redact_text(summary)})
         del episodes[:-MAX_EPISODES]
         self.save()
         logger.info("episode saved", extra=kv(user=user_id, session=session, chars=len(summary)))

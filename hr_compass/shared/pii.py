@@ -5,9 +5,12 @@
     messages = vault.mask_messages(messages)          # what the model gets
     answer = vault.unmask(reply)                      # what the employee gets
     mask_text(line)                                   # logs and traces: placeholders, no mapping kept
+    redact_text(text)                                 # what is stored (Redis, memory): "<TAXID>", "<PHONE>"
+    contains_pii(text)                                # does the text hold any of it?
 
 The mapping lives only in the vault (one turn of one conversation) and is never written anywhere: a mapping stored
-next to the logs would undo the masking.
+next to the logs would undo the masking. What is kept between requests is redacted: the kind stays, the value and its
+number go, so nothing can be put back and the <PHONE_1> of one turn is not mistaken for the <PHONE_1> of the next.
 
 Rules, not a library: Presidio and the like know English data only, so the Ukrainian ones are ours.
 - PHONE: +380 / 380 / 0XX in any spelling (spaces, dashes, brackets), US (XXX) XXX-XXXX, any +<country> number.
@@ -202,3 +205,36 @@ def mask_data(value: Any) -> Any:
             return [walk(x) for x in v]
         return v
     return walk(value)
+
+
+def contains_pii(text: str) -> bool:
+    vault = PiiVault()
+    vault.mask(text or "")
+    return bool(vault.found)
+
+
+def _unnumber(value: Any) -> Any:
+    """<PHONE_1> -> <PHONE> in every string of JSON-like data."""
+    if isinstance(value, str):
+        return _PLACEHOLDER.sub(lambda m: f"<{m.group(1)}>", value)
+    if isinstance(value, dict):
+        return {k: _unnumber(x) for k, x in value.items()}
+    if isinstance(value, list | tuple):
+        return [_unnumber(x) for x in value]
+    return value
+
+
+def redact_text(text: str) -> str:
+    """For what is stored: "<PHONE>", "<TAXID>" ... in place of the values, with no mapping anywhere."""
+    return _unnumber(mask_text(text)) if text else text
+
+
+def redact_data(value: Any) -> Any:
+    """`redact_text` on every string of JSON-like data (a stored answer, a tool result)."""
+    return _unnumber(mask_data(value))
+
+
+def redact_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Chat messages as they are stored for the next turn: content and tool-call arguments redacted; roles, tool-call
+    ids and names untouched."""
+    return _unnumber(PiiVault().mask_messages(messages))

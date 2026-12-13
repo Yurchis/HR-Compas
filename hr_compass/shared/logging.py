@@ -11,7 +11,8 @@ Each component has its own rotating file: a verbose ingest run never pushes the 
 Privacy: secrets are never logged; question texts, chunk texts, document paths and titles (they hold people's
 names) only at DEBUG. INFO lines carry sizes, ids, hash prefixes (`shared.refs`), scores, tokens, cost, timings.
 Every record, DEBUG included, has its PII masked by the handlers' filter (`shared.pii`: phones, ІПН, e-mails,
-cards, IBANs become <PHONE_1> ...).
+cards, IBANs become <PHONE_1> ...). Tracebacks and stacks are masked by the formatters: they are rendered after the
+filter, and an exception message may quote what the employee typed.
 """
 
 from __future__ import annotations
@@ -91,7 +92,25 @@ def _mask(record: logging.LogRecord) -> None:
     record._pii_masked = True
 
 
-class JsonFormatter(logging.Formatter):
+def _mask_rendered(text: str) -> str:
+    """A traceback or a stack with its PII masked; never raises (the line must survive a bad mask)."""
+    try:
+        return mask_text(text)
+    except Exception:
+        return "[traceback hidden: masking failed]"
+
+
+class _MaskedTracebacks(logging.Formatter):
+    """The filter masks the message and the fields; a traceback is rendered later, here, so it is masked here."""
+
+    def formatException(self, ei) -> str:
+        return _mask_rendered(super().formatException(ei))
+
+    def formatStack(self, stack_info: str) -> str:
+        return _mask_rendered(super().formatStack(stack_info))
+
+
+class JsonFormatter(_MaskedTracebacks):
     def format(self, record: logging.LogRecord) -> str:
         line: dict[str, Any] = {
             "ts": datetime.fromtimestamp(record.created, UTC).isoformat(timespec="milliseconds"),
@@ -104,10 +123,12 @@ class JsonFormatter(logging.Formatter):
         line.update(getattr(record, "fields", {}) or {})
         if record.exc_info:
             line["exc"] = self.formatException(record.exc_info)
+        if record.stack_info:
+            line["stack"] = self.formatStack(record.stack_info)
         return json.dumps(line, ensure_ascii=False, default=str)
 
 
-class TextFormatter(logging.Formatter):
+class TextFormatter(_MaskedTracebacks):
     """Console: the message, then the structured fields as key=value."""
 
     def format(self, record: logging.LogRecord) -> str:

@@ -3,7 +3,7 @@
 
 [openrouter]
 base_url = "https://openrouter.ai/api/v1"
-model = "openai/gpt-5-nano"         # main model (gpt-4o-mini until 2026-12-13; REPORT part H)
+model = "deepseek/deepseek-v4.1-flash"   # main model (gpt-4o-mini until 2026-12-13; REPORT part H)
 concurrency = 4                      # parallel requests
 app_url = ""                         # optional: HTTP-Referer for OpenRouter rankings
 app_title = "HR Compass"
@@ -67,10 +67,10 @@ max_repair_attempts = 1              # how many times to ask the model to fix an
 # Pattern 4: Fallback
 [fallback]
 enabled = true
-# in turn, if the main model ran out of attempts; checked live on 2026-12-13 (a tool call through our client).
-# Another provider than the main one: an OpenAI outage does not take the backup down with it.
+# in turn, if the main model ran out of attempts. Another provider than the main one: a DeepSeek outage does not take
+# the backup down with it. gpt-4o-mini passed every quality gate (REPORT part H).
 # google/gemini-2.5-flash was here until it left the catalog: a missing model breaks the chain, so check the slugs.
-models = ["deepseek/deepseek-v4.1-flash"]
+models = ["openai/gpt-4o-mini"]
 skip_statuses = [400, 401, 402, 403] # fallback is pointless: request error (400), key/access/payment (401-403)
 
 # ---------------------------------------------------------------- the RAG pipeline

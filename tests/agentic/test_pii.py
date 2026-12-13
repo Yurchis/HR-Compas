@@ -39,14 +39,17 @@ def test_the_model_sees_only_masks_and_the_employee_gets_the_values_back():
 
 
 def test_a_tool_gets_the_real_value_the_model_passed_as_a_placeholder():
+    """`remember` refuses a phone number; it can only see one if the placeholder came back as the real value (a bare
+    "<PHONE_1>" holds no PII and would have been saved)."""
     store = MemoryStore()
     llm = ScriptedLLM([calls(call("remember", {"key": "preference", "value": "дзвонити на <PHONE_1>"})),
-                       answer("Запам'ятала.")])
+                       answer("Номер не зберігаю: контакти є у вашому HR-записі.")])
 
     trace = make_agent(llm, store=store).turn(f"Запам'ятай: дзвонити мені на {PHONE}.", [])
 
-    assert trace["tool_calls"][0]["status"] == "ok"
-    assert PHONE in json.dumps(store.data, ensure_ascii=False)
+    assert trace["tool_calls"][0]["status"] == "error"
+    assert "phone numbers" in json.dumps(trace["tool_calls"][0], ensure_ascii=False)
+    assert store.profile("UA-001") == {} and PHONE not in json.dumps(store.data, ensure_ascii=False)
     assert raw_in(json.dumps(llm.asked, ensure_ascii=False, default=str)) == []
 
 

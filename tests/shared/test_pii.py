@@ -4,7 +4,20 @@ import json
 
 import pytest
 
-from hr_compass.shared.pii import PiiVault, StreamUnmasker, iban_ok, luhn_ok, mask_data, mask_text, taxid_ok
+from hr_compass.shared.paths import ROOT
+from hr_compass.shared.pii import (
+    PiiVault,
+    StreamUnmasker,
+    contains_pii,
+    iban_ok,
+    luhn_ok,
+    mask_data,
+    mask_text,
+    redact_data,
+    redact_messages,
+    redact_text,
+    taxid_ok,
+)
 
 TAXID = "3012345670"                      # a valid check digit
 TAXID_BAD = "3012345671"
@@ -96,3 +109,30 @@ def test_streamed_pieces_of_a_placeholder_come_back_whole():
 
 def test_empty_and_none_like_values():
     assert mask_text("") == "" and PiiVault().unmask("") == ""
+    assert redact_text("") == "" and not contains_pii("")
+
+
+def test_redaction_keeps_the_kind_and_drops_the_value_and_its_number():
+    text = f"ІПН {TAXID}, телефони +380 67 123 45 67 і 0501112233, пошта a.b@example.com; <PHONE_7> з моделі"
+    assert redact_text(text) == "ІПН <TAXID>, телефони <PHONE> і <PHONE>, пошта <EMAIL>; <PHONE> з моделі"
+    assert contains_pii(text) and not contains_pii("24 дні відпустки, UA-001, 2026-12-13")
+
+
+def test_redact_messages_and_data_leave_roles_ids_and_numbers_alone():
+    messages = [{"role": "user", "content": f"ІПН {TAXID}"},
+                {"role": "assistant", "content": None, "tool_calls": [
+                    {"id": "call_1234567890", "type": "function",
+                     "function": {"name": "remember", "arguments": '{"value": "+380671234567"}'}}]}]
+    out = redact_messages(messages)
+    assert out[0] == {"role": "user", "content": "ІПН <TAXID>"}
+    assert out[1]["tool_calls"][0]["id"] == "call_1234567890"
+    assert out[1]["tool_calls"][0]["function"]["arguments"] == '{"value": "<PHONE>"}'
+    assert redact_data({"answer": f"ІПН {TAXID}", "cached": False, "n": 3}) == \
+        {"answer": "ІПН <TAXID>", "cached": False, "n": 3}
+
+
+def test_no_chunk_id_of_the_corpus_is_mistaken_for_personal_data():
+    """Answers cite chunk ids ("...-071126-120916.pdf#0"); a stored answer must keep them whole."""
+    chunks = ROOT / "data" / "data_clean" / "chunks.jsonl"
+    ids = [json.loads(line)["chunk_id"] for line in chunks.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert ids and [i for i in ids if redact_text(f"[{i}]") != f"[{i}]"] == []

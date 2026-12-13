@@ -37,7 +37,7 @@ def test_the_shipped_fallback_chain_is_priced_and_has_no_retired_model():
     """Every model of the chain was looked up in /api/v1/models (its price is in [pricing]). A retired slug answers
     400, which is in skip_statuses, so it does not just fail: it ends the chain before the next model."""
     s = Settings.load(env={})
-    assert s.model_chain == ("openai/gpt-5-nano", "deepseek/deepseek-v4.1-flash")
+    assert s.model_chain == ("deepseek/deepseek-v4.1-flash", "openai/gpt-4o-mini")
     assert all(model in s.pricing for model in s.model_chain)
     assert len({m.split("/")[0] for m in s.model_chain}) == len(s.model_chain)   # each backup: another provider
     assert "google/gemini-2.5-flash" not in s.model_chain        # left the catalog by 2026-12-13
