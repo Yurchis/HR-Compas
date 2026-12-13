@@ -7,11 +7,12 @@ endpoint) and evaluation (the LLM judge). The API key is required only here.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import random
 import ssl
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from functools import partial
 from types import TracebackType
@@ -53,6 +54,7 @@ class Completion:
     prompt_tokens: int | None
     completion_tokens: int | None
     cost_usd: float | None
+    cached_tokens: int | None = None   # usage.prompt_tokens_details.cached_tokens: input read from the prompt cache
 
     def describe(self) -> str:
         return (
@@ -72,10 +74,11 @@ class ToolCompletion:
     prompt_tokens: int | None
     completion_tokens: int | None
     cost_usd: float | None
+    cached_tokens: int | None = None   # usage.prompt_tokens_details.cached_tokens: input read from the prompt cache
 
     def describe(self) -> str:
         return (
-            f"tool_calls={len(self.tool_calls)} input_tokens={self.prompt_tokens} "
+            f"tool_calls={len(self.tool_calls)} input_tokens={self.prompt_tokens} cached={self.cached_tokens} "
             f"output_tokens={self.completion_tokens} cost={self.cost_usd} finish={self.finish_reason}"
         )
 
@@ -190,6 +193,97 @@ class OpenRouterClient:
             payload["tools"] = tools
         logger.debug("llm tools request model=%s messages=%d tools=%d", model, len(messages), len(tools))
         return await self._request("llm", "/chat/completions", payload, model=model, parse=_parse_tools)
+
+    async def stream_with_tools(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        *,
+        model: str,
+        on_token: Callable[[str], Awaitable[None]],
+        max_tokens: int | None = None,
+    ) -> ToolCompletion:
+        """complete_with_tools with "stream": true: every piece of text goes to `on_token` as it arrives, the tool
+        calls are assembled from their deltas. The same timeouts and retries, but only until the first piece of text
+        went out: after that a broken stream is an error (the caller cannot take back what the user already saw).
+
+        The stream format (OpenRouter, Chat Completions): lines "data: {json}", comments ": ..." (skipped), the end
+        "data: [DONE]"; a failure in the middle keeps HTTP 200 and sends a chunk with `error`. Cancelling the caller
+        (the client went away) leaves the `async with` and closes the connection, which stops the generation at the
+        providers that support it."""
+        s = self._s
+        payload: dict[str, Any] = {
+            "model": model,
+            "messages": messages,
+            "temperature": s.generation.temperature,
+            "top_p": s.generation.top_p,
+            "max_tokens": max_tokens or s.generation.max_tokens,
+            "usage": {"include": True},
+            "stream": True,
+        }
+        if tools:
+            payload["tools"] = tools
+        logger.debug("llm stream request model=%s messages=%d tools=%d", model, len(messages), len(tools))
+        retry = s.retry
+        attempts = retry.max_retries + 1
+        started = time.perf_counter()
+        last_error: Exception | None = None
+        for attempt in range(attempts):
+            retry_after: float | None = None
+            attempt_started = time.perf_counter()
+            emitted = False
+
+            async def emit(text: str) -> None:
+                nonlocal emitted
+                emitted = True
+                await on_token(text)
+
+            try:
+                async with asyncio.timeout(s.timeout.attempt_s), \
+                        self._http.stream("POST", "/chat/completions", json=payload) as response:
+                    status = response.status_code
+                    if status in retry.retry_statuses:
+                        await response.aread()
+                        last_error = OpenRouterError(f"HTTP {status}: {_error_message(response)}", status_code=status)
+                        retry_after = _retry_after(response) if retry.respect_retry_after else None
+                        logger.warning("llm stream attempt failed model=%s attempt=%d/%d status=%d %s",
+                                       model, attempt + 1, attempts, status, _timing(attempt_started, started))
+                    elif status >= 400:
+                        await response.aread()
+                        logger.error("llm stream rejected model=%s status=%d (no retry) attempt=%d/%d %s",
+                                     model, status, attempt + 1, attempts, _timing(attempt_started, started))
+                        raise OpenRouterError(f"HTTP {status}: {_error_message(response)}", status_code=status)
+                    else:
+                        result = await _read_stream(response, emit)
+                        logger.info("llm stream ok model=%s attempt=%d/%d %s %s", model, attempt + 1, attempts,
+                                    result.describe(), _timing(attempt_started, started))
+                        return result
+            except (TimeoutError, httpx.TransportError) as exc:
+                if emitted:
+                    logger.error("llm stream broke after the first tokens model=%s error=%s %s", model,
+                                 type(exc).__name__, _timing(attempt_started, started))
+                    raise OpenRouterError(f"the stream broke after the first tokens: {exc!r}") from exc
+                last_error = exc
+                logger.warning("llm stream attempt failed model=%s attempt=%d/%d error=%s %s", model, attempt + 1,
+                               attempts, type(exc).__name__, _timing(attempt_started, started))
+            except _UpstreamError as exc:
+                if emitted or (exc.code is not None and exc.code not in retry.retry_statuses):
+                    logger.error("llm stream failed model=%s upstream=%s emitted=%s %s", model, exc, emitted,
+                                 _timing(attempt_started, started))
+                    raise OpenRouterError(str(exc), status_code=exc.code) from exc
+                last_error = OpenRouterError(str(exc), status_code=exc.code)
+                logger.warning("llm stream attempt failed model=%s attempt=%d/%d upstream: %s %s", model,
+                               attempt + 1, attempts, exc, _timing(attempt_started, started))
+            if attempt < retry.max_retries:
+                delay = retry.delay(attempt, random.random())
+                if retry_after is not None:
+                    delay = min(retry_after, retry.max_delay_s)
+                await asyncio.sleep(delay)
+
+        logger.error("llm stream failed model=%s after %d attempts total=%.2fs: %r", model, attempts,
+                     time.perf_counter() - started, last_error)
+        raise OpenRouterError(f"gave up after {attempts} attempts: {last_error!r}",
+                              status_code=getattr(last_error, "status_code", None)) from last_error
 
     async def embed(self, texts: list[str], *, model: str) -> Embeddings:
         """POST /embeddings: one vector per text (batched in one request), with the same timeouts and retries."""
@@ -332,6 +426,12 @@ def _body(response: httpx.Response) -> dict[str, Any]:
     return body
 
 
+def _cached(usage: dict[str, Any]) -> int | None:
+    """Input tokens the provider read from its prompt cache (billed at the cached price); None when not reported."""
+    details = usage.get("prompt_tokens_details")
+    return details.get("cached_tokens") if isinstance(details, dict) else None
+
+
 def _parse(response: httpx.Response) -> Completion:
     body = _body(response)
     try:
@@ -347,6 +447,7 @@ def _parse(response: httpx.Response) -> Completion:
         prompt_tokens=usage.get("prompt_tokens"),
         completion_tokens=usage.get("completion_tokens"),
         cost_usd=usage.get("cost"),
+        cached_tokens=_cached(usage),
     )
 
 
@@ -368,6 +469,56 @@ def _parse_tools(response: httpx.Response) -> ToolCompletion:
         prompt_tokens=usage.get("prompt_tokens"),
         completion_tokens=usage.get("completion_tokens"),
         cost_usd=usage.get("cost"),
+        cached_tokens=_cached(usage),
+    )
+
+
+async def _read_stream(response: httpx.Response, emit: Callable[[str], Awaitable[None]]) -> ToolCompletion:
+    """The SSE body of a streamed chat completion -> a ToolCompletion; text pieces go to `emit` on the way."""
+    text: list[str] = []
+    calls: dict[int, dict[str, str]] = {}
+    model, finish, usage, done = "", None, {}, False
+    async for line in response.aiter_lines():
+        if not line.startswith("data:"):          # empty lines separate events, ": ..." lines are comments
+            continue
+        data = line[5:].strip()
+        if data == "[DONE]":
+            done = True
+            break
+        try:
+            chunk = json.loads(data)
+        except ValueError as exc:
+            raise _UpstreamError("a stream chunk is not valid JSON") from exc
+        if not isinstance(chunk, dict):
+            raise _UpstreamError(f"unexpected stream chunk: {data[:200]}")
+        if error := chunk.get("error"):
+            code = error.get("code") if isinstance(error, dict) else None
+            raise _UpstreamError(str(error)[:200], code=code if isinstance(code, int) else None)
+        model = chunk.get("model") or model
+        usage = chunk.get("usage") or usage
+        for choice in chunk.get("choices") or []:
+            finish = choice.get("finish_reason") or finish
+            delta = choice.get("delta") or {}
+            if piece := delta.get("content"):
+                text.append(piece)
+                await emit(piece)
+            for tc in delta.get("tool_calls") or []:
+                slot = calls.setdefault(int(tc.get("index", 0)), {"id": "", "name": "", "arguments": ""})
+                slot["id"] = tc.get("id") or slot["id"]
+                function = tc.get("function") or {}
+                slot["name"] += function.get("name") or ""
+                slot["arguments"] += function.get("arguments") or ""
+    if not done and finish is None:
+        raise _UpstreamError("the stream ended before the answer was complete")
+    return ToolCompletion(
+        text="".join(text) or None,
+        tool_calls=tuple((c["id"] or f"call_{i}", c["name"], c["arguments"] or "{}") for i, c in sorted(calls.items())),
+        model=model,
+        finish_reason=finish,
+        prompt_tokens=usage.get("prompt_tokens"),
+        completion_tokens=usage.get("completion_tokens"),
+        cost_usd=usage.get("cost"),
+        cached_tokens=_cached(usage),
     )
 
 

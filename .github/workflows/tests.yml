@@ -1,8 +1,9 @@
-# CI on every push and pull request: two jobs.
+# CI on every push and pull request: two jobs (the Docker image: docker.yml).
 #
 # tests  - ruff + pytest on Python 3.11 and 3.12. No models or API keys: the tests run on fakes and fixture corpora
 #          (plus the checks of the real testset against the committed chunks). Tests that need downloaded models or
-#          the live judge skip themselves.
+#          the live judge skip themselves. The API tests swap the model through dependency_overrides and Redis for
+#          fakeredis; a few run against a real Redis (the service container below).
 # evals  - the real evals on the committed chunks (data/data_clean/chunks.jsonl, anonymised), with thresholds:
 #          1. `eval lint`: every testset case still matches the chunks (quotes found, facts in the sources ...);
 #          2. `eval retrieval --gate`: recall@5 / MRR of vector, bm25, hybrid and hybrid+rerank against
@@ -30,6 +31,15 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12"]   # 3.11: the supported minimum; 3.12: the development version
+    # a real Redis for tests/api/test_real_redis.py; every other API test runs on fakeredis
+    services:
+      redis:
+        image: redis:8
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+        ports: ["6379:6379"]
+    env:
+      HR_COMPASS_TEST_REDIS_URL: redis://localhost:6379/15
     steps:
       - uses: actions/checkout@v4
 

@@ -17,10 +17,14 @@ dependencies = [
     "rank-bm25>=0.2.2",      # keyword search for the hybrid search
     "numpy>=1.26",           # semantic near-duplicates
     "mcp>=2.3",              # the HR Compass MCP server and its host
+    "fastapi>=0.135",        # the HTTP API (built-in Server-Sent Events from 0.135)
+    "uvicorn[standard]>=0.30",
+    "redis>=5.2",            # memory, conversations, cache, rate limit, budget, pending actions, jobs
+    "arq>=0.26",             # the batch queue and its worker
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.6"]
+dev = ["pytest>=8.0", "ruff>=0.6", "pytest-asyncio>=0.24", "fakeredis>=2.26"]
 
 [project.scripts]
 hr-compass = "hr_compass.cli.main:main"

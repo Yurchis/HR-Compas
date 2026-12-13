@@ -9,6 +9,7 @@
     hr-compass agents ask|eval|lint    the HR agents with tools                   logs/agents.log
     hr-compass mcp serve|tools|ask|eval  the MCP server and its host              logs/mcp-*.log
     hr-compass agentic chat|eval|lint|memory|forget  agentic RAG + memory         logs/agentic.log
+    hr-compass metrics [--alerts]      latency, traffic, errors, saturation from the logs; the alerts
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from hr_compass.cli import (
     data_commands,
     eval_commands,
     mcp_command,
+    metrics_command,
     run_command,
 )
 from hr_compass.cli.container import Container
@@ -55,6 +57,7 @@ def build_parser() -> argparse.ArgumentParser:
     agents_command.add_parser(sub)
     mcp_command.add_parser(sub)
     agentic_command.add_parser(sub)
+    metrics_command.add_parser(sub)
     return p
 
 

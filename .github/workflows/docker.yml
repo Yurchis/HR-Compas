@@ -1,0 +1,50 @@
+# The image and the stack on every push and pull request: build the image, start api + worker + redis with
+# compose, wait for /ready, and check what needs no model: the health, the error shape without a user, the
+# validation, the docs. No OpenRouter key: a dummy one, the model is never called.
+name: docker
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: .env for the stack (a dummy model key)
+        run: |
+          cp .env.example .env
+          sed -i 's/^OPENROUTER_API_KEY=.*/OPENROUTER_API_KEY=ci-dummy-key/' .env
+
+      - name: Build and start
+        run: docker compose up -d --build --wait --wait-timeout 300
+
+      - name: Smoke test
+        run: |
+          set -e
+          curl -fsS http://127.0.0.1:8000/health
+          curl -fsS http://127.0.0.1:8000/ready | tee /dev/stderr | grep -q '"status":"ready"'
+          code=$(curl -s -o body.json -w '%{http_code}' -X POST http://127.0.0.1:8000/v1/ask \
+            -H 'Content-Type: application/json' -d '{"question": "hi"}')
+          test "$code" = 422 && grep -q '"code":"invalid_request"' body.json        # no X-User-Id
+          code=$(curl -s -o body.json -w '%{http_code}' http://127.0.0.1:8000/v1/me -H 'X-User-Id: XX-999')
+          test "$code" = 404 && grep -q '"code":"not_found"' body.json             # an unknown employee
+          code=$(curl -s -o body.json -w '%{http_code}' -X POST http://127.0.0.1:8000/v1/ask \
+            -H 'X-User-Id: UA-001' -H 'Content-Type: application/json' -d '{"question": ""}')
+          test "$code" = 422 && grep -q '"code":"invalid_request"' body.json
+          curl -fsS http://127.0.0.1:8000/v1/me -H 'X-User-Id: UA-001' | grep -q '"employee_id":"UA-001"'
+          curl -fsS http://127.0.0.1:8000/openapi.json > /dev/null
+
+      - name: Logs
+        if: always()
+        run: docker compose logs --no-color api worker | tail -n 200
+
+      - name: Stop
+        if: always()
+        run: docker compose down -v

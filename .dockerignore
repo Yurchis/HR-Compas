@@ -1,0 +1,27 @@
+# Only what the image needs goes into the build context (see Dockerfile). Never the secrets, never the PII.
+.env
+.env.*
+!.env.example
+.git
+.github
+.venv
+venv
+.vs
+.idea
+.vscode
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+*.egg-info
+.models
+.cache
+logs
+tests
+evals
+data/data_dirty
+data/experiments
+data/memory
+data/outbox
+data/problem_corpus
+data/*.pdf

@@ -12,6 +12,7 @@ import time
 from functools import cached_property
 from pathlib import Path
 
+from hr_compass.shared import spans
 from hr_compass.shared.logging import kv
 from hr_compass.shared.openrouter import OpenRouterClient
 from hr_compass.shared.settings import Settings
@@ -33,7 +34,11 @@ class CrossEncoderReranker:
         return encoder
 
     def scores(self, query: str, texts: list[str]) -> list[float]:
-        return [float(s) for s in self._encoder.rerank(query, texts)] if texts else []
+        loading = "_encoder" not in self.__dict__     # the first call loads the model: a cold start, marked
+        out = [float(s) for s in self._encoder.rerank(query, texts)] if texts else []
+        if loading:
+            spans.note(model_load=True)
+        return out
 
 
 class OpenRouterReranker:
@@ -50,6 +55,7 @@ class OpenRouterReranker:
     async def _scores(self, query: str, texts: list[str]) -> list[float]:
         async with OpenRouterClient(self._settings) as client:
             ranking = await client.rerank(query, texts, model=self.model, top_n=len(texts))
+        spans.note(usd=ranking.cost_usd or 0.0, provider=True)
         scores = [float("-inf")] * len(texts)   # a text the provider did not rank goes last
         for index, score in zip(ranking.indices, ranking.scores, strict=True):
             scores[index] = score

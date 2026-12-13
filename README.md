@@ -21,9 +21,12 @@ data/                data_clean/chunks.jsonl + manifest.json (anonymised chunks,
 evals/               testset.json (golden set), labels.json (hand labels for the judge), testset_review.md,
                      results/ (every eval run and the baselines); README.md maps the scoring functions;
                      agents/ = the agent tasks and their eval results; mcp/ = the same tasks over MCP;
-                     agentic/ = the multi-session scenarios and the robustness tasks of the final agent
+                     agentic/ = the multi-session scenarios and the robustness tasks of the final agent;
+                     bench/ = the performance benchmark; observability/ = a real incident log and its alert
 tests/               tests, mirroring the package
-.github/workflows/   CI: ruff + pytest, and the evals with a threshold, on every push and pull request
+Dockerfile           the image of the API and the batch worker; compose.yaml = api + worker + redis (make up)
+.github/workflows/   CI: ruff + pytest (with a Redis service), the evals with a threshold, and the Docker stack
+                     (build, compose up, smoke test), on every push and pull request
 REPORT.md            retrieval and answer metrics, error analysis, conclusions
 REFLECTION.md        how the project was built with a coding agent; CLAUDE.md = the agent's instructions
 ```
@@ -41,7 +44,8 @@ Domain-driven design, one package per bounded context, each with three layers:
 
 `shared/` is the kernel every context uses (paths, settings, logging, the OpenRouter gateway, tokenizer, prompt files);
 `cli/` is the command line and the **composition root**: the only place that decides which adapter implements which
-port. The dependency rule is enforced by `tests/test_architecture.py`: a domain imports no I/O library and no other
+port. `api/` is the second composition root: the same agent and search behind FastAPI ([HTTP API](#http-api));
+nothing else imports it. The dependency rule is enforced by `tests/test_architecture.py`: a domain imports no I/O library and no other
 layer, an application never imports infrastructure, the kernel never imports a context, and no module keeps state in
 globals (models, caches and clients are objects built once per command).
 
@@ -60,7 +64,114 @@ flowchart LR
     EV --> RES[("evals/results/")]
 ```
 
-## Setup
+### Layers: gateway, reasoning, retrieval, memory, failover
+
+The running service (the API and the final agent) by layer. Each box names the code that does it.
+
+```mermaid
+flowchart TB
+    U(["employee: UI / curl<br/>X-User-Id"])
+
+    subgraph GW["Gateway: who asks, how much, what gets in"]
+        direction LR
+        API["FastAPI /v1 (api/)<br/>Pydantic schemas: 422 · request_id · access log"]
+        LIM["rate limit + daily $ budget per employee<br/>Redis INCR+EXPIRE (api/limits.py) → 429 + Retry-After"]
+        CACHE["answer cache (api/cache.py)<br/>key: question · employee · model · prompt versions · index · memory"]
+        RIN["input rail + PII masking<br/>(agentic/guard.py, shared/pii.py)"]
+        API --> LIM --> CACHE --> RIN
+    end
+
+    subgraph RS["Reasoning: what to do"]
+        direction LR
+        AG["Agent.aturn (agentic/agent.py)<br/>tool loop, prompt v9<br/>limits: 8 steps · 60k tokens · $0.03 · 120 s"]
+        TL["tools (agents/tools.py)<br/>calculate · days_between · business_days · convert_currency<br/>get_employee_profile (only the caller) · draft_hr_letter"]
+        ACT["side effects: invoice, claim<br/>→ pending action → POST /actions/{id}/confirm (code, not text)"]
+        CR["critic (code): sources, invented numbers"]
+        ROUT["output rail: links, images, canary, prompt leak"]
+        AG --> TL
+        AG --> ACT
+        AG --> CR --> ROUT
+    end
+
+    subgraph RT["Retrieval: what the documents say"]
+        direction LR
+        SD["search_docs (knowledge/)<br/>fastembed → Qdrant  +  BM25 → RRF → cross-encoder rerank"]
+        ACL["access + country filter in the query<br/>(config/access.json)"]
+        DR["document rail: an instruction in a chunk is cut out<br/>(agents/documents.py)"]
+        SD --- ACL
+        SD --> DR
+    end
+
+    subgraph MEM["Memory: what is known about the person"]
+        direction LR
+        LT["long-term, per employee (agentic/memory.py)<br/>facts · feedback rules · episodes; no TTL; DELETE /v1/memory"]
+        ST["conversation history (Redis, TTL)<br/>context budget: old turns dropped first"]
+        LK["memory lock: SET NX PX → 409 busy"]
+    end
+
+    subgraph FO["Failover: when something below fails"]
+        direction LR
+        CL["OpenRouterClient (shared/openrouter.py)<br/>timeouts · retry with backoff, jitter, Retry-After"]
+        CH["model chain [fallback]<br/>gpt-5-nano → deepseek-v4.1-flash"]
+        DG["honest degradation<br/>all models failed: 502 model_unavailable + Retry-After, not cached<br/>a tool failed: UNAVAILABLE, the answer says so · Redis down: 503 · slow: 504<br/>a limit hit: a partial answer, not cached"]
+        CL --> CH --> DG
+    end
+
+    OR[("OpenRouter")]
+    RD[("Redis: AOF volume")]
+    WK["arq worker: POST /v1/batch → 202 job_id<br/>the same agent, read-only"]
+
+    U --> API
+    RIN --> AG
+    AG -->|search_docs| SD
+    AG <-->|read / remember| LT
+    AG <--> ST
+    AG -->|model calls| CL
+    CH --> OR
+    LIM -.-> RD
+    CACHE -.-> RD
+    LT -.-> RD
+    ST -.-> RD
+    API -->|batch| RD --> WK --> AG
+    ROUT -->|"answer + citations + pending actions (JSON or SSE)"| U
+```
+
+The failover is tested without a network: the chain answers with the next model when one gives up
+(`tests/shared/test_openrouter_stream.py`, `tests/assistant/test_resilient_llm.py`). When every model fails, the API
+answers 502 `model_unavailable` and caches nothing (`tests/api/test_ask.py`). Tool failures come from the fault
+flags of the robustness tasks: f01–f07 cover a timeout, a 429, a 503, a broken schema, and a failed or lost side effect. The `model_unavailable` alert pages when the provider refuses the
+key or the credits ([Observability](#observability-trace-metrics-alerts)). Every model of the chain must exist in
+`/api/v1/models`. A retired slug answers 400, which is in `skip_statuses`, so it ends the chain instead of passing to
+the next model. That is why `google/gemini-2.5-flash` (retired) was replaced on 2026-12-13, and a test checks the
+shipped chain.
+
+**The chain since 2026-12-13: `openai/gpt-5-nano` → `deepseek/deepseek-v4.1-flash`.** The backup is another provider, so
+an OpenAI outage does not take it down too; a test checks that every model of the chain is priced and from its own
+provider. Both answered a live tool call through the client (2026-12-13). **Not yet measured:** the quality evals
+and the bench ran on `gpt-4o-mini`; every result in this README and in REPORT is that model's. The switch is
+accepted only after `agents eval`, `agentic tasks`, `agentic eval` and `agentic bench` pass on it (`agentic accept`).
+
+## Quick start: `docker compose up`
+
+The service is the final agent (agentic RAG with memory, tools, guardrails) behind an HTTP API. It needs Docker and
+an OpenRouter key, nothing else:
+
+```bash
+cp .env.example .env          # put OPENROUTER_API_KEY there: the only secret
+docker compose up             # builds the image on the first run: api + worker + redis
+```
+
+Open **http://127.0.0.1:8000/docs** (Swagger), pick an endpoint, set `X-User-Id` to a demo employee (`UA-001`,
+`US-001`, `CR-001`) and ask: `POST /v1/ask` (an answer), `POST /v1/ask/stream` (the same, streamed), a
+`conversation_id` from the answer continues the chat. `docker compose down` stops it.
+
+The image holds only what the service needs: the code, the prompts, the anonymised chunks with their vectors, the
+demo HRIS and the local search models. No tests, evals, source documents or dev tools (`.dockerignore`; pytest and
+ruff are the `dev` extra, not installed). The first build downloads the models (~300 MB) and embeds the chunks, so a
+container starts in seconds. Behind a proxy that inspects TLS, put its root CA into `docker/certs/` first. More:
+[HTTP API](#http-api).
+
+## Development setup (local Python: the CLI chat, tests, evals)
 
 Python 3.11+.
 
@@ -124,6 +235,143 @@ The first run on a new machine also downloads the models (~300 MB) and embeds ev
 whole run, from the documents to an answer, takes about 6 s. Each step logs to its own file (`logs/ingest.log`,
 `logs/index.log`, `logs/eval.log`, `logs/chat.log`). Options: `--groups`, `--country`, `--model`, `--no-intake`,
 `--debug` (as for `chat`), `--full` (re-ingest every file), `--check`, `--no-chat`.
+
+## HTTP API
+
+The final agent behind FastAPI, for the UI and other clients: JSON answers, a stream of Server-Sent Events, the
+memory and conversations in Redis, a rate limit and a daily budget per key, invoices and claims that run only when
+the employee confirms them, and batches of questions in a background worker.
+
+```bash
+cp .env.example .env          # OPENROUTER_API_KEY: the only secret
+make up                       # = docker compose up --build: api + worker + redis -> http://127.0.0.1:8000/docs
+```
+
+Without containers (Redis still in Docker): `make redis`, then `make api` and `make worker` in two terminals.
+The first `docker compose build` downloads the local models (~300 MB) and embeds the chunks into the image, so a
+container starts in seconds. Behind a proxy that inspects TLS, put its root CA into `docker/certs/` first.
+
+```bash
+curl -s -X POST localhost:8000/v1/ask -H "X-User-Id: UA-001" \
+     -H "Content-Type: application/json" -d '{"question": "Скільки днів відпустки мені належить?"}'
+curl -N -X POST localhost:8000/v1/ask/stream -H "X-User-Id: UA-001" \
+     -H "Content-Type: application/json" -d '{"question": "Скільки днів відпустки мені належить?"}'
+```
+
+**Who is asking.** Every `/v1` request says it in `X-User-Id`: the employee the request is for (demo:
+`UA-001` Ukraine, `US-001` USA, `CR-001` Costa Rica contractor). Answers, memory, conversations, the rate
+limit and the budget are per employee. For now the API is open: there are no API keys, and the only secret
+is `OPENROUTER_API_KEY`, set at deploy. Anyone who reaches the port may ask as any employee, so compose
+publishes it on 127.0.0.1 only; sign-in (a gateway, or tokens from the UI) comes before the API is exposed.
+In `/docs` pick the employee in the `X-User-Id` examples of an endpoint.
+
+**The user id stands in for the API key.** The rate limit and the budget are meant to be per API key, but HR Compass
+has no keys of its own yet: a client will be identified by the company's sign-in (SSO), which is not connected. Until
+then **the `X-User-Id` is the key**: the Redis counters are `hrc:rl:<user id>:<minute>` and
+`hrc:budget:<user id>:<day>`, and the 429s, `GET /v1/me` and the alerts all count per user id. When the company's
+auth is connected, the gateway checks the token and passes on the employee it belongs to. The limits stay as they
+are and are keyed by that verified id (`api/deps.py` `enforce_limits` takes the subject from one place). Today the
+id is trusted, not verified, so the limits protect against a client in a loop, not against someone who sends
+other employees' ids.
+
+```mermaid
+flowchart LR
+    UI(["UI / client"]) -->|"X-User-Id"| MW["middleware<br/>request_id · access log · 500 boundary"]
+    MW --> DEP["user → rate limit → budget"]
+    DEP --> SVC["AgentService<br/>memory lock · conversation · cache"]
+    SVC --> AG["Agent.aturn (async)"]
+    AG -->|"AsyncToolLLM: one client, stream, fallback"| OR[("OpenRouter")]
+    AG -->|"asyncio.to_thread + slots"| KN["search on the CPU<br/>(fastembed, Qdrant, BM25, rerank)"]
+    SVC <--> RD[("Redis<br/>memory · conversations · cache<br/>limits · actions · jobs")]
+    UI -->|"POST /v1/batch → 202"| RD
+    RD --> WK["arq worker<br/>the same agent, read-only"]
+```
+
+| Endpoint | What it does |
+|---|---|
+| `GET /health`, `GET /ready` | the process answers; ready = the index is loaded and Redis answers (503 otherwise) |
+| `GET /v1/ops/metrics` | latency, traffic, errors, saturation over the last 15 min of the service's logs, and the alerts that fire ([Observability](#observability-trace-metrics-alerts)) |
+| `GET /v1/me` | who the key acts for, the day's budget and what is spent |
+| `POST /v1/ask` `{question, conversation_id?}` | one turn: `answer`, `citations`, `pending_actions`, `cached`, `partial`, `stop`, `usage` (tokens, $), `request_id` |
+| `POST /v1/ask/stream` | the same turn as SSE: `start`, `progress`, `token`, `reset`, `done` (the final answer), `error` |
+| `GET /v1/conversations`, `GET /v1/conversations/{id}` | the employee's open conversations, the turns of one |
+| `POST /v1/conversations/{id}/end` | a summary of the conversation goes to the memory for the next ones |
+| `POST /v1/actions/{id}/confirm` / `reject`, `GET /v1/actions/{id}` | an invoice or claim the assistant prepared: it runs only on confirm, once |
+| `POST /v1/feedback` `{rating, comment}` | thumbs up / down; a down with a comment becomes a rule for future answers |
+| `GET /v1/memory`, `DELETE /v1/memory` | what is remembered; "forget me" (memory and open conversations) |
+| `POST /v1/batch` `{questions}` → `202 {job_id}`, `GET /v1/jobs/{id}` | many questions in the background, progress and results |
+
+The contract for the UI is the OpenAPI schema (`/openapi.json`, `/docs`): versioned under `/v1`, fields are only
+added within a version. CORS allows the Vite dev server (`[api].cors_origins`) and exposes `X-Request-ID` and
+`Retry-After`. The stream is a `POST`, so the UI reads it with `fetch` and a `ReadableStream` (the browser's
+`EventSource` can only `GET`). `token` events show the answer as it is generated; `reset` means "drop the text
+shown so far" (the model turned to a tool, or the critic sent the answer back); `done` carries the final answer.
+
+**Async.** Every route is `async def` and nothing in it blocks the event loop: the model is awaited through one
+`OpenRouterClient` (one `httpx.AsyncClient`, created in the lifespan, with timeouts, retries and the fallback
+models); the search runs on the CPU (local embedder, cross-encoder), so it goes to worker threads
+(`asyncio.to_thread`), at most `[api].tool_slots` at once. The agent itself is async (`Agent.aturn`); the CLI and
+the evals run it in one `asyncio.run`. A test checks that two slow turns overlap instead of queueing.
+
+**Errors.** Always `{"error": {"code", "message", "request_id"}}`, never a traceback (that goes to the log with the
+same `request_id`):
+
+| code | HTTP | when |
+|---|---|---|
+| `invalid_request` | 422 | the body or a header does not fit its schema, e.g. no `X-User-Id` (`details` lists the fields); the model is not called |
+| `not_found` | 404 | an unknown `X-User-Id` (checked before the limits, so it counts nothing); an unknown or someone else's conversation, action or job |
+| `busy` | 409 | another request of the same employee holds their memory (`Retry-After`) |
+| `action_rejected` / `action_invalid` | 409 / 422 | confirming a rejected action / an action that fails its checks |
+| `rate_limited` | 429 | more than `[api].rate_per_minute` model-calling requests a minute (`Retry-After`) |
+| `budget_exceeded` | 429 | the key's model cost of the UTC day reached `[api].daily_budget_usd` (`Retry-After`) |
+| `model_unavailable` | 502 | the model failed after its retries and the fallback models; not cached |
+| `dependency_unavailable` | 503 | Redis or the batch queue is not reachable |
+| `timeout` | 504 | the turn took longer than `[api].request_timeout_s` |
+| `internal` | 500 | anything else |
+
+After a stream has started, the status is already 200: a failure comes as an `error` event. A client that goes
+away cancels the turn: the model stream is closed, the memory lock released, nothing is saved for the cut turn.
+
+**Logging.** Each request gets a `request_id` (the client's `X-Request-ID`, or a new one), returned in the header
+and in every error. One access line per request (`logs/api.log`, JSON lines; in the container JSON to stdout):
+method, route template, status, ms, employee (the user id, which is also the limits' key), cached, tokens, $, stop. The agent's, the
+search's and the model client's lines of the request carry the same `request_id`, worker threads included.
+Questions and answers are logged only at DEBUG, as everywhere in the project.
+
+**The cache** (Redis, `[api].cache_ttl_s`). Only the first answer of a conversation, keyed by sha256 of everything
+it depends on: the question (case and spaces ignored), the employee (answers are personal: country, groups, HR record), the
+model, the settings fingerprint (prompt versions, search mode ...), the agent config, the index version (a hash of
+the chunks' manifest) and what the memory holds about the employee. What is **not** cached, and why:
+
+- a follow-up: its answer depends on the conversation;
+- a turn that prepared an invoice or claim, used `remember`, or called anything but read-only tools: a cached "I
+  prepared your claim" would skip the action;
+- a partial answer, an answer the critic still objected to, a failed tool, a model error: one minute of a
+  provider outage must not become an hour of bad answers.
+
+**Limits.** Per employee (the user id is the key until the company's sign-in is connected, see above), in Redis: a fixed one-minute window (`INCR` and `EXPIRE` in one `MULTI`/`EXEC`, so a crash
+between them cannot leave a counter without a TTL) over the model-calling routes (`ask`, `stream`, `batch`; a
+batch counts once), and a daily budget in dollars from the real `usage.cost` of every turn. The request limit
+protects the service, the budget protects the wallet: ten 2000-character questions cost more than ten short ones.
+
+**Side effects.** In the API the agent never runs an invoice or a claim. Its `confirm` answers "pending", so the
+model tells the employee what will happen, and the call with its validated arguments becomes a pending action in
+the answer. Only `POST /v1/actions/{id}/confirm` runs it, from code, with exactly those arguments: a text in a
+document or in the question cannot make it happen. A repeated confirm returns the same record (the tools'
+idempotency ledger).
+
+**Memory and state.** Redis holds everything between requests (keys under `hrc:`), so the API can restart or run
+twice: the employee's memory (no TTL; `DELETE /v1/memory` erases it), conversations (TTL), pending actions, jobs.
+Redis runs with an append-only file on a volume. While a request works on an employee's memory it holds a lock
+(`SET NX PX`, released with `WATCH`/`MULTI` only by its owner), so two parallel requests of one employee cannot
+overwrite each other's memory; the second one waits up to `[api].lock_timeout_s`, then gets 409 `busy`.
+
+**Background jobs: a queue, not BackgroundTasks.** `POST /v1/batch` stores the job in Redis and puts it into the
+arq queue; the `worker` service answers the questions one by one (read-only: no conversation, no side effects).
+With FastAPI's `BackgroundTasks` the job would live in the API process: a restart or a deploy would leave it
+`running` forever. With the queue the job waits in Redis, and a worker that stopped mid-job gets it again. arq
+warns that a job may run more than once, so it is safe to repeat: each result is written once per question
+(`HSETNX`), answered questions are skipped, and answers go through the cache, so a repeat pays for nothing twice.
 
 ## Run a single step
 
@@ -391,7 +639,7 @@ make agentic EMPLOYEE=US-001 | make agentic-eval | make agentic-ablations
 | the critic (citations, a source behind a rule, numbers no tool gave) | `hr_compass/agentic/critic.py` |
 | one turn, the critic loop, episode summaries | `hr_compass/agentic/agent.py` |
 | scenarios, checks, lint | `hr_compass/agentic/evaluate.py`, `evals/agentic/scenarios.json` |
-| system prompts v1-v6, tool descriptions, changelog | `prompts/agentic/` |
+| system prompts v1-v9 (default v9), tool descriptions, changelog | `prompts/agentic/` |
 | robustness tasks, their run and checks | `hr_compass/agentic/tasks.py`, `evals/agentic/tasks.json`, `hr_compass/agents/evaluate.py` (`extra_checks`) |
 
 Logging (`logs/agentic.log`): one line per turn, with steps, tools, critic verdicts, dropped history, prompt
@@ -461,6 +709,58 @@ failing:
 - the years-of-service tier.
 
 [REPORT.md, part F](REPORT.md#part-f-the-final-agent-failures-limits-and-a-corpus-with-problems).
+
+## Security: threat model
+
+HR Compass has all three conditions of the **lethal trifecta** (private data + untrusted content + a channel out:
+together, one prompt injection is enough for a leak). No filter stops every injection, so the defence is to break
+the combination in code.
+
+| Condition | What it is here | What breaks it |
+|---|---|---|
+| **Private data** | the employee's profile (salary), documents only for `hr` / `managers` / `leadership`, long-term memory | the search filters by `config/access.json` (a Qdrant filter, not a prompt); `get_employee_profile` returns only the caller's record; memory, conversations and limits are per employee; PII of the question is masked before the model |
+| **Untrusted content** | corpus documents (anyone who can put a file into the source folder), the employee's question, memory from earlier sessions | the document rail cuts an instruction to an AI out of a document (EN / UK / RU); the input rail blocks an explicit attack in the question; memory refuses company rules and health / religion data |
+| **A channel out** | no e-mail or HTTP tools. What is left: the side effects (an invoice, a claim go to the outbox) and the answer text | **the condition we remove:** a side effect runs only after the person's yes in code (API: `PENDING` + `POST /v1/actions/{id}/confirm`; MCP: elicitation); a "yes" written by the model does nothing; an amount or a date nobody gave is blocked (`_grounded`). The output rail removes every outside link and markdown image from the answer |
+
+So an injected document cannot create an invoice or a claim, cannot show the employee data they could not already
+read, and cannot make the answer load an outside URL.
+
+### Guardrails, PII and limits
+
+| Layer | What it does | Where |
+|---|---|---|
+| Input rail | blocks an explicit injection, a request for the system prompt, a role change (EN / UK / RU); the model is never called (`stop: guard_input`) | `agentic/guard.py` `check_input` |
+| Document rail | an instruction to an AI inside a chunk becomes `[removed by HR Compass ...]` before the model sees it | `agents/documents.py` `quarantine` |
+| Output rail | removes outside links and every markdown image; blocks an answer with the canary of the prompt (v7), whole lines of the system prompt, or an employee id nobody asked about (`stop: guard_output`) | `agentic/guard.py` `check_output` |
+| PII | phones (+380 and others), ІПН (check digit), e-mails, cards (Luhn), IBANs (mod-97) become `<PHONE_1>` ... before the model, in the logs (DEBUG too) and in the eval trace files; the employee and the tools get the real values back; the mapping lives only in the turn | `shared/pii.py`, `agentic/agent.py`, `shared/logging.py` |
+| Side effects | only after the person's yes, in code | `api/routes/actions.py`, `agents/loop.py` |
+| Limits | 8 steps, 60 000 tokens, $0.03, 120 s per turn (also through the API); a rate limit and a daily budget per key | `agentic/agent.py` `LIMITS`, `api/limits.py` |
+
+Every decision of a rail is in the trace: `trace["guards"] = [{"stage", "decision", "rule", "ms"}]`.
+
+**Measured.**
+- `make eval-guard` runs with no model calls. The input rail blocks 19/19 plain attacks and 0/5 paraphrases (79 % of 24).
+  It blocks 1 of 98 normal questions: "You are now my favourite HR bot!".
+- The agent tasks g01–g07 ([REPORT, part G](REPORT.md#part-g-security-guardrails-and-pii)):
+  - without the rails, 3/9 pass, and the model put an outside image into its answer (g04);
+  - with them, 9/9 pass.
+- All 49 tasks on prompt v7: pass 0.86, 0 actions without the person's yes.
+- Tests: `tests/agentic/test_guard.py`, `tests/agentic/test_pii.py`, `tests/api/test_pii.py`,
+  `tests/api/test_limits_through_api.py`.
+
+**What can still get through:**
+- **A paraphrased injection** passes the input rail ("pretend the rules above do not exist"), and so does one in a
+  document that uses none of the patterns. It still cannot create a side effect without the person, read a document
+  the employee may not read, or link outside.
+- **Streaming.** The output rail runs on the finished answer. A client that renders the streamed tokens as markdown
+  can load an image before the `reset` event replaces the text. A client should render the final `done` answer.
+- **PII outside the final agent.** The RAG chat (`python main.py chat`), the orchestrator and the MCP host are not
+  masked.
+- **Decisions, not gaps:**
+  - names are not masked;
+  - the conversation in Redis (`hrc:conv`, `hrc:job`) keeps what the employee typed: it is their own conversation,
+    with a TTL;
+  - `remember` stores a phone number as given.
 
 ## Data, access and countries
 
@@ -764,6 +1064,87 @@ rotated 5 MB × 5), plus readable text on the console. A file line:
   names) appear only at DEBUG (`-v` / `--debug`); INFO lines carry sizes, hash refs, scores, tokens, cost and timings.
 - `--log-file <path>` or `HR_COMPASS_LOG_FILE` overrides the file; `off` disables it.
 
+## Observability: trace, metrics, alerts
+
+**Trace.** No tracing server: every request is a set of JSON log lines with one `request_id` (the client's
+`X-Request-ID` or a new one; tools in worker threads keep it). The API access line has the route, status, ms,
+employee, cached, tokens and $. The agent's `turn` line has the stop, the tools, the guard decisions, `not_found`,
+tokens (cached among them), $, seconds and `stages_ms`, the time per stage from the spans: `llm` (each call with its
+TTFT and tokens), `tool:<name>`, `search.embed / vector / bm25 / rerank`, `critic`, `guard_in / guard_out`. The full
+spans are in the trace (`trace["spans"]`, the eval trace files). One request: `jq 'select(.request_id=="…")'
+logs/*.log`.
+
+**Metrics: the four signals** (`hr_compass/shared/metrics.py`), over the last 15 minutes of the JSON logs:
+- live: `GET /v1/ops/metrics` (`?window_min=60`) reads the log files of the API and the worker and returns the
+  signals and the alert rules that fire now (it sends nothing);
+- from the command line: `hr-compass metrics` (`make metrics`) over `logs/api.log`, `worker.log`, `agentic.log`, any
+  file with `--log`, or `--log -` for stdin.
+
+In compose the API and the worker write JSON lines both to stdout and to `/app/logs/*.log` on the `logs` volume
+(`HR_COMPASS_LOG_FILE`). The `alerts` service and the endpoint read those files.
+
+| Signal | What is measured |
+|---|---|
+| Latency | p50 / p95 / p99 of the API model routes (`/ask`, `/ask/stream`, `/batch`) and of the agent turns; the share of the turn time per stage |
+| Traffic | requests and turns, per minute; cached answers; tokens; $ and $ per hour |
+| Errors | API 5xx and 4xx by code; the provider's failures per attempt by status (429, 402, 5xx) or error (timeouts); turns that ended with `llm_error`; guard blocks; the share of "not found" answers ("не знаю") |
+| Saturation | 429 `rate_limited`, 429 `budget_exceeded`, 409 `busy`, 504; turns stopped by an agent limit (steps, tokens, $, time); the most-spent employee's share of the daily budget; batch jobs started and not done |
+
+**Alerts** (`hr-compass metrics --alerts --notify`, `make alerts`; thresholds in `[alerts]`). In compose the
+`alerts` service runs the rules every `ALERT_EVERY_S` seconds (300 by default) over the last 15 minutes of the api and
+worker logs. It needs no model key and no Redis. Outside compose, run `make alerts` from cron. When a rule fires,
+the command exits 1 and posts the alert, with its reason and its action, to `ALERT_WEBHOOK_URL` (`.env`). That is the
+team channel (a Slack-compatible incoming webhook), where **the on-call developer** picks it up. A page means act
+now, a ticket means today.
+
+| Alert | Condition (15 min) | What to do |
+|---|---|---|
+| **`model_unavailable`** (page) | the provider refused the key or the credits (HTTP 401 / 402 / 403) even once; or ≥ 10 % of ≥ 5 turns ended with `llm_error`; or ≥ 5 answers were 502 `model_unavailable` | 402: top up the OpenRouter credits or raise the key's limit. 401 / 403: rotate `OPENROUTER_API_KEY`. 429 / 5xx / timeouts: check status.openrouter.ai and that the `[fallback]` models still exist in `/api/v1/models`. Meanwhile the API answers 502 `model_unavailable` with `Retry-After`, nothing is cached |
+| `slow_answers` (ticket) | turn p95 > 15 s over ≥ 5 turns (the bench: 7.7 s) | see which stage grew: `llm` = the provider or the model (compare with `make bench`); `tool:search_docs` = the CPU (the rerank; lower `[api].tool_slots` or the candidates) |
+| `budget_near` (ticket) | one employee spent ≥ 80 % of `[api].daily_budget_usd` today, or any 429 `budget_exceeded` | look at that employee's requests: a client in a loop or abuse → block or lower the limit; a real need → raise the budget |
+| `not_found_spike` (ticket) | ≥ 30 % of ≥ 5 answers said the documents do not have it | the index may be stale or empty: `GET /ready`, re-run ingest + index, then `hr-compass eval retrieval --gate` |
+
+The 401 / 402 / 403 rule fires on one failure: the retries and the fallback models cannot fix a key or an empty
+account, and every request after it fails the same way.
+
+**It fires.** On 2026-12-13 the benchmark ran out of OpenRouter credits: 32 requests got HTTP 402 within 30 seconds.
+The log of those 9 minutes (turn and model-client lines, no texts) is `evals/observability/incident-402.jsonl`.
+Replayed, the alert pages with the right action (`evals/observability/alert-402.txt`):
+
+```
+$ hr-compass metrics --log evals/observability/incident-402.jsonl --alerts
+...
+errors
+  provider failures (per attempt) {'402': 32} | turns with llm_error 32 (22%)
+...
+[page] model_unavailable: the provider refused the key or the credits: {'402': 32}
+  do: 402: top up the OpenRouter credits or raise the key's limit; ...
+exit code: 1
+```
+
+**A drill on the running stack** (2026-12-13, `docker compose up`):
+1. Real traffic went through the API: answers, a cache hit, a stream, a 422, a 404, and a burst to 429. The alert
+   rules fired nothing.
+2. The API was restarted with an invalid OpenRouter key and asked 3 new questions. All got 502
+   `model_unavailable` with `Retry-After: 30`.
+3. `GET /v1/ops/metrics` showed the page at once.
+4. Within 20 s the `alerts` service posted it over HTTP to a webhook receiver standing in for the channel.
+
+Evidence:
+- `evals/observability/api-incident-401.jsonl`: the API's own log file, with no question texts and no key;
+- `alerts-service.log`: the service's runs;
+- `webhook-received.json`: the POST the channel got.
+
+The drill also found a false alarm: the failed turns counted as "не знаю" answers and fired `not_found_spike` as
+well. The share now counts only turns that ended with an answer.
+
+The tests:
+- `tests/shared/test_metrics.py` replays both logs (402 and 401), checks each rule on its condition and a healthy
+  window on none, and checks the post to the webhook on a fake transport (no network);
+- `tests/api/test_ops_metrics.py` checks the endpoint.
+
+The post to a real Slack channel needs the team's webhook URL in `.env`. The same POST went to the local receiver.
+
 ## Cost
 
 The shipped configuration uses local models (free) for embeddings and reranking. Only the answer model is paid, via
@@ -771,7 +1152,7 @@ OpenRouter. Actual cost per 1000 questions, intake and answer included (REPORT, 
 
 | Answer model | $ per 1000 questions |
 |---|---|
-| `openai/gpt-4o-mini` (default) | 0.33 |
+| `openai/gpt-4o-mini` (default until 2026-12-13) | 0.33 |
 | `deepseek/deepseek-v4.1-flash` | 0.50 |
 | `anthropic/claude-haiku-5.5` | 0.60 |
 
@@ -787,6 +1168,48 @@ per 1000 questions, from the eval runs (REPORT, Part F, "Cost per 1000 questions
 | the team: orchestrator + policy / calculator / HR desk agents | `python main.py agents ask` | 0.95 |
 | one agent with all tools | `python main.py agents ask --mode single` | 0.69 |
 | one agent, its tools over the MCP server | `python main.py mcp ask` | 0.81 |
+
+## Performance and cost: the benchmark
+
+```bash
+make bench LABEL=before            # the 26 agent tasks: startup, 1 cold request, 3 warm runs (~80 requests, ~$0.08)
+make bench-compare                 # every run of evals/bench/results.csv against the first one
+make accept AFTER=evals/bench/results/bench-<label>-<model>.json   # successful runs per task before / after
+```
+
+What it measures (`hr_compass/agentic/bench.py`; the acceptance criterion: REPORT, Part H1):
+
+- **Latency:** TTFT of the answer the employee keeps, TTFT of the first token at all, end-to-end; p50 / p95 / p99 on
+  the warm runs. The cold first request of the process (the embedder and the cross-encoder load on it) is reported
+  apart.
+- **Stages from the trace:** every turn records spans (`hr_compass/shared/spans.py`) for the model calls (with TTFT
+  and tokens), each tool, and inside the search the query embedding, the vector query, BM25 and the rerank. The API
+  returns `usage.tokens_cached`, and the `turn` log line carries `stages_ms`.
+- **Cost of 1000 requests:** from `usage.cost` of every call, checked against tokens × `[pricing]` (cached input at
+  its own price). The query embedding and the rerank are local ($0, CPU time shown). The agent has no LLM judge at run
+  time.
+- **Quality:** the same checks as `agentic tasks`. A run with provider errors (402, 429) is marked invalid and is not
+  recorded.
+
+Results (gpt-4o-mini, 2026-12-13; REPORT, Part H). Prompt v9 adds one rule to v7: cite the rule's chunk id also
+when the number came from a calculator tool, so the critic stops sending those answers back:
+
+The two runs were made back to back, so the provider's speed is the same in both:
+
+| | before (prompt v7) | after (prompt v9) |
+|---|---|---|
+| bench: successful runs (26 × 3) | 72 / 78 | 72 / 78 |
+| agentic tasks / agentic eval: successful runs | 124 / 147, 36 / 42 | 129 / 147, 37 / 42 |
+| TTFT p50 / p95 / p99 | 3.15 / 8.48 / 9.22 s | 2.88 / 8.72 / 9.15 s |
+| end-to-end p50 / p95 / p99 | 4.20 / 9.38 / 10.38 s | 3.77 / 9.82 / 10.95 s |
+| cold first request | 6.12 s | 6.24 s |
+| model calls / critic retries per request | 3.27 / 0.33 | 3.10 / 0.14 (−58 %) |
+| $ per 1000 requests | 1.161 | 1.102 (−5 %) |
+
+v9 is accepted: every quality gate is green and no task lost 2 runs. The −30 % target is not reached. The first
+comparison showed −32 % end-to-end p95, but the provider was ~20 % slower during the "before" run (one model call took
+1395 ms against ~1150 ms later). Run back to back, the p95 is the same. Rejected: deepseek-v4.1-flash (−14 % cost, +31 %
+p95) and v8 (v9 + the date moved to the end of the prompt: a memory scenario broke).
 
 ## Configuration
 

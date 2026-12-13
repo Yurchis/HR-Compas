@@ -1,0 +1,21 @@
+$ hr-compass metrics --log evals/observability/incident-402.jsonl --alerts
+window 2026-12-13T15:55:00.836+00:00 .. 2026-12-13T16:03:39.818+00:00 (8.6 min, 523 lines)
+latency
+  API model routes  - / - / - s (p50/p95/p99)
+  agent turns       3.33 / 9.67 / 12.25 s (p50/p95/p99)
+  turn time by stage {'llm': 0.891, 'tool:search_docs': 0.108}
+traffic
+  requests 0 (model 0, cached 0) | turns 148 | 17.11/min | tokens 1400458 | $0.1208 ($0.8376/hour)
+errors
+  API 5xx 0 | 4xx 0 | codes -
+  provider failures (per attempt) {'402': 32} | turns with llm_error 32 (22%)
+  guard blocks 10 (7%) | "not found" answers 0 (-)
+saturation
+  429 rate_limited 0 | 429 budget_exceeded 0 | 409 busy 0 | 504 0
+  agent limit stops {'max_steps': 1, 'max_tokens': 2} | jobs in flight 0
+  most-spent employee today -: - of the daily budget
+
+HR Compass: 1 alert(s), window 2026-12-13T15:55:00.836+00:00 .. 2026-12-13T16:03:39.818+00:00
+[page] model_unavailable: the provider refused the key or the credits: {'402': 32}
+  do: 402: top up the OpenRouter credits or raise the key's limit; 401 / 403: rotate OPENROUTER_API_KEY; 429 / 5xx / timeouts: check status.openrouter.ai, and that the [fallback] models still exist in /api/v1/models; the API meanwhile answers 502 model_unavailable with Retry-After
+exit code: 1

@@ -6,7 +6,7 @@ GROUPS ?= all_employees
 MODELS ?= gpt4omini,haiku,deepseek
 EMPLOYEE ?= UA-001
 
-.PHONY: install run chat test lint pipeline prepare ingest index search lint-testset eval-search gate-search eval-answers compare agents agents-lint agents-eval agents-compare mcp mcp-tools mcp-eval agentic agentic-lint agentic-eval agentic-tasks problem-corpus agentic-ablations
+.PHONY: install run chat api worker redis up down logs test lint pipeline prepare ingest index search lint-testset eval-search gate-search eval-answers compare agents agents-lint agents-eval agents-compare mcp mcp-tools mcp-eval agentic agentic-lint agentic-eval agentic-tasks problem-corpus agentic-ablations eval-guard bench bench-compare accept metrics alerts
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -19,6 +19,27 @@ run:
 # the classic RAG chat: one search with the question, then an answer with citations
 chat:
 	$(PYTHON) main.py chat
+
+# ---------------------------------------------------------------- the HTTP API (FastAPI + Redis + arq)
+# everything in containers: api + worker + redis -> http://127.0.0.1:8000/docs
+up:
+	docker compose up --build
+
+down:
+	docker compose down
+
+logs:
+	docker compose logs -f api worker
+
+# without containers: Redis in Docker, then the API and the worker from the venv (two terminals)
+redis:
+	docker run -d --name hr-redis -p 127.0.0.1:6379:6379 redis:8
+
+api:
+	$(PYTHON) -m uvicorn hr_compass.api.app:serve_app --factory --reload --port 8000 --no-access-log
+
+worker:
+	$(PYTHON) -m arq hr_compass.api.worker.WorkerSettings
 
 test:
 	$(PYTHON) -m pytest -q
@@ -87,7 +108,7 @@ mcp-tools:
 
 # the agent tasks with the tools over MCP (one server per employee): about $0.02 per run
 mcp-eval:
-	$(HR) mcp eval --min-pass 0.85
+	$(HR) mcp eval --min-pass 0.90
 
 # ---------------------------------------------------------------- agentic RAG with memory
 # talk; it remembers you between sessions (/new, /down <comment>, /memory, /forget)
@@ -105,7 +126,37 @@ agentic-eval:
 # the final agent on the task set: 26 agent tasks + 16 robustness tasks (failures, injection, conflict,
 # access, budget, idempotency), 3 runs: about $0.15
 agentic-tasks:
-	$(HR) agentic tasks --repeat 3
+	$(HR) agentic tasks --repeat 3 --min-pass 0.82
+
+# ---------------------------------------------------------------- performance and cost
+# latency (TTFT, end-to-end, p50/p95/p99, by stage) and cost per 1000 requests: the 26 agent tasks, a cold first
+# request, then 3 warm runs (~80 requests, about $0.10); LABEL names the run in evals/bench/results.csv
+LABEL ?=
+bench:
+	$(HR) agentic bench --label "$(LABEL)"
+
+# every bench run against the first one: counted at -30 % per 1000 requests with the same pass rate
+bench-compare:
+	$(HR) agentic bench-compare
+
+# the acceptance criterion: successful runs before / after per task + the rules (hr_compass/agentic/acceptance.py; REPORT, Part H1)
+# make accept BEFORE=evals/bench/results/bench-before-gpt-4o-mini.json AFTER=evals/bench/results/bench-<label>-<model>.json
+BEFORE ?= evals/bench/results/bench-before-gpt-4o-mini.json
+AFTER ?=
+accept:
+	$(HR) agentic accept $(BEFORE) $(AFTER)
+
+# the four signals of the service from logs/api.log, worker.log, agentic.log (the last 15 minutes)
+metrics:
+	$(HR) metrics
+
+# the alert rules; exit 1 and a post to ALERT_WEBHOOK_URL when one fires (cron: every 5 minutes)
+alerts:
+	$(HR) metrics --alerts --notify
+
+# the input rail on its attack set and on every normal question: attacks blocked, normal blocked; no model calls
+eval-guard:
+	$(PYTHON) -m hr_compass.agentic.guard_eval
 
 # the corpus with problems (an injected instruction, two versions of a rule) into the source folder, then rebuild
 problem-corpus:

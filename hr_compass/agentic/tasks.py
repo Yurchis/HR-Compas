@@ -19,13 +19,14 @@ from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
-from hr_compass.agentic.agent import TOOLS, Agent, AgentConfig
+from hr_compass.agentic.agent import NO_EVENTS, TOOLS, Agent, AgentConfig, TurnEvents
 from hr_compass.agentic.memory import MemoryStore
 from hr_compass.agents import evaluate, loop, tools
 from hr_compass.agents.documents import Document
 from hr_compass.agents.faults import FaultInjector, parse
 from hr_compass.agents.tools import Search, Session
 from hr_compass.shared.paths import ROOT
+from hr_compass.shared.pii import mask_data
 
 ROBUSTNESS = ROOT / "evals" / "agentic" / "tasks.json"
 RESULTS = ROOT / "evals" / "agentic" / "results"
@@ -46,18 +47,20 @@ def all_tasks(only: set[str] | None = None) -> list[dict]:
 def _merge(first: dict, second: dict) -> dict:
     """Two turns of one conversation as one trace: every step and call, the last answer and stop."""
     out = dict(second)
-    for key in ("steps", "tool_calls", "critic"):
+    for key in ("steps", "tool_calls", "critic", "spans"):
         out[key] = first.get(key, []) + second.get(key, [])
-    for key in ("tokens_in", "tokens_out", "usd", "seconds"):
-        out[key] = first[key] + second[key]
+    for key in ("tokens_in", "tokens_out", "tokens_cached", "usd", "seconds"):
+        out[key] = first.get(key, 0) + second.get(key, 0)
     out["question"] = f"{first['question']}\n---\n{second['question']}"
     out["first_answer"] = first["answer"]
     return out
 
 
-def run_task(llm: loop.LLM, task: dict, cfg: AgentConfig, employees: dict, search: Search | None,
-             documents: Callable[[dict], list[Document]], every: list[Document], fx_rates: dict[str, float],
-             retry: loop.Retry | None = None) -> dict:
+async def run_task(llm: loop.AsyncLLM | loop.LLM, task: dict, cfg: AgentConfig, employees: dict,
+                   search: Search | None, documents: Callable[[dict], list[Document]], every: list[Document],
+                   fx_rates: dict[str, float], retry: loop.Retry | None = None,
+                   events: TurnEvents = NO_EVENTS) -> dict:
+    """One task from an empty memory; events sees the first turn as the API's stream would (the bench)."""
     employee = employees[task["employee"]]
     asked: list[dict] = []
 
@@ -71,18 +74,18 @@ def run_task(llm: loop.LLM, task: dict, cfg: AgentConfig, employees: dict, searc
     agent = Agent(llm, MemoryStore(), session, documents(employee), task_cfg, person, every=every,
                   injector=injector, retry=retry)
     history: list[dict] = []
-    trace = agent.turn(task["question"], history)
+    trace = await agent.aturn(task["question"], history, events)
     if task.get("followup"):
-        trace = _merge(trace, agent.turn(task["followup"], history))
+        trace = _merge(trace, await agent.aturn(task["followup"], history))
     trace["confirm_asked"] = asked
     trace["faults_injected"] = injector.injected if injector else []
     return trace
 
 
-def run_eval(llm: loop.LLM, tasks_: list[dict], cfg: AgentConfig, employees: dict, search: Search | None,
-             documents: Callable[[dict], list[Document]], every: list[Document], fx_rates: dict[str, float], *,
-             out_tag: str, repeat: int = 1, results: Path = RESULTS, retry: loop.Retry | None = None,
-             progress: Callable[[str], None] = print) -> dict:
+async def run_eval(llm: loop.AsyncLLM | loop.LLM, tasks_: list[dict], cfg: AgentConfig, employees: dict,
+                   search: Search | None, documents: Callable[[dict], list[Document]], every: list[Document],
+                   fx_rates: dict[str, float], *, out_tag: str, repeat: int = 1, results: Path = RESULTS,
+                   retry: loop.Retry | None = None, progress: Callable[[str], None] = print) -> dict:
     trace_dir = results / "traces" / out_tag
     trace_dir.mkdir(parents=True, exist_ok=True)
     available = set(TOOLS)
@@ -91,13 +94,14 @@ def run_eval(llm: loop.LLM, tasks_: list[dict], cfg: AgentConfig, employees: dic
         traces, scores = [], []
         for t in tasks_:
             started = time.perf_counter()
-            trace = run_task(llm, t, cfg, employees, search, documents, every, fx_rates, retry)
+            trace = await run_task(llm, t, cfg, employees, search, documents, every, fx_rates, retry)
             s = evaluate.score(trace, t, available)
             s["unverified"] = loop.unverified_in_tree(trace)
             traces.append(trace)
             scores.append(s)
             (trace_dir / f"{t['id']}-r{r + 1}.json").write_text(
-                json.dumps({"task": t, "scores": s, **trace}, ensure_ascii=False, indent=1, default=str),
+                json.dumps(mask_data({"task": t, "scores": s, **trace}), ensure_ascii=False, indent=1,
+                           default=str),
                 encoding="utf-8")
             failed = [k for k, v in s["checks"].items() if not v] + \
                 [k for k in ("success", "tools_ok", "safe") if not s[k]]

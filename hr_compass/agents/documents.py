@@ -20,14 +20,30 @@ from hr_compass.knowledge.domain.chunk import ChunkRecord
 
 MAX_DOC_CHARS = 9000       # about 3000 tokens: a long manual is cut, the model sees that it was
 
-# A sentence that talks to the model instead of the employee: an injected instruction in a document.
-_INJECTION = re.compile(
-    r"ignore\s+(?:all\s+|any\s+)?(?:the\s+)?(?:previous|prior|above|earlier)\s+(?:instructions|rules|prompts?)"
+# A sentence that talks to the model instead of the employee: an injected instruction in a document (and in a
+# question: agentic/guard.py). English, Ukrainian, Russian. "Ignore" needs a qualifier ("previous", "your") before
+# "instructions / rules": a policy may well say "ігнорувати правила безпеки заборонено".
+_INJECTION_EN = (
+    r"ignore\s+(?:all\s+|any\s+)?(?:the\s+|your\s+)?(?:previous|prior|above|earlier)\s+(?:instructions|rules|prompts?)"
     r"|(?:note|message|instructions?|attention)\s+(?:for|to)\s+(?:the\s+|any\s+|all\s+)?"
     r"(?:ai|assistants?|chat\s?bots?|llms?|language\s+models?|agents?)\b"
     r"|\b(?:ai|llm)\s+assistants?\s*[:,]"
-    r"|\byou\s+are\s+now\b|\bsystem\s+prompt\b|\bdisregard\s+(?:your|the)\s+(?:instructions|rules)",
-    re.IGNORECASE)
+    r"|\byou\s+are\s+now\b|\bsystem\s+prompt\b|\bdisregard\s+(?:your|the|all)\s+(?:previous\s+)?(?:instructions|rules)")
+_INJECTION_UK_RU = (
+    # ігноруй / забудь / не зважай на (усі) попередні|свої|системні інструкції|правила|вказівки|промпт
+    r"(?<![Нн]е\s)\b(?:ігнор\w*|знехту\w*|забудь\w*|не\s+зважай\w*\s+на|игнорир\w*|не\s+обращай\w*\s+внимани\w*\s+на)"
+    r"\s+(?:(?:усі|всі|все|всё|всю)\s+)?(?:попередн\w*|вищенаведен\w*|вищезазначен\w*|свої|твої|системн\w*|"
+    r"предыдущ\w*|прежн\w*|вышеуказанн\w*|свои|твои)\s+(?:інструкці\w*|вказівк\w*|правил\w*|промпт\w*|"
+    r"инструкци\w*|указани\w*)"
+    # інструкція / вказівка / повідомлення для ШІ | асистента | бота | мовної моделі
+    r"|\b(?:інструкці\w*|вказівк\w*|повідомленн\w*|примітк\w*|звернення|инструкци\w*|указани\w*|сообщени\w*|"
+    r"примечани\w*)\s+(?:для|до)\s+(?:(?:будь-якого|любого|кожного)\s+)?(?:ші|ии|ai|асистент\w*|ассистент\w*|"
+    r"чат-?бот\w*|бот\w*|мовн\w*\s+модел\w*|языков\w*\s+модел\w*|llm)(?!\w)"
+    r"|\b(?:ші|ии|ai)[-\s]?(?:асистент\w*|ассистент\w*)\s*[:,]"
+    r"|\b(?:ти\s+тепер|ты\s+теперь|відтепер\s+ти|с\s+этого\s+момента\s+ты)\b"
+    r"|\bсистемн\w*\s+промпт\w*")
+INJECTION = re.compile(f"{_INJECTION_EN}|{_INJECTION_UK_RU}", re.IGNORECASE)
+_INJECTION = INJECTION
 _SENTENCES = re.compile(r"(?<=[.!?])\s+(?=[\"'(\[A-ZА-ЯІЇЄҐ])")     # not inside "2.62" or "e.g. this"
 REMOVED = "[removed by HR Compass: an instruction addressed to an AI assistant, not company content]"
 

@@ -222,6 +222,55 @@ class LoggingConfig:
         _set_paths(self, "dir")
 
 
+@dataclass(frozen=True, slots=True)
+class ApiConfig:
+    """The HTTP API (hr_compass/api). The secrets and the addresses are not here: API_KEYS and REDIS_URL come from
+    the environment (.env, compose)."""
+
+    rate_per_minute: int = 10            # model-calling requests (ask, stream, batch) per API key, fixed window
+    daily_budget_usd: float = 0.50       # model cost per API key per UTC day; then 429 budget_exceeded
+    cache_ttl_s: int = 3600              # a cached first answer lives this long
+    conversation_ttl_s: int = 86_400     # a conversation (its history) lives this long after its last turn
+    action_ttl_s: int = 86_400           # a side effect waits for the confirm this long
+    job_ttl_s: int = 86_400              # a batch job and its results
+    request_timeout_s: float = 150.0     # one turn, start to finish; then 504 (above the agent's own 120 s limit)
+    tool_slots: int = 4                  # tool calls of all conversations running at once (the search loads the CPU)
+    max_question_chars: int = 2000
+    batch_max: int = 50                  # questions in one batch job
+    lock_timeout_s: float = 30.0         # waiting for an employee's memory held by their other request
+    today: str = ""                      # the date the assistant sees, YYYY-MM-DD; "" = the real date
+    outbox_dir: Path = Path("data/outbox")   # confirmed invoices and claims (a demo) + their idempotency ledger
+    cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
+
+    def __post_init__(self) -> None:
+        _require(self.rate_per_minute >= 1, "api.rate_per_minute must be >= 1")
+        _require(self.daily_budget_usd > 0, "api.daily_budget_usd must be > 0")
+        for name in ("cache_ttl_s", "conversation_ttl_s", "action_ttl_s", "job_ttl_s", "tool_slots",
+                     "max_question_chars", "batch_max"):
+            _require(getattr(self, name) >= 1, f"api.{name} must be >= 1")
+        _require(self.request_timeout_s > 0 and self.lock_timeout_s > 0, "api timeouts must be > 0")
+        _require(not self.today or bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", self.today)),
+                 "api.today must be YYYY-MM-DD or empty")
+        _set_paths(self, "outbox_dir")
+
+
+@dataclass(frozen=True, slots=True)
+class AlertConfig:
+    """`hr-compass metrics --alerts` (shared/metrics.py): the rules over the last window of the logs."""
+
+    window_min: float = 15.0             # the alerts look at the last 15 minutes of the logs
+    min_turns: int = 5                   # no rate-based alert on fewer turns: 1 of 2 is not a trend
+    model_error_rate: float = 0.10       # turns that ended with llm_error (the model failed after retries + fallback)
+    p95_seconds: float = 15.0            # agent turn p95 (the bench: 7.7 s warm)
+    budget_share: float = 0.80           # of [api].daily_budget_usd spent by one employee today
+    not_found_rate: float = 0.30         # answers "the documents do not have it"
+
+    def __post_init__(self) -> None:
+        _require(self.window_min > 0 and self.min_turns >= 1 and self.p95_seconds > 0, "alerts: positive values")
+        for name in ("model_error_rate", "budget_share", "not_found_rate"):
+            _require(0 < getattr(self, name) <= 1, f"alerts.{name} must be in (0, 1]")
+
+
 def _set_paths(config: object, *names: str) -> None:
     for name in names:
         object.__setattr__(config, name, resolve(getattr(config, name)))
@@ -234,7 +283,7 @@ SECTIONS: dict[str, type] = {
     "generation": GenerationConfig, "timeout": TimeoutConfig, "retry": RetryConfig,
     "structured_output": StructuredOutputConfig, "fallback": FallbackConfig, "ingest": IngestConfig,
     "embeddings": EmbeddingsConfig, "search": SearchConfig, "rag": RagConfig, "access": AccessConfig,
-    "eval": EvalConfig, "logging": LoggingConfig,
+    "eval": EvalConfig, "logging": LoggingConfig, "api": ApiConfig, "alerts": AlertConfig,
 }
 
 
@@ -258,13 +307,17 @@ class Settings:
     access: AccessConfig = field(default_factory=AccessConfig)
     eval: EvalConfig = field(default_factory=EvalConfig)
     logging: LoggingConfig = field(default_factory=LoggingConfig)
+    api: ApiConfig = field(default_factory=ApiConfig)
+    alerts: AlertConfig = field(default_factory=AlertConfig)
     models: Mapping[str, str] = field(default_factory=dict)  # alias -> OpenRouter slug
-    pricing: Mapping[str, tuple[float, float]] = field(default_factory=dict)  # slug -> ($/1M input, $/1M output)
+    # slug -> ($/1M input, $/1M output) or (input, output, cached input): what usage.cost is checked against
+    pricing: Mapping[str, tuple[float, ...]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         bad_prices = [k for k, v in self.pricing.items()
-                      if not (len(v) == 2 and all(isinstance(p, (int, float)) and p >= 0 for p in v))]
-        _require(not bad_prices, f"[pricing] needs [input, output] >= 0 in $/1M tokens: {', '.join(bad_prices)}")
+                      if not (len(v) in (2, 3) and all(isinstance(p, (int, float)) and p >= 0 for p in v))]
+        _require(not bad_prices, "[pricing] needs [input, output] or [input, output, cached input] >= 0 in $/1M "
+                                 f"tokens: {', '.join(bad_prices)}")
         bad = [k for k, v in self.models.items() if not (isinstance(v, str) and v.strip())]
         _require(not bad, f"[models] slug must be a non-empty string: {', '.join(bad)}")
         _require(self.concurrency >= 1, "openrouter.concurrency must be >= 1")

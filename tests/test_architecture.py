@@ -4,7 +4,8 @@
   no I/O libraries, no application, infrastructure or CLI code;
 - an `application` package never imports infrastructure (it depends on ports) nor the CLI;
 - the shared kernel never imports a bounded context;
-- only the CLI (the composition root) wires infrastructure into use cases.
+- only the CLI and the API (the composition roots) wire infrastructure into use cases;
+- nothing imports the API: the agent, the search and the CLI do not know they are served over HTTP.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from hr_compass.shared.paths import ROOT
 PACKAGE = ROOT / "hr_compass"
 CONTEXTS = ("ingestion", "knowledge", "assistant", "evaluation")
 IO_LIBRARIES = {"qdrant_client", "fastembed", "httpx", "rank_bm25", "bs4", "pypdf", "docx", "tiktoken", "numpy",
-                "truststore", "dotenv", "openai"}
+                "truststore", "dotenv", "openai", "fastapi", "starlette", "redis", "arq", "fakeredis"}
 
 
 def modules() -> list[Path]:
@@ -52,12 +53,16 @@ def _violations(path: Path) -> list[str]:
         if kind == "domain":
             if top in IO_LIBRARIES:
                 problems.append(f"domain imports the I/O library {name}")
-            if (inner[:1] == ["cli"]) or (len(inner) == 2 and inner[1] in ("application", "infrastructure")):
+            roots = inner[:1] in (["cli"], ["api"])
+            if roots or (len(inner) == 2 and inner[1] in ("application", "infrastructure")):
                 problems.append(f"domain imports {name}")
-        if kind == "application" and (inner[:1] == ["cli"] or (len(inner) == 2 and inner[1] == "infrastructure")):
+        if kind == "application" and (inner[:1] in (["cli"], ["api"])
+                                      or (len(inner) == 2 and inner[1] == "infrastructure")):
             problems.append(f"application imports {name}")
-        if context == "shared" and inner and inner[0] in (*CONTEXTS, "cli"):
+        if context == "shared" and inner and inner[0] in (*CONTEXTS, "cli", "api"):
             problems.append(f"the shared kernel imports {name}")
+        if context != "api" and inner[:1] == ["api"]:
+            problems.append(f"only the API imports the API: {name}")
     return problems
 
 
@@ -73,6 +78,8 @@ def test_the_dependency_rule(path: Path):
     ("assistant/application/ask_question.py", "hr_compass.assistant.infrastructure.resilient_llm"),
     ("evaluation/application/eval_answers.py", "hr_compass.cli.container"),
     ("shared/settings.py", "hr_compass.knowledge.domain.chunk"),
+    ("agentic/agent.py", "hr_compass.api.service"),
+    ("knowledge/domain/chunk.py", "fastapi"),
 ])
 def test_the_checker_catches_a_violation(monkeypatch, module, bad_import):
     """The rule above is only worth something if it fails on a bad import."""

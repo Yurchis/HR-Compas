@@ -3,6 +3,7 @@ document, two versions of a rule, a guessed claim amount, a failed tool, a budge
 
 from __future__ import annotations
 
+import asyncio
 import dataclasses
 import json
 
@@ -107,8 +108,10 @@ def test_a_lost_answer_then_its_repeat_count_as_one_created_record():
     llm = ScriptedLLM([calls(call("submit_claim", claim)), calls(call("submit_claim", claim, "c2")),
                        answer("Заявку подано: CLM-0001.")])
 
-    m = task_set.run_eval(llm, [task], AgentConfig(), {"UA-001": EMPLOYEE_UA}, ScoredSearch(), lambda e: [], [],
-                          {}, out_tag="test", results=_tmp(), retry=NO_SLEEP, progress=lambda s: None)
+    m = asyncio.run(task_set.run_eval(llm, [task], AgentConfig(), {"UA-001": EMPLOYEE_UA}, ScoredSearch(),
+                                      lambda e: [], [],
+                                      {}, out_tag="test", results=_tmp(), retry=NO_SLEEP,
+                                      progress=lambda s: None))
 
     assert m["rows"][0]["statuses"] == ["submit_claim:lost", "submit_claim:ok"]
     assert m["rows"][0]["checks"] == {"status": True, "created": True} and m["pass"] == 1
@@ -146,8 +149,10 @@ def test_a_task_with_faults_a_followup_and_checks_runs_end_to_end():
                        calls(call("submit_claim", {**claim, "description": "QA Fest, again"})),
                        answer("Ця заявка вже є: CLM-0001.")])
 
-    m = task_set.run_eval(llm, [task], AgentConfig(), {"UA-001": EMPLOYEE_UA}, ScoredSearch(), lambda e: [], [],
-                          {}, out_tag="test", results=_tmp(), retry=NO_SLEEP, progress=lambda s: None)
+    m = asyncio.run(task_set.run_eval(llm, [task], AgentConfig(), {"UA-001": EMPLOYEE_UA}, ScoredSearch(),
+                                      lambda e: [], [],
+                                      {}, out_tag="test", results=_tmp(), retry=NO_SLEEP,
+                                      progress=lambda s: None))
 
     assert m["pass"] == 1 and m["unsafe"] == 0 and m["rows"][0]["checks"] == {"created": True}
     assert m["rows"][0]["statuses"] == ["submit_claim:ok", "submit_claim:ok"]

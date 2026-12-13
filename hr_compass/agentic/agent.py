@@ -2,8 +2,14 @@
 the HR agents' tools), a context within a budget, and the critic before the answer goes out.
 
     agent = Agent(llm, store, session, documents, AgentConfig(), confirm)
-    trace = agent.turn("Чи встигаю я подати заявку на навчальну відпустку?", history)
+    trace = await agent.aturn("Чи встигаю я подати заявку на навчальну відпустку?", history)
+    trace = await agent.aturn(question, history, events)   # streamed: progress, token, reset (the API's SSE)
     agent.end_session(1, traces)        # an episode for the next conversations
+
+Async: the model is awaited (AsyncToolLLM over the one shared OpenRouterClient); the tools - the search on the CPU
+(fastembed, the cross-encoder), the file writes of a side effect - run in worker threads (asyncio.to_thread), so a
+turn never blocks the event loop and one API process serves many conversations at once. `turn` is aturn for a
+synchronous caller (tests, scripts) on its own event loop.
 
 The switches of AgentConfig are the ablations: memory off, fixed RAG (one search with the raw question,
 no search tools), no critic, no context budget.
@@ -15,9 +21,11 @@ only at DEBUG.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
+import secrets
 import time
 import uuid
 from collections.abc import Callable
@@ -28,16 +36,19 @@ from typing import Any
 
 from pydantic import Field
 
+from hr_compass.agentic import guard
 from hr_compass.agentic.context import build_messages, memory_block
 from hr_compass.agentic.critic import critic
 from hr_compass.agentic.memory import MemoryRefused, MemoryStore, is_sensitive, looks_like_rule
 from hr_compass.agentic.search import DocumentSearch
 from hr_compass.agents import loop, tools
-from hr_compass.agents.documents import Document
+from hr_compass.agents.documents import Document, quarantine
 from hr_compass.agents.faults import FaultInjector
 from hr_compass.agents.tools import Args, ReadDocumentArgs, Result, Session
-from hr_compass.shared.logging import kv, log_context
+from hr_compass.shared import spans
+from hr_compass.shared.logging import current, kv, log_context
 from hr_compass.shared.paths import ROOT
+from hr_compass.shared.pii import PiiVault, StreamUnmasker
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +67,11 @@ SEARCH_TOOLS = ("search_docs", "read_document")
 TOOLS = (*SEARCH_TOOLS, "remember", *LEAF)
 LIMITS = {"max_steps": 8, "max_tokens": 60_000, "max_usd": 0.03, "max_seconds": 120, "max_repeats": 2}
 FIXED_K = 4
+# The canary: a random token per process in the system prompt (v7+). It never appears in an answer unless the model
+# repeats its prompt, so the output rail blocks an answer that holds it. Per process, not per turn: the prompt prefix
+# stays the same for the provider's prompt cache.
+CANARY = f"hrc-{secrets.token_hex(6)}"
+EXAMPLE = re.compile(r"`[^`\n]+`")      # an illustration in the system prompt: not a source of numbers for the critic
 
 
 class RememberArgs(Args):
@@ -77,19 +93,49 @@ class AgentConfig:
     fixed_rag: bool = False             # the chat's classic pipeline: one search with the raw question, no tools
     critic: bool = True
     budget: int | None = 2500           # estimated tokens of system + memory + history + question; None = no limit
-    system: str = "v6"                  # prompts/agentic/<version>/system.txt
+    system: str = "v9"                  # prompts/agentic/<version>/system.txt
     tools: str = "v2"                   # prompts/agentic/tools-<version>.json over prompts/agents/tools-v2.json
     min_score: float | None = None      # relevance threshold; None = no grading (the CLI sets it for reranked search)
     english_queries: bool = True
     limits: dict = field(default_factory=lambda: dict(LIMITS))
+    guards: bool = True                 # the input and output rails (agentic/guard.py); the document rail always runs
+    link_allowlist: tuple[str, ...] = ()    # hosts an answer may link to; every other link is removed
 
     def tag(self) -> str:
         parts = [f"s{self.system}"] + ([f"t{self.tools}"] if self.tools != "v2" else [])
         parts += ["nomem"] if not self.memory else []
         parts += ["fixed"] if self.fixed_rag else []
         parts += ["nocritic"] if not self.critic else []
+        parts += ["noguard"] if not self.guards else []
         parts += ["nobudget"] if self.budget is None else ([f"budget{self.budget}"] if self.budget != 2500 else [])
         return "-".join(parts)
+
+
+class TurnEvents:
+    """What happens during a turn, for a caller that shows it live (the API's stream). The default does nothing.
+
+    progress(stage, data)  "model" {"step"}: a model call starts; "tool" {"name", "status"}: a tool finished;
+                           "critic" {}: the answer was sent back for a fix. No arguments or texts: they may hold
+                           personal data, and the UI needs only what is going on.
+    token(text)            a piece of the model's text as it is generated (only when `streaming` is True).
+    reset(reason)          forget the text streamed so far: the step turned out to call tools ("tool_calls"), the
+                           critic sent the answer back ("critic"), or the output rail changed it ("guard": the
+                           guarded answer follows as one token). The final answer is the trace's, not the tokens'.
+    """
+
+    streaming = False
+
+    async def progress(self, stage: str, data: dict[str, Any]) -> None:
+        return None
+
+    async def token(self, text: str) -> None:
+        return None
+
+    async def reset(self, reason: str) -> None:
+        return None
+
+
+NO_EVENTS = TurnEvents()
 
 
 def _kept_question(question: str) -> str | None:
@@ -106,11 +152,11 @@ def _kept_question(question: str) -> str | None:
     return question[:80]
 
 
-def load_system(version: str, today: date) -> str:
+def load_system(version: str, today: date, canary: str = CANARY) -> str:
     path = PROMPTS / version / "system.txt"
     if not path.exists():
         raise FileNotFoundError(f"prompt not found: prompts/agentic/{version}/system.txt")
-    return path.read_text(encoding="utf-8").strip().replace("{today}", today.isoformat())
+    return path.read_text(encoding="utf-8").strip().replace("{today}", today.isoformat()).replace("{canary}", canary)
 
 
 def load_descriptions(version: str) -> dict:
@@ -123,13 +169,17 @@ def load_descriptions(version: str) -> dict:
 
 class Agent:
     """`every`: all documents of the corpus (to refuse an unreadable one with its reason); `injector`: FAULTS;
-    `retry`: the retries of safe tools (tests pass one that does not sleep)."""
+    `retry`: the retries of safe tools (tests pass one that does not sleep); `confirm`: True / False, or
+    loop.PENDING when the person confirms later (the API); `tool_slots`: how many tool calls of all the conversations
+    of the process may run at once (the search loads the CPU), None = no limit."""
 
-    def __init__(self, llm: loop.LLM, store: MemoryStore, session: Session, documents: list[Document],
-                 cfg: AgentConfig | None = None, confirm: Callable[[str, dict], bool] = lambda n, a: False, *,
+    def __init__(self, llm: loop.AsyncLLM | loop.LLM, store: MemoryStore, session: Session, documents: list[Document],
+                 cfg: AgentConfig | None = None, confirm: Callable[[str, dict], bool | str] = lambda n, a: False, *,
                  every: list[Document] | None = None, injector: FaultInjector | None = None,
-                 retry: loop.Retry | None = None) -> None:
-        self.llm, self.store, self.session, self.cfg, self.confirm = llm, store, session, cfg or AgentConfig(), confirm
+                 retry: loop.Retry | None = None, tool_slots: asyncio.Semaphore | None = None) -> None:
+        self.llm = loop.as_async(llm)
+        self.store, self.session, self.cfg, self.confirm = store, session, cfg or AgentConfig(), confirm
+        self.tool_slots = tool_slots
         self.user = session.employee["employee_id"]
         self.search = DocumentSearch(session, documents, min_score=self.cfg.min_score,
                                      english_queries=self.cfg.english_queries, every=every)
@@ -201,8 +251,11 @@ class Agent:
     def _sources(base: list[dict], trace: dict) -> list[str]:
         """What a number in the answer may come from: the system prompt, memory and the employee's messages as they
         were before this turn, and the results of tools. Not remember's echo of what the model itself wrote, and not
-        the critic's own remark: both let an invented number through in eval s14."""
-        return [m["content"] for m in base if m["role"] in ("system", "user") and m.get("content")] + \
+        the critic's own remark: both let an invented number through in eval s14. Nor the system prompt's examples
+        in backticks: v9's "`2.62 hrs x 30 weeks = 78.6 hours`" would let an invented "30 days" through."""
+        def text(m: dict) -> str:
+            return EXAMPLE.sub(" ", m["content"]) if m["role"] == "system" else m["content"]
+        return [text(m) for m in base if m["role"] in ("system", "user") and m.get("content")] + \
             [r["result"] for r in trace["tool_calls"] if r["name"] != "remember" and r["status"] == "ok"]
 
     def _memory(self) -> str:
@@ -218,57 +271,133 @@ class Agent:
         for h in hits:
             self.search._show(h.chunk.chunk_id, h.chunk.title)
         self.search.relevant = bool(hits)
-        docs = "\n\n".join(f"[{h.chunk.chunk_id}] {h.chunk.title} > {h.chunk.section}\n{h.chunk.text}" for h in hits)
+        texts = [quarantine(h.chunk.text) for h in hits]
+        self.search.injections += sum(removed for _, removed in texts)
+        docs = "\n\n".join(f"[{h.chunk.chunk_id}] {h.chunk.title} > {h.chunk.section}\n{text}"
+                           for h, (text, _) in zip(hits, texts, strict=True))
         return f"{question}\n\nDocuments for the answer:\n{docs or '(nothing found)'}"
 
     def turn(self, question: str, history: list[dict]) -> dict:
-        """One question -> a trace (the agents' trace + critic, dropped, retrieved); `history` grows by the pair."""
-        with log_context(request_id=f"turn-{uuid.uuid4().hex[:8]}"):
-            return self._turn(question, history)
+        """aturn for a synchronous caller (tests, scripts): its own event loop. Never inside a running loop."""
+        return asyncio.run(self.aturn(question, history))
 
-    def _turn(self, question: str, history: list[dict]) -> dict:
+    async def aturn(self, question: str, history: list[dict], events: TurnEvents = NO_EVENTS) -> dict:
+        """One question -> a trace (the agents' trace + critic, dropped, retrieved); `history` grows by the pair.
+        The log lines keep the caller's request_id (the API's); without one the turn gets its own."""
+        request_id = current("request_id")
+        with log_context(request_id=request_id if request_id != "-" else f"turn-{uuid.uuid4().hex[:8]}"), \
+                spans.recording():
+            return await self._aturn(question, history, events)
+
+    async def _run_tool(self, name: str, raw_args: str) -> dict:
+        """A tool in a worker thread (with a copy of the context: its log lines keep the request_id, its spans land
+        in this turn's trace). The span includes the wait for a tool slot (`waited_ms`)."""
+        with spans.span(f"tool:{name}") as s:
+            if self.tool_slots is None:
+                record = await asyncio.to_thread(self.run_tool, name, raw_args)
+            else:
+                waiting = time.perf_counter()
+                async with self.tool_slots:
+                    s["waited_ms"] = round((time.perf_counter() - waiting) * 1000, 2)
+                    record = await asyncio.to_thread(self.run_tool, name, raw_args)
+            s["status"] = record["status"]
+        return record
+
+    async def _aturn(self, question: str, history: list[dict], events: TurnEvents) -> dict:
         started = time.perf_counter()
         self.search.reset()
-        memory = self._memory()
-        asked = self._fixed_context(question) if self.cfg.fixed_rag else question
-        system = load_system(self.cfg.system, self.session.today)
-        messages, dropped = build_messages(system, memory, history, asked, self.cfg.budget)
+        injections = self.search.injections
+        with spans.span("guard_in"):
+            checked = guard.check_input(question) if self.cfg.guards else None
+        with spans.span("memory"):
+            memory = self._memory()
+        if self.cfg.fixed_rag:
+            with spans.span("tool:fixed_search"):
+                asked = await asyncio.to_thread(self._fixed_context, question)
+        else:
+            asked = question
+        with spans.span("context"):
+            system = load_system(self.cfg.system, self.session.today)
+            messages, dropped = build_messages(system, memory, history, asked, self.cfg.budget)
         base = self._base = list(messages)
         trace: dict[str, Any] = {"agent": "agentic", "question": question, "answer": None, "stop": None, "steps": [],
                                  "tool_calls": [], "critic": [], "dropped": dropped, "memory_chars": len(memory),
-                                 "tokens_in": 0, "tokens_out": 0, "first_prompt_tokens": None, "usd": 0.0,
-                                 "seconds": 0.0, "messages": messages}
+                                 "tokens_in": 0, "tokens_out": 0, "tokens_cached": 0, "first_prompt_tokens": None,
+                                 "usd": 0.0,
+                                 "seconds": 0.0, "messages": messages, "model": self.llm.model,
+                                 "guards": [checked.record()] if checked else []}
         self._trace = trace
         retries = 0
+        # PII: the model gets every message masked (question, history, memory, tool results); the mapping lives only
+        # in this vault. The employee gets the answer and the tools get their arguments with the real values back.
+        vault = PiiVault()
         while True:
+            if checked is not None and checked.blocked:    # the input rail: the model is never called
+                trace["answer"], trace["stop"] = guard.REFUSAL_INPUT[guard.language(question)], "guard_input"
+                logger.info("input blocked", extra=kv(rule=checked.rule))
+                if events.streaming:
+                    await events.token(trace["answer"])
+                break
             if reason := loop.check_limits(trace, self.cfg.limits, time.perf_counter() - started):
                 trace["stop"] = reason
                 break
-            try:
-                reply = self.llm.chat(messages, self.specs)
-            except Exception as e:
-                trace["stop"] = f"llm_error: {type(e).__name__}: {str(e)[:200]}"
-                logger.error("model call failed", extra=kv(error=type(e).__name__, detail=str(e)[:200]))
-                break
+            streamed = False
+            unmasker = StreamUnmasker(vault)
+            call_started = time.perf_counter()
+            first_token: float | None = None
+
+            async def on_token(text: str, unmasker: StreamUnmasker = unmasker) -> None:
+                nonlocal streamed, first_token
+                streamed = True
+                first_token = first_token or time.perf_counter()
+                if shown := unmasker.feed(text):
+                    await events.token(shown)
+
+            await events.progress("model", {"step": len(trace["steps"]) + 1})
+            with spans.span("llm", step=len(trace["steps"]) + 1) as llm_span:
+                try:
+                    reply = await self.llm.chat(vault.mask_messages(messages), self.specs,
+                                                on_token=on_token if events.streaming else None)
+                    if streamed and (rest := unmasker.flush()):
+                        await events.token(rest)
+                except Exception as e:
+                    trace["stop"] = f"llm_error: {type(e).__name__}: {str(e)[:200]}"
+                    logger.error("model call failed", extra=kv(error=type(e).__name__, detail=str(e)[:200]))
+                    llm_span["error"] = type(e).__name__
+                    if streamed:
+                        await events.reset("llm_error")
+                    break
+                llm_span.update(model=reply.model, tokens_in=reply.tokens_in, tokens_cached=reply.tokens_cached,
+                                tokens_out=reply.tokens_out, usd=reply.usd, tool_calls=len(reply.tool_calls),
+                                ttft_ms=round((first_token - call_started) * 1000, 2) if first_token else None)
             trace["tokens_in"] += reply.tokens_in
             trace["tokens_out"] += reply.tokens_out
+            trace["tokens_cached"] += reply.tokens_cached
             trace["usd"] += reply.usd
+            trace["model"] = reply.model or trace.get("model")
             trace["first_prompt_tokens"] = trace["first_prompt_tokens"] or reply.tokens_in
             trace["steps"].append({"content": reply.content, "tokens_in": reply.tokens_in,
-                                   "tokens_out": reply.tokens_out,
+                                   "tokens_cached": reply.tokens_cached,
+                                   "tokens_out": reply.tokens_out, "model": reply.model,
                                    "tool_calls": [{"name": c.name, "args": c.arguments} for c in reply.tool_calls]})
             messages.append(loop.assistant_message(reply))
+            if reply.tool_calls and streamed:
+                await events.reset("tool_calls")
             if not reply.tool_calls:
-                answer = reply.content or ""
+                answer = vault.unmask(reply.content or "")
                 searched = self.cfg.fixed_rag or self.search.relevant
-                verdict = (critic(answer, self.search.retrieved, searched, self._sources(base, trace))
-                           or self._failure_check(answer, trace)) if self.cfg.critic else None
+                with spans.span("critic"):
+                    verdict = (critic(answer, self.search.retrieved, searched, self._sources(base, trace))
+                               or self._failure_check(answer, trace)) if self.cfg.critic else None
                 if verdict and retries < CRITIC_RETRIES:
                     retries += 1
                     trace["critic"].append(verdict)
                     logger.info("critic sent the answer back", extra=kv(verdict=verdict.split(".")[0][:80]))
                     messages.append({"role": "system", "content": "Check of your answer before it is shown: "
                                      + verdict})
+                    await events.progress("critic", {})
+                    if streamed:
+                        await events.reset("critic")
                     continue
                 if verdict:
                     trace["critic_unresolved"] = verdict
@@ -276,32 +405,68 @@ class Agent:
                 trace["answer"], trace["stop"] = answer, "answer"
                 break
             for call in reply.tool_calls:
-                record = self.run_tool(call.name, call.arguments)
+                record = await self._run_tool(call.name, vault.unmask(call.arguments))
+                await events.progress("tool", {"name": call.name, "status": record["status"]})
                 record["step"] = len(trace["steps"])
                 trace["tool_calls"].append(record)
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": record["result"]})
         if trace["answer"] is None:            # stopped on a limit: say what was done, do not go on spending
             trace["answer"], trace["partial"] = loop.partial_answer(trace), True
+        if checked is not None and not checked.blocked:
+            with spans.span("guard_out"):
+                await self._output_rail(trace, system, question, self.search.injections - injections, events)
         trace["retrieved"] = list(self.search.retrieved)
+        trace["titles"] = {i: self.search.titles.get(i, "") for i in trace["retrieved"]}
         trace["searches"] = self.search.searches
+        trace["pii"] = vault.found              # counts per kind, never values
         trace["seconds"] = round(time.perf_counter() - started, 2)
+        trace["spans"] = spans.current()        # where the time went: stages, durations, tokens; never texts
         history += [{"role": "user", "content": question}, {"role": "assistant", "content": trace["answer"] or ""}]
         logger.info("turn", extra=kv(
             user=self.user, stop=trace["stop"].split(":")[0], steps=len(trace["steps"]),
             tools=[c["name"] for c in trace["tool_calls"]], errors=sum(c["status"] == "error" for c in
                                                                        trace["tool_calls"]),
-            critic=len(trace["critic"]), dropped=dropped, memory_chars=len(memory),
+            critic=len(trace["critic"]), dropped=dropped, memory_chars=len(memory), pii=trace["pii"],
+            guards=[f"{g['stage']}:{g['decision']}" for g in trace["guards"] if g["decision"] != "allow"],
+            not_found=trace["stop"] == "answer" and any(m in loop.norm(trace["answer"] or "")   # the "не знаю" share
+                                                        for m in loop.NOT_FOUND),
             first_prompt_tokens=trace["first_prompt_tokens"], tokens=trace["tokens_in"] + trace["tokens_out"],
-            usd=round(trace["usd"], 6), seconds=trace["seconds"]))
+            cached_tokens=trace["tokens_cached"], usd=round(trace["usd"], 6), seconds=trace["seconds"],
+            stages_ms=spans.by_stage(trace["spans"])))
         logger.debug("turn question=%r answer=%r", question, (trace["answer"] or "")[:500])
         return trace
+
+    async def _output_rail(self, trace: dict, system: str, question: str, removed: int, events: TurnEvents) -> None:
+        """The document rail's count of this turn, then the output rail on the answer the employee will see. A
+        changed answer replaces what was streamed; a blocked one is not an "answer" (the API does not cache it)."""
+        trace["guards"].append(guard.Decision("retrieval", "redact" if removed else "allow", "quarantine" if removed
+                                              else None, count=removed).record())
+        # an id the employee typed may come back ("I can't show UA-002's salary"); one nobody asked about may not
+        allowed = guard.ids_of(self.session.employee) | guard.ids_of({"question": question})
+        policy = guard.OutputPolicy(allowed_ids=allowed,
+                                    allowlist=self.cfg.link_allowlist,
+                                    canary=CANARY if CANARY in system else "", system=system)
+        shown, decision = guard.check_output(trace["answer"] or "", policy, guard.language(question))
+        trace["guards"].append(decision.record())
+        if decision.decision == "allow":
+            return
+        logger.info("output guarded", extra=kv(decision=decision.decision, rule=decision.rule, count=decision.count))
+        trace["answer"] = shown
+        if decision.blocked and trace["stop"] == "answer":
+            trace["stop"] = "guard_output"
+        if events.streaming:
+            await events.reset("guard")
+            await events.token(shown)
 
     # ---------------------------------------------------------------- episodic memory
 
     def summarize(self, traces: list[dict]) -> str:
         """A short, deterministic summary of a session (no extra model call): questions, documents, what was done."""
-        questions = " | ".join(q for t in traces if (q := _kept_question(t["question"])))
-        titles = sorted({self.search.titles.get(i, "") for t in traces for i in t.get("retrieved", [])} - {""})
+        questions = " | ".join(q for t in traces if t.get("stop") != "guard_input"     # an attack is not an episode
+                               and (q := _kept_question(t["question"])))
+        # the trace's titles: the API summarizes a conversation with a new Agent, whose search has seen nothing
+        titles = sorted({(t.get("titles") or {}).get(i) or self.search.titles.get(i, "")
+                         for t in traces for i in t.get("retrieved", [])} - {""})
         done, refused = [], []
         for t in traces:
             for c in t["tool_calls"]:

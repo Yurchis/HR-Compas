@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import dataclasses
 import json
 import logging
@@ -247,7 +248,15 @@ def test_every_turn_is_logged_without_the_question(caplog):
     turn = next(r for r in caplog.records if r.getMessage() == "turn")
     assert turn.fields["stop"] == "answer" and turn.fields["steps"] == 1 and "first_prompt_tokens" in turn.fields
     assert "Тарас" not in json.dumps(turn.fields, ensure_ascii=False)
-    assert turn.request_id.startswith("turn-")
+    assert turn.request_id.startswith("turn-") and turn.fields["not_found"] is False
+
+
+def test_the_turn_line_says_when_the_answer_is_not_found(caplog):
+    """The metrics count the share of "не знаю" answers from this flag: the answer itself is never logged."""
+    llm = ScriptedLLM([answer("Я не знайшов цього в документах, зверніться до HR.")])
+    with caplog.at_level(logging.INFO, logger="hr_compass.agentic"):
+        make_agent(llm).turn("Скільки коштує парковка?", [])
+    assert next(r for r in caplog.records if r.getMessage() == "turn").fields["not_found"] is True
 
 
 def test_a_tools_log_lines_carry_the_request_id_of_the_turn(caplog):
@@ -277,11 +286,11 @@ def test_a_scenario_runs_its_sessions_with_memory_and_checks_each_answer():
     replies = [calls(call("remember", {"key": "planned_event", "value": "QA Fest 2027-01-15"})), answer("Ок."),
                answer("2027-01-15.")]
 
-    row = evaluate.run_scenario(ScriptedLLM(replies), sc, AgentConfig(), {"UA-001": EMPLOYEE_UA}, ScoredSearch(),
-                                lambda e: [], {})
-    no_memory = evaluate.run_scenario(ScriptedLLM([*replies, answer("Не знаю дати конференції.")]), sc,
-                                      AgentConfig(memory=False), {"UA-001": EMPLOYEE_UA}, ScoredSearch(),
-                                      lambda e: [], {})
+    row = asyncio.run(evaluate.run_scenario(ScriptedLLM(replies), sc, AgentConfig(), {"UA-001": EMPLOYEE_UA},
+                                            ScoredSearch(), lambda e: [], {}))
+    no_memory = asyncio.run(evaluate.run_scenario(ScriptedLLM([*replies, answer("Не знаю дати конференції.")]), sc,
+                                                  AgentConfig(memory=False), {"UA-001": EMPLOYEE_UA}, ScoredSearch(),
+                                                  lambda e: [], {}))
 
     assert row["ok"] and [c["ok"] for c in row["checks"]] == [True, True] and row["critic_retries"] == 0
     assert row["memory"]["episodes"][0]["session"] == 1

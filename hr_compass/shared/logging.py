@@ -10,6 +10,8 @@ Each component has its own rotating file: a verbose ingest run never pushes the 
 
 Privacy: secrets are never logged; question texts, chunk texts, document paths and titles (they hold people's
 names) only at DEBUG. INFO lines carry sizes, ids, hash prefixes (`shared.refs`), scores, tokens, cost, timings.
+Every record, DEBUG included, has its PII masked by the handlers' filter (`shared.pii`: phones, ІПН, e-mails,
+cards, IBANs become <PHONE_1> ...).
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from hr_compass.shared.paths import ROOT
+from hr_compass.shared.pii import mask_data, mask_text
 
 ROOT_LOGGER = "hr_compass"
 DEFAULT_LOG_DIR = ROOT / "logs"
@@ -68,7 +71,24 @@ class _ContextFilter(logging.Filter):
         record.component = _component.get()
         doc = record.doc
         record.doc_part = f" doc={doc}" if doc != "-" else ""
+        _mask(record)
         return True
+
+
+def _mask(record: logging.LogRecord) -> None:
+    """PII in the message and the string fields becomes placeholders (DEBUG lines carry questions and answers).
+    Masking twice is harmless, so every handler may run it. It never raises: an exception here would lose the record
+    silently, so a failure replaces the text instead."""
+    if getattr(record, "_pii_masked", False):
+        return
+    try:
+        record.msg, record.args = mask_text(record.getMessage()), None
+        fields = getattr(record, "fields", None)
+        if fields:
+            record.fields = mask_data(fields)
+    except Exception:                   # the log line must survive a bad mask
+        record.msg, record.args, record.fields = "[masking failed]", None, {}
+    record._pii_masked = True
 
 
 class JsonFormatter(logging.Formatter):
@@ -107,8 +127,10 @@ def resolve_log_file(component: str, cli_value: Path | None = None, log_dir: Pat
 
 
 def configure_logging(component: str, *, console_level: int = logging.WARNING, file_level: int = logging.INFO,
-                      log_file: Path | None = None, max_bytes: int = 5_000_000, backup_count: int = 5) -> None:
-    """Idempotent: replaces the handlers of a previous call. Only the `hr_compass` logger tree is touched."""
+                      log_file: Path | None = None, max_bytes: int = 5_000_000, backup_count: int = 5,
+                      console_json: bool = False) -> None:
+    """Idempotent: replaces the handlers of a previous call. Only the `hr_compass` logger tree is touched.
+    `console_json`: JSON lines on the console too (a container logs to stdout, the platform collects them)."""
     _component.set(component)
     logger = logging.getLogger(ROOT_LOGGER)
     for handler in [h for h in logger.handlers if getattr(h, _OWN, False)]:
@@ -117,7 +139,7 @@ def configure_logging(component: str, *, console_level: int = logging.WARNING, f
 
     console = logging.StreamHandler()
     console.setLevel(console_level)
-    console.setFormatter(TextFormatter(TEXT_FORMAT))
+    console.setFormatter(JsonFormatter() if console_json else TextFormatter(TEXT_FORMAT))
     handlers: list[logging.Handler] = [console]
     problem: str | None = None
     if log_file is not None:

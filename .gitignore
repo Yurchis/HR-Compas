@@ -13,14 +13,30 @@ venv/
 .mypy_cache/
 *.egg-info/
 
-# IDE / OS
+# IDE / OS / local tools
 .idea/
 .vscode/
+.vs/
 .DS_Store
 Thumbs.db
+.claude/settings.local.json
+.playwright-mcp/
+
+# Build, coverage
+build/
+dist/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Logs (rotated files too: agentic.log.1) and a local Redis dump. Compose keeps Redis on a volume.
+logs/
+*.log
+*.log.*
+dump.rdb
 
 # Temporary
-*.log
 evals/results/tmp/
 # Eval traces: only the runs REPORT.md and README cite are in git (the final run of each part, the first run of
 # Part F, the runs of the tables); the traces of every other run, and the demo invoices / claims, stay local.
@@ -44,11 +60,7 @@ data/data_clean/*
 !data/data_clean/chunks.jsonl
 !data/data_clean/manifest.json
 
-# IDE
-.vs/
-
-# Source PDF handbooks: the real company name and the CEO's name (anonymised in data/raw/).
-# Needed only locally for scripts/split_handbook.py.
+# Source PDF handbooks: the real company name and the CEO's name. Never in git.
 data/*.pdf
 
 # MCP (REPORT Parts D and F): the traces of the MCP eval; the demo invoices / claims of `mcp ask` stay local
@@ -67,3 +79,9 @@ evals/agentic/results/traces/*
 !evals/agentic/results/traces/tasks-sv6-gpt-4o-mini-x3/
 !evals/agentic/results/traces/tasks-sv6-gpt-4o-mini-f11-x3/
 evals/agentic/outbox/
+
+# The API: confirmed demo invoices / claims and their idempotency ledger; the CA certificates of your network
+data/outbox/
+docker/certs/*.crt
+docker/certs/*.pem
+docker/certs/*.cer

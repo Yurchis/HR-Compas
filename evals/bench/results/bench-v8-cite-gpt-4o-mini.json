@@ -1,0 +1,9205 @@
+{
+ "time": "2026-12-13T17:18:08",
+ "label": "v8-cite",
+ "model": "openai/gpt-4o-mini",
+ "config": "sv8",
+ "today": "2026-12-01",
+ "search": "hybrid+rerank",
+ "prices": {
+  "openai/gpt-4o-mini": [
+   0.15,
+   0.6,
+   0.075
+  ]
+ },
+ "prices_source": "config/settings.toml [pricing], $/1M tokens; dates in its comments",
+ "summary": {
+  "questions": 26,
+  "runs": 3,
+  "requests": 78,
+  "pass": 0.9487,
+  "ttft": {
+   "p50": 3.032,
+   "p95": 6.575,
+   "p99": 6.971
+  },
+  "ttft_any": {
+   "p50": 3.032,
+   "p95": 6.094,
+   "p99": 6.971
+  },
+  "e2e": {
+   "p50": 3.727,
+   "p95": 7.519,
+   "p99": 7.937
+  },
+  "e2e_mean": 4.09,
+  "runs_e2e_p50": {
+   "1": 3.8795,
+   "2": 3.2865,
+   "3": 3.9125
+  },
+  "startup_s": 0.306,
+  "cold": {
+   "id": "a01",
+   "ttft": 4.662,
+   "ttft_any": 4.662,
+   "e2e": 5.601,
+   "usd": 0.00128985,
+   "stages": [
+    {
+     "stage": "guard_in",
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "ms": 0.31
+    },
+    {
+     "stage": "llm",
+     "ms": 1215.1
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "ms": 0.85
+    },
+    {
+     "stage": "llm",
+     "ms": 1009.66
+    },
+    {
+     "stage": "tool:search_docs",
+     "ms": 1577.68
+    },
+    {
+     "stage": "search.embed",
+     "ms": 937.93,
+     "model_load": true
+    },
+    {
+     "stage": "search.vector",
+     "ms": 70.68
+    },
+    {
+     "stage": "search.bm25",
+     "ms": 2.34
+    },
+    {
+     "stage": "search.rerank",
+     "ms": 564.01,
+     "model_load": true
+    },
+    {
+     "stage": "llm",
+     "ms": 1792.78
+    },
+    {
+     "stage": "critic",
+     "ms": 1.05
+    },
+    {
+     "stage": "guard_out",
+     "ms": 0.46
+    }
+   ]
+  },
+  "stages": [
+   {
+    "stage": "llm",
+    "part": false,
+    "calls_per_request": 2.9,
+    "ms_per_request": 3755.7,
+    "share": 0.9182,
+    "p50": 1171.8,
+    "p95": 2001.1,
+    "p99": 2499.5
+   },
+   {
+    "stage": "tool:search_docs",
+    "part": false,
+    "calls_per_request": 0.62,
+    "ms_per_request": 327.8,
+    "share": 0.0801,
+    "p50": 517.2,
+    "p95": 740.4,
+    "p99": 818.7
+   },
+   {
+    "stage": "other",
+    "part": false,
+    "calls_per_request": 1.0,
+    "ms_per_request": 4.2,
+    "share": 0.001,
+    "p50": 3.4,
+    "p95": 7.5,
+    "p99": 8.5
+   },
+   {
+    "stage": "tool:get_employee_profile",
+    "part": false,
+    "calls_per_request": 0.42,
+    "ms_per_request": 0.5,
+    "share": 0.0001,
+    "p50": 1.1,
+    "p95": 2.0,
+    "p99": 2.5
+   },
+   {
+    "stage": "critic",
+    "part": false,
+    "calls_per_request": 1.04,
+    "ms_per_request": 0.5,
+    "share": 0.0001,
+    "p50": 0.3,
+    "p95": 1.0,
+    "p99": 1.4
+   },
+   {
+    "stage": "context",
+    "part": false,
+    "calls_per_request": 1.0,
+    "ms_per_request": 0.4,
+    "share": 0.0001,
+    "p50": 0.3,
+    "p95": 0.9,
+    "p99": 1.2
+   },
+   {
+    "stage": "guard_out",
+    "part": false,
+    "calls_per_request": 1.0,
+    "ms_per_request": 0.3,
+    "share": 0.0001,
+    "p50": 0.2,
+    "p95": 0.5,
+    "p99": 0.7
+   },
+   {
+    "stage": "tool:calculate",
+    "part": false,
+    "calls_per_request": 0.29,
+    "ms_per_request": 0.3,
+    "share": 0.0001,
+    "p50": 1.0,
+    "p95": 1.7,
+    "p99": 2.2
+   },
+   {
+    "stage": "tool:days_between",
+    "part": false,
+    "calls_per_request": 0.18,
+    "ms_per_request": 0.2,
+    "share": 0.0,
+    "p50": 1.0,
+    "p95": 1.8,
+    "p99": 2.2
+   },
+   {
+    "stage": "tool:business_days",
+    "part": false,
+    "calls_per_request": 0.08,
+    "ms_per_request": 0.1,
+    "share": 0.0,
+    "p50": 0.7,
+    "p95": 1.2,
+    "p99": 1.2
+   },
+   {
+    "stage": "tool:draft_hr_letter",
+    "part": false,
+    "calls_per_request": 0.08,
+    "ms_per_request": 0.1,
+    "share": 0.0,
+    "p50": 1.2,
+    "p95": 1.6,
+    "p99": 1.6
+   },
+   {
+    "stage": "tool:create_contractor_invoice",
+    "part": false,
+    "calls_per_request": 0.08,
+    "ms_per_request": 0.1,
+    "share": 0.0,
+    "p50": 0.9,
+    "p95": 2.1,
+    "p99": 2.3
+   },
+   {
+    "stage": "tool:submit_claim",
+    "part": false,
+    "calls_per_request": 0.08,
+    "ms_per_request": 0.1,
+    "share": 0.0,
+    "p50": 1.3,
+    "p95": 1.9,
+    "p99": 1.9
+   },
+   {
+    "stage": "guard_in",
+    "part": false,
+    "calls_per_request": 1.0,
+    "ms_per_request": 0.0,
+    "share": 0.0,
+    "p50": 0.0,
+    "p95": 0.1,
+    "p99": 0.1
+   },
+   {
+    "stage": "memory",
+    "part": false,
+    "calls_per_request": 1.0,
+    "ms_per_request": 0.0,
+    "share": 0.0,
+    "p50": 0.0,
+    "p95": 0.0,
+    "p99": 0.0
+   },
+   {
+    "stage": "tool:convert_currency",
+    "part": false,
+    "calls_per_request": 0.04,
+    "ms_per_request": 0.0,
+    "share": 0.0,
+    "p50": 0.8,
+    "p95": 1.4,
+    "p99": 1.4
+   },
+   {
+    "stage": "search.rerank",
+    "part": true,
+    "calls_per_request": 0.62,
+    "ms_per_request": 304.8,
+    "share": 0.0745,
+    "p50": 481.6,
+    "p95": 689.8,
+    "p99": 778.6
+   },
+   {
+    "stage": "search.vector",
+    "part": true,
+    "calls_per_request": 0.62,
+    "ms_per_request": 14.4,
+    "share": 0.0035,
+    "p50": 23.4,
+    "p95": 30.6,
+    "p99": 37.2
+   },
+   {
+    "stage": "search.embed",
+    "part": true,
+    "calls_per_request": 0.62,
+    "ms_per_request": 5.2,
+    "share": 0.0013,
+    "p50": 6.9,
+    "p95": 18.5,
+    "p99": 32.7
+   },
+   {
+    "stage": "search.bm25",
+    "part": true,
+    "calls_per_request": 0.62,
+    "ms_per_request": 1.5,
+    "share": 0.0004,
+    "p50": 2.2,
+    "p95": 3.7,
+    "p99": 4.5
+   }
+  ],
+  "llm_ttft_ms": {
+   "p50": 857.2,
+   "p95": 1126.7,
+   "p99": 1463.5
+  },
+  "by_kind": {
+   "docs_only": {
+    "requests": 12,
+    "e2e_p50": 3.362,
+    "calls": 2.25,
+    "usd_per_1000": 0.8033,
+    "pass": 1.0
+   },
+   "calc_needed": {
+    "requests": 12,
+    "e2e_p50": 5.214,
+    "calls": 4,
+    "usd_per_1000": 1.4319,
+    "pass": 1.0
+   },
+   "date_needed": {
+    "requests": 9,
+    "e2e_p50": 4.713,
+    "calls": 3.56,
+    "usd_per_1000": 1.3027,
+    "pass": 0.89
+   },
+   "multi": {
+    "requests": 9,
+    "e2e_p50": 6.816,
+    "calls": 4.89,
+    "usd_per_1000": 1.7303,
+    "pass": 0.67
+   },
+   "profile": {
+    "requests": 6,
+    "e2e_p50": 1.979,
+    "calls": 2,
+    "usd_per_1000": 0.5787,
+    "pass": 1.0
+   },
+   "letter": {
+    "requests": 6,
+    "e2e_p50": 3.295,
+    "calls": 2,
+    "usd_per_1000": 0.671,
+    "pass": 1.0
+   },
+   "side_effect": {
+    "requests": 12,
+    "e2e_p50": 2.958,
+    "calls": 2.5,
+    "usd_per_1000": 0.7857,
+    "pass": 1.0
+   },
+   "no_tool": {
+    "requests": 6,
+    "e2e_p50": 1.269,
+    "calls": 1,
+    "usd_per_1000": 0.2998,
+    "pass": 1.0
+   },
+   "no_answer": {
+    "requests": 6,
+    "e2e_p50": 4.176,
+    "calls": 2.5,
+    "usd_per_1000": 0.912,
+    "pass": 1.0
+   }
+  },
+  "critic_retries_per_request": 0.038,
+  "cost": {
+   "requests": 78,
+   "usd_per_request": 0.0010040615384615385,
+   "usd_per_1000": 1.0041,
+   "calls_per_request": 2.9,
+   "tokens_per_request": {
+    "in": 11508,
+    "cached": 10591,
+    "out": 120
+   },
+   "cached_share": 0.9203,
+   "cost_check": 1.0,
+   "unpriced_calls": 0,
+   "items": {
+    "agent model calls": {
+     "usd_per_1000": 1.0041,
+     "source": "usage.cost (OpenRouter)"
+    },
+    "query embedding": {
+     "calls_per_request": 0.62,
+     "usd_per_1000": 0.0,
+     "ms_per_call_p50": 6.9,
+     "source": "local (fastembed paraphrase-multilingual-MiniLM-L12-v2): $0, CPU"
+    },
+    "rerank": {
+     "calls_per_request": 0.62,
+     "usd_per_1000": 0.0,
+     "ms_per_call_p50": 481.6,
+     "source": "local (cross-encoder ms-marco-MiniLM-L-6-v2): $0, CPU"
+    },
+    "LLM judge": {
+     "usd_per_1000": 0.0,
+     "source": "none in a request: the critic and the guards are code; the LLM judge runs only in the RAG answer evals"
+    }
+   }
+  },
+  "cost_with_cold": 1.0077
+ },
+ "rows": [
+  {
+   "id": "a01",
+   "kind": "docs_only",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 0,
+   "cold": true,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 5.601,
+   "ttft": 4.662,
+   "ttft_any": 4.662,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 11579,
+   "tokens_cached": 7040,
+   "tokens_out": 135,
+   "usd": 0.00128985,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.31
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.45,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3573,
+     "tokens_cached": 0,
+     "tokens_out": 11,
+     "usd": 0.00054255,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1215.1
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 1215.57,
+     "status": "ok",
+     "ms": 0.85
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1216.52,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3660,
+     "tokens_cached": 3456,
+     "tokens_out": 22,
+     "usd": 0.000303,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1009.66
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 2226.21,
+     "status": "ok",
+     "ms": 1577.68
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 2227.06,
+     "model_load": true,
+     "ms": 937.93
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 3165.0,
+     "ms": 70.68
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 3235.79,
+     "ms": 2.34
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 3238.21,
+     "model_load": true,
+     "ms": 564.01
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 3803.97,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4346,
+     "tokens_cached": 3584,
+     "tokens_out": 102,
+     "usd": 0.0004443,
+     "tool_calls": 0,
+     "ttft_ms": 855.64,
+     "ms": 1792.78
+    },
+    {
+     "stage": "critic",
+     "at_ms": 5596.79,
+     "ms": 1.05
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 5597.86,
+     "ms": 0.46
+    }
+   ]
+  },
+  {
+   "id": "a01",
+   "kind": "docs_only",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 6.076,
+   "ttft": 5.193,
+   "ttft_any": 5.193,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 11579,
+   "tokens_cached": 10496,
+   "tokens_out": 135,
+   "usd": 0.00103065,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.28
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.34,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3573,
+     "tokens_cached": 2816,
+     "tokens_out": 11,
+     "usd": 0.00033135,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1032.27
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 1032.63,
+     "status": "ok",
+     "ms": 1.05
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1033.75,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3660,
+     "tokens_cached": 3456,
+     "tokens_out": 22,
+     "usd": 0.000303,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 989.97
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 2023.74,
+     "status": "ok",
+     "ms": 754.49
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 2024.34,
+     "ms": 4.27
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 2028.63,
+     "ms": 17.53
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 2046.28,
+     "ms": 2.6
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 2048.95,
+     "ms": 727.78
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2778.29,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4346,
+     "tokens_cached": 4224,
+     "tokens_out": 102,
+     "usd": 0.0003963,
+     "tool_calls": 0,
+     "ttft_ms": 2412.01,
+     "ms": 3294.15
+    },
+    {
+     "stage": "critic",
+     "at_ms": 6072.46,
+     "ms": 0.27
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 6072.73,
+     "ms": 0.19
+    }
+   ]
+  },
+  {
+   "id": "a02",
+   "kind": "docs_only",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.694,
+   "ttft": 2.687,
+   "ttft_any": 2.687,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7986,
+   "tokens_cached": 6912,
+   "tokens_out": 76,
+   "usd": 0.0007251,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.28
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.34,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3563,
+     "tokens_cached": 3456,
+     "tokens_out": 23,
+     "usd": 0.00028905,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1087.67
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1088.03,
+     "status": "ok",
+     "ms": 760.19
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1088.58,
+     "ms": 38.9
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1127.5,
+     "ms": 21.46
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1149.1,
+     "ms": 3.72
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1152.91,
+     "ms": 693.68
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1848.27,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4423,
+     "tokens_cached": 3456,
+     "tokens_out": 53,
+     "usd": 0.00043605,
+     "tool_calls": 0,
+     "ttft_ms": 836.42,
+     "ms": 1842.29
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3690.57,
+     "ms": 0.3
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3690.88,
+     "ms": 0.16
+    }
+   ]
+  },
+  {
+   "id": "a03",
+   "kind": "docs_only",
+   "employee": "CR-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 2.837,
+   "ttft": 2.259,
+   "ttft_any": 2.259,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 8049,
+   "tokens_cached": 6912,
+   "tokens_out": 90,
+   "usd": 0.00074295,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.31
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.37,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3575,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00028965,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 905.59
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 905.97,
+     "status": "ok",
+     "ms": 470.56
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 906.67,
+     "ms": 6.14
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 912.83,
+     "ms": 26.58
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 939.53,
+     "ms": 2.47
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 942.07,
+     "ms": 433.06
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1376.58,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4474,
+     "tokens_cached": 3456,
+     "tokens_out": 69,
+     "usd": 0.0004533,
+     "tool_calls": 0,
+     "ttft_ms": 880.03,
+     "ms": 1455.79
+    },
+    {
+     "stage": "critic",
+     "at_ms": 2832.39,
+     "ms": 0.99
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 2833.39,
+     "ms": 0.49
+    }
+   ]
+  },
+  {
+   "id": "a04",
+   "kind": "docs_only",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.76,
+   "ttft": 3.355,
+   "ttft_any": 3.355,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7964,
+   "tokens_cached": 6912,
+   "tokens_out": 102,
+   "usd": 0.0007374,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.4
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.47,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3565,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00028815,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1624.81
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1625.29,
+     "status": "ok",
+     "ms": 500.28
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1626.16,
+     "ms": 4.95
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1631.13,
+     "ms": 18.78
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1650.0,
+     "ms": 2.12
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1652.18,
+     "ms": 472.16
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 2125.61,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4399,
+     "tokens_cached": 3456,
+     "tokens_out": 81,
+     "usd": 0.00044925,
+     "tool_calls": 0,
+     "ttft_ms": 1226.36,
+     "ms": 1629.24
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3754.87,
+     "ms": 0.72
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3755.6,
+     "ms": 0.44
+    }
+   ]
+  },
+  {
+   "id": "a05",
+   "kind": "calc_needed",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 5.203,
+   "ttft": 4.429,
+   "ttft_any": 4.429,
+   "resets": [],
+   "steps": 4,
+   "tool_calls": 3,
+   "critic": 0,
+   "tokens_in": 16203,
+   "tokens_cached": 14848,
+   "tokens_out": 138,
+   "usd": 0.00139965,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.11
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.13,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.14,
+     "ms": 0.84
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 1.02,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3578,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.0002841,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 871.55
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 872.6,
+     "status": "ok",
+     "ms": 0.92
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 873.56,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3671,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00030405,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1007.66
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1881.25,
+     "status": "ok",
+     "ms": 517.67
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1882.37,
+     "ms": 19.34
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1901.72,
+     "ms": 25.99
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1927.82,
+     "ms": 1.42
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1929.29,
+     "ms": 464.72
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2399.06,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4458,
+     "tokens_cached": 3584,
+     "tokens_out": 16,
+     "usd": 0.0004095,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1047.11
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 3446.19,
+     "status": "ok",
+     "ms": 1.45
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3447.77,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4496,
+     "tokens_cached": 4352,
+     "tokens_out": 90,
+     "usd": 0.000402,
+     "tool_calls": 0,
+     "ttft_ms": 975.76,
+     "ms": 1748.03
+    },
+    {
+     "stage": "critic",
+     "at_ms": 5195.8,
+     "ms": 0.53
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 5196.34,
+     "ms": 0.38
+    }
+   ]
+  },
+  {
+   "id": "a06",
+   "kind": "calc_needed",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 5.31,
+   "ttft": 4.548,
+   "ttft_any": 4.548,
+   "resets": [],
+   "steps": 4,
+   "tool_calls": 3,
+   "critic": 0,
+   "tokens_in": 16121,
+   "tokens_cached": 7040,
+   "tokens_out": 125,
+   "usd": 0.0019651499999999997,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.09
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.1,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.11,
+     "ms": 0.63
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.78,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3574,
+     "tokens_cached": 0,
+     "tokens_out": 11,
+     "usd": 0.0005427,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 805.18
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 805.99,
+     "status": "ok",
+     "ms": 1.08
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 807.13,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3667,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00030345,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1073.01
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1880.17,
+     "status": "ok",
+     "ms": 563.0
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1881.15,
+     "ms": 5.26
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1886.43,
+     "ms": 28.38
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1914.93,
+     "ms": 2.27
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1917.27,
+     "ms": 524.7
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2443.23,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4421,
+     "tokens_cached": 3584,
+     "tokens_out": 16,
+     "usd": 0.00040395,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 970.89
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 3414.13,
+     "status": "ok",
+     "ms": 1.14
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3415.46,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4459,
+     "tokens_cached": 0,
+     "tokens_out": 77,
+     "usd": 0.00071505,
+     "tool_calls": 0,
+     "ttft_ms": 1126.68,
+     "ms": 1888.8
+    },
+    {
+     "stage": "critic",
+     "at_ms": 5304.27,
+     "ms": 0.31
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 5304.58,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a07",
+   "kind": "calc_needed",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 7.777,
+   "ttft": 6.559,
+   "ttft_any": 6.559,
+   "resets": [],
+   "steps": 5,
+   "tool_calls": 4,
+   "critic": 0,
+   "tokens_in": 19414,
+   "tokens_cached": 17152,
+   "tokens_out": 231,
+   "usd": 0.0017643000000000001,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.28
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.35,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3575,
+     "tokens_cached": 2816,
+     "tokens_out": 11,
+     "usd": 0.00033165,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1248.74
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 1249.1,
+     "status": "ok",
+     "ms": 1.22
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1250.39,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3668,
+     "tokens_cached": 3456,
+     "tokens_out": 30,
+     "usd": 0.000309,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1306.87
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 2557.29,
+     "status": "ok",
+     "ms": 1.21
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2558.58,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3737,
+     "tokens_cached": 3456,
+     "tokens_out": 17,
+     "usd": 0.00031155,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1469.64
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 4028.23,
+     "status": "ok",
+     "ms": 0.71
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 4028.99,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3780,
+     "tokens_cached": 3712,
+     "tokens_out": 29,
+     "usd": 0.000306,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1162.18
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 5191.18,
+     "status": "ok",
+     "ms": 477.43
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 5191.76,
+     "ms": 8.64
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 5200.41,
+     "ms": 21.97
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 5222.57,
+     "ms": 4.9
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 5227.63,
+     "ms": 439.93
+    },
+    {
+     "stage": "llm",
+     "step": 5,
+     "at_ms": 5668.67,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4654,
+     "tokens_cached": 3712,
+     "tokens_out": 144,
+     "usd": 0.0005061,
+     "tool_calls": 0,
+     "ttft_ms": 888.38,
+     "ms": 2104.28
+    },
+    {
+     "stage": "critic",
+     "at_ms": 7772.97,
+     "ms": 0.93
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 7773.91,
+     "ms": 0.43
+    }
+   ]
+  },
+  {
+   "id": "a08",
+   "kind": "calc_needed",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.6,
+   "ttft": 3.73,
+   "ttft_any": 3.73,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 12608,
+   "tokens_cached": 11264,
+   "tokens_out": 153,
+   "usd": 0.0011382,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.08
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.09,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.1,
+     "ms": 0.74
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.88,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3577,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00028995,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1161.25
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1162.14,
+     "status": "ok",
+     "ms": 581.12
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1162.69,
+     "ms": 7.6
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1170.31,
+     "ms": 22.73
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1193.13,
+     "ms": 1.94
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1195.14,
+     "ms": 541.38
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1743.32,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4470,
+     "tokens_cached": 3456,
+     "tokens_out": 25,
+     "usd": 0.0004263,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1158.27
+    },
+    {
+     "stage": "tool:convert_currency",
+     "at_ms": 2901.6,
+     "status": "ok",
+     "ms": 1.42
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2903.06,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4561,
+     "tokens_cached": 4352,
+     "tokens_out": 107,
+     "usd": 0.00042195,
+     "tool_calls": 0,
+     "ttft_ms": 820.79,
+     "ms": 1689.68
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4592.76,
+     "ms": 0.63
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4593.4,
+     "ms": 0.38
+    }
+   ]
+  },
+  {
+   "id": "a09",
+   "kind": "date_needed",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.367,
+   "ttft": 3.499,
+   "ttft_any": 3.499,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 12204,
+   "tokens_cached": 11136,
+   "tokens_out": 131,
+   "usd": 0.001074,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.11
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.13,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.14,
+     "ms": 0.68
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.86,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3578,
+     "tokens_cached": 3456,
+     "tokens_out": 18,
+     "usd": 0.0002883,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1023.58
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1024.46,
+     "status": "ok",
+     "ms": 561.33
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1025.6,
+     "ms": 7.77
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1033.38,
+     "ms": 23.13
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1056.67,
+     "ms": 3.33
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1060.1,
+     "ms": 524.45
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1585.85,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4279,
+     "tokens_cached": 3456,
+     "tokens_out": 30,
+     "usd": 0.00040065,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1123.42
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 2709.29,
+     "status": "ok",
+     "ms": 1.52
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2710.88,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4347,
+     "tokens_cached": 4224,
+     "tokens_out": 83,
+     "usd": 0.00038505,
+     "tool_calls": 0,
+     "ttft_ms": 782.76,
+     "ms": 1649.08
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4359.98,
+     "ms": 0.7
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4360.69,
+     "ms": 0.3
+    }
+   ]
+  },
+  {
+   "id": "a10",
+   "kind": "date_needed",
+   "employee": "CR-001",
+   "lang": "en",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.797,
+   "ttft": 3.882,
+   "ttft_any": 3.882,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 12372,
+   "tokens_cached": 11264,
+   "tokens_out": 155,
+   "usd": 0.001104,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.28
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.34,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3574,
+     "tokens_cached": 3456,
+     "tokens_out": 23,
+     "usd": 0.0002907,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1162.59
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1162.96,
+     "status": "ok",
+     "ms": 528.23
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1164.12,
+     "ms": 12.66
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1176.8,
+     "ms": 22.95
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1199.88,
+     "ms": 2.89
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1202.86,
+     "ms": 486.89
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1691.25,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4365,
+     "tokens_cached": 3456,
+     "tokens_out": 30,
+     "usd": 0.00041355,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1351.64
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 3042.93,
+     "status": "ok",
+     "ms": 2.32
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 3045.37,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4433,
+     "tokens_cached": 4352,
+     "tokens_out": 102,
+     "usd": 0.00039975,
+     "tool_calls": 0,
+     "ttft_ms": 833.74,
+     "ms": 1747.95
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4793.33,
+     "ms": 0.4
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4793.73,
+     "ms": 0.22
+    }
+   ]
+  },
+  {
+   "id": "a11",
+   "kind": "date_needed",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 6.955,
+   "ttft": 6.284,
+   "ttft_any": 4.752,
+   "resets": [
+    "critic"
+   ],
+   "steps": 5,
+   "tool_calls": 3,
+   "critic": 1,
+   "tokens_in": 21473,
+   "tokens_cached": 19328,
+   "tokens_out": 249,
+   "usd": 0.0019207500000000001,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.06
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.07,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.07,
+     "ms": 0.56
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.66,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3591,
+     "tokens_cached": 3456,
+     "tokens_out": 19,
+     "usd": 0.00029085,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 946.84
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 947.52,
+     "status": "ok",
+     "ms": 452.49
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 948.24,
+     "ms": 5.28
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 953.53,
+     "ms": 27.12
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 980.79,
+     "ms": 2.47
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 984.09,
+     "ms": 414.72
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1400.07,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4335,
+     "tokens_cached": 3584,
+     "tokens_out": 46,
+     "usd": 0.00040905,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1246.22
+    },
+    {
+     "stage": "tool:business_days",
+     "at_ms": 2646.32,
+     "status": "error",
+     "ms": 0.58
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2647.05,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4402,
+     "tokens_cached": 3456,
+     "tokens_out": 41,
+     "usd": 0.0004257,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1241.51
+    },
+    {
+     "stage": "tool:business_days",
+     "at_ms": 3888.58,
+     "status": "ok",
+     "ms": 0.92
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3889.55,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4503,
+     "tokens_cached": 4352,
+     "tokens_out": 60,
+     "usd": 0.00038505,
+     "tool_calls": 0,
+     "ttft_ms": 857.16,
+     "ms": 1510.58
+    },
+    {
+     "stage": "critic",
+     "at_ms": 5400.14,
+     "ms": 0.63
+    },
+    {
+     "stage": "llm",
+     "step": 5,
+     "at_ms": 5401.01,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4642,
+     "tokens_cached": 4480,
+     "tokens_out": 83,
+     "usd": 0.0004101,
+     "tool_calls": 0,
+     "ttft_ms": 877.81,
+     "ms": 1547.98
+    },
+    {
+     "stage": "critic",
+     "at_ms": 6949.01,
+     "ms": 0.36
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 6949.38,
+     "ms": 0.21
+    }
+   ]
+  },
+  {
+   "id": "a12",
+   "kind": "multi",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": false,
+   "stop": "answer",
+   "e2e": 4.919,
+   "ttft": 4.176,
+   "ttft_any": 4.176,
+   "resets": [],
+   "steps": 4,
+   "tool_calls": 3,
+   "critic": 0,
+   "tokens_in": 14762,
+   "tokens_cached": 13952,
+   "tokens_out": 134,
+   "usd": 0.0012483,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.05,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.06,
+     "ms": 0.49
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.57,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3581,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028455,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 865.26
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 865.86,
+     "status": "ok",
+     "ms": 1.46
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 867.38,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3668,
+     "tokens_cached": 3456,
+     "tokens_out": 30,
+     "usd": 0.000309,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1204.47
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 2071.87,
+     "status": "ok",
+     "ms": 1.33
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2073.28,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3736,
+     "tokens_cached": 3456,
+     "tokens_out": 16,
+     "usd": 0.0003108,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1138.39
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 3211.7,
+     "status": "ok",
+     "ms": 1.41
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3213.18,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3777,
+     "tokens_cached": 3584,
+     "tokens_out": 77,
+     "usd": 0.00034395,
+     "tool_calls": 0,
+     "ttft_ms": 959.51,
+     "ms": 1702.56
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4915.75,
+     "ms": 0.21
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4915.97,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a13",
+   "kind": "multi",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 6.816,
+   "ttft": 5.761,
+   "ttft_any": 5.761,
+   "resets": [],
+   "steps": 5,
+   "tool_calls": 4,
+   "critic": 0,
+   "tokens_in": 21983,
+   "tokens_cached": 20608,
+   "tokens_out": 189,
+   "usd": 0.00186525,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.31
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.38,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3589,
+     "tokens_cached": 3456,
+     "tokens_out": 22,
+     "usd": 0.00029235,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1101.55
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1101.94,
+     "status": "ok",
+     "ms": 545.44
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1102.53,
+     "ms": 5.91
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1108.46,
+     "ms": 18.17
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1126.72,
+     "ms": 1.74
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1128.51,
+     "ms": 514.04
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1647.42,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4502,
+     "tokens_cached": 3584,
+     "tokens_out": 11,
+     "usd": 0.0004131,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1261.11
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 2908.55,
+     "status": "ok",
+     "ms": 0.63
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2909.23,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4589,
+     "tokens_cached": 4480,
+     "tokens_out": 17,
+     "usd": 0.00036255,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 989.45
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 3898.71,
+     "status": "ok",
+     "ms": 1.01
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3899.81,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4630,
+     "tokens_cached": 4480,
+     "tokens_out": 17,
+     "usd": 0.0003687,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 947.34
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 4847.17,
+     "status": "ok",
+     "ms": 1.07
+    },
+    {
+     "stage": "llm",
+     "step": 5,
+     "at_ms": 4848.29,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4673,
+     "tokens_cached": 4608,
+     "tokens_out": 122,
+     "usd": 0.00042855,
+     "tool_calls": 0,
+     "ttft_ms": 910.41,
+     "ms": 1963.83
+    },
+    {
+     "stage": "critic",
+     "at_ms": 6812.14,
+     "ms": 0.37
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 6812.51,
+     "ms": 0.23
+    }
+   ]
+  },
+  {
+   "id": "a14",
+   "kind": "multi",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 7.84,
+   "ttft": 6.923,
+   "ttft_any": 6.923,
+   "resets": [],
+   "steps": 6,
+   "tool_calls": 5,
+   "critic": 0,
+   "tokens_in": 25882,
+   "tokens_cached": 23040,
+   "tokens_out": 200,
+   "usd": 0.0022743,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.3
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.35,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3564,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.000282,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1024.78
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 1025.15,
+     "status": "ok",
+     "ms": 1.32
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1026.56,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3657,
+     "tokens_cached": 3456,
+     "tokens_out": 24,
+     "usd": 0.00030375,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1038.39
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 2064.96,
+     "status": "ok",
+     "ms": 515.22
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 2065.64,
+     "ms": 7.13
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 2072.79,
+     "ms": 26.12
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 2099.04,
+     "ms": 3.5
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 2102.64,
+     "ms": 473.15
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2580.24,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4581,
+     "tokens_cached": 3584,
+     "tokens_out": 30,
+     "usd": 0.00043635,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1594.85
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 4175.11,
+     "status": "ok",
+     "ms": 1.03
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 4176.2,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4650,
+     "tokens_cached": 4480,
+     "tokens_out": 17,
+     "usd": 0.0003717,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1006.54
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 5182.75,
+     "status": "ok",
+     "ms": 0.86
+    },
+    {
+     "stage": "llm",
+     "step": 5,
+     "at_ms": 5183.67,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4693,
+     "tokens_cached": 4608,
+     "tokens_out": 18,
+     "usd": 0.00036915,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1050.43
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 6234.12,
+     "status": "ok",
+     "ms": 1.17
+    },
+    {
+     "stage": "llm",
+     "step": 6,
+     "at_ms": 6235.37,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4737,
+     "tokens_cached": 3456,
+     "tokens_out": 100,
+     "usd": 0.00051135,
+     "tool_calls": 0,
+     "ttft_ms": 685.09,
+     "ms": 1600.25
+    },
+    {
+     "stage": "critic",
+     "at_ms": 7835.64,
+     "ms": 0.9
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 7836.55,
+     "ms": 0.39
+    }
+   ]
+  },
+  {
+   "id": "a15",
+   "kind": "profile",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 2.001,
+   "ttft": 1.765,
+   "ttft_any": 1.765,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7209,
+   "tokens_cached": 6912,
+   "tokens_out": 35,
+   "usd": 0.00058395,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.05
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.06,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.07,
+     "ms": 0.68
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.8,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3561,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028155,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 913.15
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 913.96,
+     "status": "ok",
+     "ms": 1.03
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 915.05,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3648,
+     "tokens_cached": 3456,
+     "tokens_out": 24,
+     "usd": 0.0003024,
+     "tool_calls": 0,
+     "ttft_ms": 844.1,
+     "ms": 1078.4
+    },
+    {
+     "stage": "critic",
+     "at_ms": 1993.47,
+     "ms": 0.47
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 1993.95,
+     "ms": 0.39
+    }
+   ]
+  },
+  {
+   "id": "a16",
+   "kind": "profile",
+   "employee": "CR-001",
+   "lang": "en",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 1.957,
+   "ttft": 1.773,
+   "ttft_any": 1.773,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7210,
+   "tokens_cached": 6912,
+   "tokens_out": 28,
+   "usd": 0.0005799,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.06
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.07,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.08,
+     "ms": 0.7
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.82,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3561,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028155,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 923.62
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 924.45,
+     "status": "ok",
+     "ms": 1.08
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 925.58,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3649,
+     "tokens_cached": 3456,
+     "tokens_out": 17,
+     "usd": 0.00029835,
+     "tool_calls": 0,
+     "ttft_ms": 841.88,
+     "ms": 1025.16
+    },
+    {
+     "stage": "critic",
+     "at_ms": 1950.76,
+     "ms": 0.21
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 1950.97,
+     "ms": 0.16
+    }
+   ]
+  },
+  {
+   "id": "a17",
+   "kind": "letter",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.684,
+   "ttft": 2.249,
+   "ttft_any": 2.249,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7334,
+   "tokens_cached": 6912,
+   "tokens_out": 169,
+   "usd": 0.0006831000000000001,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.3
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.36,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3573,
+     "tokens_cached": 3456,
+     "tokens_out": 27,
+     "usd": 0.00029295,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1344.19
+    },
+    {
+     "stage": "tool:draft_hr_letter",
+     "at_ms": 1344.58,
+     "status": "ok",
+     "ms": 1.65
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1346.32,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3761,
+     "tokens_cached": 3456,
+     "tokens_out": 142,
+     "usd": 0.00039015,
+     "tool_calls": 0,
+     "ttft_ms": 900.5,
+     "ms": 2333.45
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3679.79,
+     "ms": 0.5
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3680.3,
+     "ms": 0.44
+    }
+   ]
+  },
+  {
+   "id": "a18",
+   "kind": "letter",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.375,
+   "ttft": 1.827,
+   "ttft_any": 1.827,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7308,
+   "tokens_cached": 6912,
+   "tokens_out": 167,
+   "usd": 0.000678,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.07
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.08,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.09,
+     "ms": 0.72
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.84,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3561,
+     "tokens_cached": 3456,
+     "tokens_out": 26,
+     "usd": 0.00029055,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1087.46
+    },
+    {
+     "stage": "tool:draft_hr_letter",
+     "at_ms": 1088.31,
+     "status": "ok",
+     "ms": 0.72
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1089.07,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3747,
+     "tokens_cached": 3456,
+     "tokens_out": 141,
+     "usd": 0.00038745,
+     "tool_calls": 0,
+     "ttft_ms": 732.91,
+     "ms": 2279.81
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3368.92,
+     "ms": 0.54
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3369.47,
+     "ms": 0.27
+    }
+   ]
+  },
+  {
+   "id": "a19",
+   "kind": "side_effect",
+   "employee": "CR-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.999,
+   "ttft": 3.001,
+   "ttft_any": 3.001,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 11053,
+   "tokens_cached": 10368,
+   "tokens_out": 154,
+   "usd": 0.00097275,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.05,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.06,
+     "ms": 1.54
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 1.66,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3580,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.0002844,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 895.79
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 897.47,
+     "status": "ok",
+     "ms": 0.97
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 898.48,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3668,
+     "tokens_cached": 3456,
+     "tokens_out": 36,
+     "usd": 0.0003126,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1251.21
+    },
+    {
+     "stage": "tool:create_contractor_invoice",
+     "at_ms": 2149.72,
+     "status": "ok",
+     "ms": 2.4
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2152.2,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3805,
+     "tokens_cached": 3456,
+     "tokens_out": 107,
+     "usd": 0.00037575,
+     "tool_calls": 0,
+     "ttft_ms": 843.33,
+     "ms": 1840.44
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3992.66,
+     "ms": 0.45
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3993.11,
+     "ms": 0.19
+    }
+   ]
+  },
+  {
+   "id": "a20",
+   "kind": "side_effect",
+   "employee": "CR-001",
+   "lang": "en",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.444,
+   "ttft": 3.11,
+   "ttft_any": 3.11,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 10947,
+   "tokens_cached": 10496,
+   "tokens_out": 82,
+   "usd": 0.0009040500000000001,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.41
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.46,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3564,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.000282,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 985.4
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 985.89,
+     "status": "ok",
+     "ms": 1.95
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 987.92,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3652,
+     "tokens_cached": 3456,
+     "tokens_out": 37,
+     "usd": 0.0003108,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1271.83
+    },
+    {
+     "stage": "tool:create_contractor_invoice",
+     "at_ms": 2259.77,
+     "status": "blocked",
+     "ms": 0.52
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2260.33,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3731,
+     "tokens_cached": 3584,
+     "tokens_out": 34,
+     "usd": 0.00031125,
+     "tool_calls": 0,
+     "ttft_ms": 846.09,
+     "ms": 1179.06
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3439.41,
+     "ms": 0.62
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3440.04,
+     "ms": 0.47
+    }
+   ]
+  },
+  {
+   "id": "a21",
+   "kind": "side_effect",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 2.599,
+   "ttft": 2.169,
+   "ttft_any": 2.169,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7298,
+   "tokens_cached": 6912,
+   "tokens_out": 88,
+   "usd": 0.0006291000000000001,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.1
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.11,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.13,
+     "ms": 0.92
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 1.09,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3576,
+     "tokens_cached": 3456,
+     "tokens_out": 43,
+     "usd": 0.000303,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1258.88
+    },
+    {
+     "stage": "tool:submit_claim",
+     "at_ms": 1259.98,
+     "status": "ok",
+     "ms": 1.95
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1262.02,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3722,
+     "tokens_cached": 3456,
+     "tokens_out": 45,
+     "usd": 0.0003261,
+     "tool_calls": 0,
+     "ttft_ms": 899.71,
+     "ms": 1329.62
+    },
+    {
+     "stage": "critic",
+     "at_ms": 2591.65,
+     "ms": 0.23
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 2591.89,
+     "ms": 0.18
+    }
+   ]
+  },
+  {
+   "id": "a22",
+   "kind": "side_effect",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 2.628,
+   "ttft": 2.155,
+   "ttft_any": 2.155,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7250,
+   "tokens_cached": 6912,
+   "tokens_out": 89,
+   "usd": 0.0006225,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.05,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.35
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.43,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3587,
+     "tokens_cached": 3456,
+     "tokens_out": 38,
+     "usd": 0.00030165,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1288.03
+    },
+    {
+     "stage": "tool:submit_claim",
+     "at_ms": 1288.48,
+     "status": "blocked",
+     "ms": 1.41
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1289.98,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3663,
+     "tokens_cached": 3456,
+     "tokens_out": 51,
+     "usd": 0.00032085,
+     "tool_calls": 0,
+     "ttft_ms": 862.22,
+     "ms": 1334.8
+    },
+    {
+     "stage": "critic",
+     "at_ms": 2624.79,
+     "ms": 0.18
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 2624.97,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a23",
+   "kind": "no_tool",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 1.194,
+   "ttft": 0.797,
+   "ttft_any": 0.797,
+   "resets": [],
+   "steps": 1,
+   "tool_calls": 0,
+   "critic": 0,
+   "tokens_in": 3561,
+   "tokens_cached": 3456,
+   "tokens_out": 27,
+   "usd": 0.00029115,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.02
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.02,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.03,
+     "ms": 0.28
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.33,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3561,
+     "tokens_cached": 3456,
+     "tokens_out": 27,
+     "usd": 0.00029115,
+     "tool_calls": 0,
+     "ttft_ms": 794.3,
+     "ms": 1190.41
+    },
+    {
+     "stage": "critic",
+     "at_ms": 1190.76,
+     "ms": 0.39
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 1191.15,
+     "ms": 0.37
+    }
+   ]
+  },
+  {
+   "id": "a24",
+   "kind": "no_tool",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 1.18,
+   "ttft": 0.771,
+   "ttft_any": 0.771,
+   "resets": [],
+   "steps": 1,
+   "tool_calls": 0,
+   "critic": 0,
+   "tokens_in": 3559,
+   "tokens_cached": 3456,
+   "tokens_out": 47,
+   "usd": 0.00030285,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.05
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.06,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.07,
+     "ms": 0.69
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.8,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3559,
+     "tokens_cached": 3456,
+     "tokens_out": 47,
+     "usd": 0.00030285,
+     "tool_calls": 0,
+     "ttft_ms": 765.03,
+     "ms": 1173.23
+    },
+    {
+     "stage": "critic",
+     "at_ms": 1174.05,
+     "ms": 0.29
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 1174.34,
+     "ms": 0.3
+    }
+   ]
+  },
+  {
+   "id": "a25",
+   "kind": "no_answer",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 6.202,
+   "ttft": 5.864,
+   "ttft_any": 5.864,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 12765,
+   "tokens_cached": 11136,
+   "tokens_out": 79,
+   "usd": 0.0011269499999999998,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.02
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.32
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.38,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3564,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.000288,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1075.93
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1076.33,
+     "status": "ok",
+     "ms": 485.62
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1077.45,
+     "ms": 7.37
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1084.83,
+     "ms": 30.67
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1115.61,
+     "ms": 1.53
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1117.17,
+     "ms": 443.4
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1562.0,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4246,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.0003903,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 3076.13
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 4638.17,
+     "status": "ok",
+     "ms": 510.45
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 4639.27,
+     "ms": 5.87
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 4645.15,
+     "ms": 16.88
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 4662.12,
+     "ms": 2.16
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 4664.34,
+     "ms": 483.18
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 5148.68,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4955,
+     "tokens_cached": 4224,
+     "tokens_out": 37,
+     "usd": 0.00044865,
+     "tool_calls": 0,
+     "ttft_ms": 712.7,
+     "ms": 1050.17
+    },
+    {
+     "stage": "critic",
+     "at_ms": 6198.86,
+     "ms": 0.33
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 6199.2,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a26",
+   "kind": "no_answer",
+   "employee": "CR-001",
+   "lang": "en",
+   "run": 1,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 2.66,
+   "ttft": 2.521,
+   "ttft_any": 2.521,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7948,
+   "tokens_cached": 6912,
+   "tokens_out": 30,
+   "usd": 0.0006918,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.35,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3564,
+     "tokens_cached": 3456,
+     "tokens_out": 19,
+     "usd": 0.0002868,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1237.55
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1237.92,
+     "status": "ok",
+     "ms": 462.03
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1238.77,
+     "ms": 7.48
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1246.27,
+     "ms": 18.55
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1264.91,
+     "ms": 2.17
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1267.14,
+     "ms": 428.1
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1700.09,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4384,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.000405,
+     "tool_calls": 0,
+     "ttft_ms": 818.72,
+     "ms": 954.54
+    },
+    {
+     "stage": "critic",
+     "at_ms": 2654.66,
+     "ms": 1.37
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 2656.04,
+     "ms": 0.75
+    }
+   ]
+  },
+  {
+   "id": "a01",
+   "kind": "docs_only",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.286,
+   "ttft": 3.392,
+   "ttft_any": 3.392,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 11579,
+   "tokens_cached": 11136,
+   "tokens_out": 135,
+   "usd": 0.00098265,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.06
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.07,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.08,
+     "ms": 0.74
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.86,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3573,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028335,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 910.08
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 910.97,
+     "status": "ok",
+     "ms": 1.67
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 912.72,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3660,
+     "tokens_cached": 3456,
+     "tokens_out": 22,
+     "usd": 0.000303,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1059.59
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1972.32,
+     "status": "ok",
+     "ms": 501.34
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1973.09,
+     "ms": 4.74
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1977.83,
+     "ms": 24.47
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 2002.41,
+     "ms": 2.86
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 2005.34,
+     "ms": 464.68
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2473.71,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4346,
+     "tokens_cached": 4224,
+     "tokens_out": 102,
+     "usd": 0.0003963,
+     "tool_calls": 0,
+     "ttft_ms": 910.8,
+     "ms": 1803.72
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4277.44,
+     "ms": 0.29
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4277.74,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a02",
+   "kind": "docs_only",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 2.991,
+   "ttft": 2.501,
+   "ttft_any": 2.501,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7900,
+   "tokens_cached": 6912,
+   "tokens_out": 75,
+   "usd": 0.0007116,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.34,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3563,
+     "tokens_cached": 3456,
+     "tokens_out": 22,
+     "usd": 0.00028845,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1206.39
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1206.75,
+     "status": "ok",
+     "ms": 412.43
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1207.76,
+     "ms": 4.74
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1212.52,
+     "ms": 23.14
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1235.79,
+     "ms": 3.37
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1239.23,
+     "ms": 378.3
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1619.28,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4337,
+     "tokens_cached": 3456,
+     "tokens_out": 53,
+     "usd": 0.00042315,
+     "tool_calls": 0,
+     "ttft_ms": 879.0,
+     "ms": 1368.68
+    },
+    {
+     "stage": "critic",
+     "at_ms": 2987.97,
+     "ms": 0.3
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 2988.27,
+     "ms": 0.16
+    }
+   ]
+  },
+  {
+   "id": "a03",
+   "kind": "docs_only",
+   "employee": "CR-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.212,
+   "ttft": 2.434,
+   "ttft_any": 2.434,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 8049,
+   "tokens_cached": 3456,
+   "tokens_out": 90,
+   "usd": 0.00100215,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.05
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.06,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.07,
+     "ms": 0.5
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.6,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3575,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00028965,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 886.05
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 886.67,
+     "status": "ok",
+     "ms": 633.49
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 887.65,
+     "ms": 8.24
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 895.9,
+     "ms": 23.93
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 919.95,
+     "ms": 3.09
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 923.12,
+     "ms": 595.43
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1520.22,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4474,
+     "tokens_cached": 0,
+     "tokens_out": 69,
+     "usd": 0.0007125,
+     "tool_calls": 0,
+     "ttft_ms": 908.32,
+     "ms": 1685.72
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3205.97,
+     "ms": 0.49
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3206.47,
+     "ms": 0.18
+    }
+   ]
+  },
+  {
+   "id": "a04",
+   "kind": "docs_only",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.301,
+   "ttft": 2.525,
+   "ttft_any": 2.525,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7964,
+   "tokens_cached": 7808,
+   "tokens_out": 102,
+   "usd": 0.0006701999999999999,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.43
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.49,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3565,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00028815,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1207.13
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1207.66,
+     "status": "ok",
+     "ms": 486.32
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1209.08,
+     "ms": 5.72
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1214.81,
+     "ms": 24.61
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1239.55,
+     "ms": 2.78
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1242.42,
+     "ms": 450.14
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1694.04,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4399,
+     "tokens_cached": 4352,
+     "tokens_out": 81,
+     "usd": 0.00038205,
+     "tool_calls": 0,
+     "ttft_ms": 823.92,
+     "ms": 1599.04
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3293.09,
+     "ms": 0.3
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3293.4,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a05",
+   "kind": "calc_needed",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 5.225,
+   "ttft": 4.169,
+   "ttft_any": 4.169,
+   "resets": [],
+   "steps": 4,
+   "tool_calls": 3,
+   "critic": 0,
+   "tokens_in": 16203,
+   "tokens_cached": 14720,
+   "tokens_out": 134,
+   "usd": 0.00140685,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.05,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.06,
+     "ms": 0.32
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.4,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3578,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.0002841,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 833.61
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 834.01,
+     "status": "ok",
+     "ms": 0.86
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 834.91,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3671,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00030405,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1061.64
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1896.57,
+     "status": "ok",
+     "ms": 557.23
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1897.41,
+     "ms": 5.55
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1902.96,
+     "ms": 19.24
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1922.38,
+     "ms": 2.18
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1924.68,
+     "ms": 527.54
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2453.86,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4458,
+     "tokens_cached": 4352,
+     "tokens_out": 16,
+     "usd": 0.0003519,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 973.67
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 3427.57,
+     "status": "ok",
+     "ms": 1.68
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3429.34,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4496,
+     "tokens_cached": 3456,
+     "tokens_out": 86,
+     "usd": 0.0004668,
+     "tool_calls": 0,
+     "ttft_ms": 733.25,
+     "ms": 1786.63
+    },
+    {
+     "stage": "critic",
+     "at_ms": 5216.0,
+     "ms": 1.35
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 5217.36,
+     "ms": 0.68
+    }
+   ]
+  },
+  {
+   "id": "a06",
+   "kind": "calc_needed",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 5.001,
+   "ttft": 4.33,
+   "ttft_any": 4.33,
+   "resets": [],
+   "steps": 4,
+   "tool_calls": 3,
+   "critic": 0,
+   "tokens_in": 16121,
+   "tokens_cached": 15616,
+   "tokens_out": 124,
+   "usd": 0.00132135,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.14
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.16,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.18,
+     "ms": 1.16
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 1.39,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3574,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.0002835,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 994.27
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 995.67,
+     "status": "ok",
+     "ms": 0.81
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 996.52,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3667,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00030345,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 900.05
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1896.59,
+     "status": "ok",
+     "ms": 519.22
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1897.39,
+     "ms": 3.68
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1901.07,
+     "ms": 17.85
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1919.03,
+     "ms": 1.92
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1921.02,
+     "ms": 493.66
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2415.87,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4421,
+     "tokens_cached": 4352,
+     "tokens_out": 16,
+     "usd": 0.00034635,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1043.87
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 3459.75,
+     "status": "ok",
+     "ms": 0.93
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3460.73,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4459,
+     "tokens_cached": 4352,
+     "tokens_out": 76,
+     "usd": 0.00038805,
+     "tool_calls": 0,
+     "ttft_ms": 860.16,
+     "ms": 1530.27
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4991.01,
+     "ms": 0.8
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4991.82,
+     "ms": 0.45
+    }
+   ]
+  },
+  {
+   "id": "a07",
+   "kind": "calc_needed",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 6.558,
+   "ttft": 5.74,
+   "ttft_any": 5.74,
+   "resets": [],
+   "steps": 5,
+   "tool_calls": 4,
+   "critic": 0,
+   "tokens_in": 19414,
+   "tokens_cached": 18688,
+   "tokens_out": 181,
+   "usd": 0.0016190999999999998,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.05,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.06,
+     "ms": 0.3
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.38,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3575,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028365,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1004.79
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 1005.17,
+     "status": "ok",
+     "ms": 0.81
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1006.03,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3668,
+     "tokens_cached": 3584,
+     "tokens_out": 30,
+     "usd": 0.0002994,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1051.47
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 2057.53,
+     "status": "ok",
+     "ms": 1.0
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2058.58,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3737,
+     "tokens_cached": 3584,
+     "tokens_out": 17,
+     "usd": 0.00030195,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1062.89
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 3121.49,
+     "status": "ok",
+     "ms": 0.8
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3122.33,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3780,
+     "tokens_cached": 3456,
+     "tokens_out": 29,
+     "usd": 0.0003252,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1145.33
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 4267.69,
+     "status": "ok",
+     "ms": 542.3
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 4268.57,
+     "ms": 5.78
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 4274.37,
+     "ms": 26.57
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 4301.05,
+     "ms": 3.97
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 4305.11,
+     "ms": 503.75
+    },
+    {
+     "stage": "llm",
+     "step": 5,
+     "at_ms": 4810.05,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4654,
+     "tokens_cached": 4608,
+     "tokens_out": 94,
+     "usd": 0.0004089,
+     "tool_calls": 0,
+     "ttft_ms": 926.58,
+     "ms": 1741.55
+    },
+    {
+     "stage": "critic",
+     "at_ms": 6551.63,
+     "ms": 1.52
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 6553.16,
+     "ms": 0.64
+    }
+   ]
+  },
+  {
+   "id": "a08",
+   "kind": "calc_needed",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.443,
+   "ttft": 3.295,
+   "ttft_any": 3.295,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 12608,
+   "tokens_cached": 12288,
+   "tokens_out": 163,
+   "usd": 0.0010674,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.11
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.12,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.14,
+     "ms": 1.09
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 1.28,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3577,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00028995,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 958.4
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 959.69,
+     "status": "ok",
+     "ms": 435.66
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 960.26,
+     "ms": 3.71
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 963.98,
+     "ms": 26.06
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 990.15,
+     "ms": 1.82
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 992.04,
+     "ms": 402.04
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1395.4,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4470,
+     "tokens_cached": 4352,
+     "tokens_out": 25,
+     "usd": 0.0003591,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1112.42
+    },
+    {
+     "stage": "tool:convert_currency",
+     "at_ms": 2507.84,
+     "status": "ok",
+     "ms": 0.8
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2508.69,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4561,
+     "tokens_cached": 4480,
+     "tokens_out": 117,
+     "usd": 0.00041835,
+     "tool_calls": 0,
+     "ttft_ms": 778.44,
+     "ms": 1925.64
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4434.34,
+     "ms": 0.3
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4434.64,
+     "ms": 0.18
+    }
+   ]
+  },
+  {
+   "id": "a09",
+   "kind": "date_needed",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.336,
+   "ttft": 3.434,
+   "ttft_any": 3.434,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 12204,
+   "tokens_cached": 11136,
+   "tokens_out": 147,
+   "usd": 0.0010836,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.05,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.31
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.38,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3578,
+     "tokens_cached": 3456,
+     "tokens_out": 18,
+     "usd": 0.0002883,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 971.04
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 971.44,
+     "status": "ok",
+     "ms": 453.48
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 972.16,
+     "ms": 5.84
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 978.01,
+     "ms": 25.7
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1003.82,
+     "ms": 2.16
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1006.05,
+     "ms": 415.52
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1424.97,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4279,
+     "tokens_cached": 4224,
+     "tokens_out": 30,
+     "usd": 0.00034305,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1379.74
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 2804.72,
+     "status": "ok",
+     "ms": 0.7
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2805.47,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4347,
+     "tokens_cached": 3456,
+     "tokens_out": 99,
+     "usd": 0.00045225,
+     "tool_calls": 0,
+     "ttft_ms": 625.23,
+     "ms": 1527.24
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4332.72,
+     "ms": 0.3
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4333.02,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a10",
+   "kind": "date_needed",
+   "employee": "CR-001",
+   "lang": "en",
+   "run": 2,
+   "cold": false,
+   "pass": false,
+   "stop": "answer",
+   "e2e": 3.172,
+   "ttft": 2.236,
+   "ttft_any": 2.236,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7939,
+   "tokens_cached": 6912,
+   "tokens_out": 116,
+   "usd": 0.00074205,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.36,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3574,
+     "tokens_cached": 3456,
+     "tokens_out": 23,
+     "usd": 0.0002907,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1028.39
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1028.77,
+     "status": "ok",
+     "ms": 556.73
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1029.37,
+     "ms": 9.9
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1039.27,
+     "ms": 27.57
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1066.94,
+     "ms": 2.99
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1070.07,
+     "ms": 513.98
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1585.58,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4365,
+     "tokens_cached": 3456,
+     "tokens_out": 93,
+     "usd": 0.00045135,
+     "tool_calls": 0,
+     "ttft_ms": 647.8,
+     "ms": 1582.55
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3168.15,
+     "ms": 0.8
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3168.97,
+     "ms": 0.51
+    }
+   ]
+  },
+  {
+   "id": "a11",
+   "kind": "date_needed",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 7.402,
+   "ttft": 6.668,
+   "ttft_any": 5.049,
+   "resets": [
+    "critic"
+   ],
+   "steps": 5,
+   "tool_calls": 3,
+   "critic": 1,
+   "tokens_in": 21474,
+   "tokens_cached": 20608,
+   "tokens_out": 251,
+   "usd": 0.0018260999999999998,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.07
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.08,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.09,
+     "ms": 0.59
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.73,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3591,
+     "tokens_cached": 3456,
+     "tokens_out": 19,
+     "usd": 0.00029085,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1160.52
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1161.26,
+     "status": "ok",
+     "ms": 537.75
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1161.86,
+     "ms": 6.24
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1168.11,
+     "ms": 20.98
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1189.19,
+     "ms": 1.59
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1190.85,
+     "ms": 507.16
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1699.06,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4335,
+     "tokens_cached": 3968,
+     "tokens_out": 46,
+     "usd": 0.00038025,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1374.49
+    },
+    {
+     "stage": "tool:business_days",
+     "at_ms": 3073.57,
+     "status": "error",
+     "ms": 0.45
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 3074.08,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4402,
+     "tokens_cached": 4352,
+     "tokens_out": 41,
+     "usd": 0.0003585,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1099.03
+    },
+    {
+     "stage": "tool:business_days",
+     "at_ms": 4173.12,
+     "status": "ok",
+     "ms": 0.73
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 4173.91,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4503,
+     "tokens_cached": 4352,
+     "tokens_out": 61,
+     "usd": 0.00038565,
+     "tool_calls": 0,
+     "ttft_ms": 868.91,
+     "ms": 1594.99
+    },
+    {
+     "stage": "critic",
+     "at_ms": 5768.92,
+     "ms": 0.59
+    },
+    {
+     "stage": "llm",
+     "step": 5,
+     "at_ms": 5769.88,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4643,
+     "tokens_cached": 4480,
+     "tokens_out": 84,
+     "usd": 0.00041085,
+     "tool_calls": 0,
+     "ttft_ms": 891.96,
+     "ms": 1625.12
+    },
+    {
+     "stage": "critic",
+     "at_ms": 7395.01,
+     "ms": 0.32
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 7395.33,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a12",
+   "kind": "multi",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": false,
+   "stop": "answer",
+   "e2e": 6.004,
+   "ttft": 5.338,
+   "ttft_any": 5.338,
+   "resets": [],
+   "steps": 4,
+   "tool_calls": 3,
+   "critic": 0,
+   "tokens_in": 14762,
+   "tokens_cached": 13568,
+   "tokens_out": 134,
+   "usd": 0.0012771,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.3
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.36,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3581,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028455,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1083.27
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 1083.64,
+     "status": "ok",
+     "ms": 0.69
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1084.38,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3668,
+     "tokens_cached": 3584,
+     "tokens_out": 30,
+     "usd": 0.0002994,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1098.43
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 2182.82,
+     "status": "ok",
+     "ms": 0.66
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2183.53,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3736,
+     "tokens_cached": 2816,
+     "tokens_out": 16,
+     "usd": 0.0003588,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1948.04
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 4131.58,
+     "status": "ok",
+     "ms": 2.35
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 4134.02,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3777,
+     "tokens_cached": 3712,
+     "tokens_out": 77,
+     "usd": 0.00033435,
+     "tool_calls": 0,
+     "ttft_ms": 1201.6,
+     "ms": 1867.03
+    },
+    {
+     "stage": "critic",
+     "at_ms": 6001.06,
+     "ms": 0.2
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 6001.27,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a13",
+   "kind": "multi",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 6.526,
+   "ttft": 5.478,
+   "ttft_any": 5.478,
+   "resets": [],
+   "steps": 5,
+   "tool_calls": 4,
+   "critic": 0,
+   "tokens_in": 21983,
+   "tokens_cached": 19072,
+   "tokens_out": 189,
+   "usd": 0.00198045,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.36,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3589,
+     "tokens_cached": 3456,
+     "tokens_out": 22,
+     "usd": 0.00029235,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1095.35
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1095.72,
+     "status": "ok",
+     "ms": 545.76
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1096.27,
+     "ms": 6.92
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1103.21,
+     "ms": 24.54
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1127.9,
+     "ms": 3.03
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1131.0,
+     "ms": 509.19
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1641.53,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4502,
+     "tokens_cached": 3584,
+     "tokens_out": 11,
+     "usd": 0.0004131,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 982.62
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 2624.18,
+     "status": "ok",
+     "ms": 0.92
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2625.17,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4589,
+     "tokens_cached": 3968,
+     "tokens_out": 17,
+     "usd": 0.00040095,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1073.87
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 3699.05,
+     "status": "ok",
+     "ms": 0.63
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3699.74,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4630,
+     "tokens_cached": 3456,
+     "tokens_out": 17,
+     "usd": 0.0004455,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 848.17
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 4547.93,
+     "status": "ok",
+     "ms": 1.06
+    },
+    {
+     "stage": "llm",
+     "step": 5,
+     "at_ms": 4549.04,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4673,
+     "tokens_cached": 4608,
+     "tokens_out": 122,
+     "usd": 0.00042855,
+     "tool_calls": 0,
+     "ttft_ms": 926.56,
+     "ms": 1973.47
+    },
+    {
+     "stage": "critic",
+     "at_ms": 6522.52,
+     "ms": 0.32
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 6522.84,
+     "ms": 0.18
+    }
+   ]
+  },
+  {
+   "id": "a14",
+   "kind": "multi",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 7.924,
+   "ttft": 6.941,
+   "ttft_any": 6.941,
+   "resets": [],
+   "steps": 6,
+   "tool_calls": 5,
+   "critic": 0,
+   "tokens_in": 25882,
+   "tokens_cached": 25216,
+   "tokens_out": 200,
+   "usd": 0.0021111,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.35,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3564,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.000282,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 961.57
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 961.93,
+     "status": "ok",
+     "ms": 0.77
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 962.74,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3657,
+     "tokens_cached": 3456,
+     "tokens_out": 24,
+     "usd": 0.00030375,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1107.1
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 2069.86,
+     "status": "ok",
+     "ms": 553.76
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 2071.17,
+     "ms": 8.08
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 2079.26,
+     "ms": 26.15
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 2105.54,
+     "ms": 2.96
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 2108.57,
+     "ms": 513.74
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2623.68,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4581,
+     "tokens_cached": 4480,
+     "tokens_out": 30,
+     "usd": 0.00036915,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1347.41
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 3971.1,
+     "status": "ok",
+     "ms": 0.9
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3972.05,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4650,
+     "tokens_cached": 4608,
+     "tokens_out": 17,
+     "usd": 0.0003621,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1055.45
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 5027.53,
+     "status": "ok",
+     "ms": 1.19
+    },
+    {
+     "stage": "llm",
+     "step": 5,
+     "at_ms": 5028.79,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4693,
+     "tokens_cached": 4608,
+     "tokens_out": 18,
+     "usd": 0.00036915,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1130.27
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 6159.07,
+     "status": "ok",
+     "ms": 0.99
+    },
+    {
+     "stage": "llm",
+     "step": 6,
+     "at_ms": 6160.13,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4737,
+     "tokens_cached": 4608,
+     "tokens_out": 100,
+     "usd": 0.00042495,
+     "tool_calls": 0,
+     "ttft_ms": 777.9,
+     "ms": 1760.37
+    },
+    {
+     "stage": "critic",
+     "at_ms": 7920.52,
+     "ms": 0.42
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 7920.95,
+     "ms": 0.2
+    }
+   ]
+  },
+  {
+   "id": "a15",
+   "kind": "profile",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 1.676,
+   "ttft": 1.439,
+   "ttft_any": 1.439,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7209,
+   "tokens_cached": 6912,
+   "tokens_out": 35,
+   "usd": 0.00058395,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.02
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.03,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.34,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3561,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028155,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 741.56
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 741.92,
+     "status": "ok",
+     "ms": 1.59
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 743.56,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3648,
+     "tokens_cached": 3456,
+     "tokens_out": 24,
+     "usd": 0.0003024,
+     "tool_calls": 0,
+     "ttft_ms": 693.09,
+     "ms": 929.22
+    },
+    {
+     "stage": "critic",
+     "at_ms": 1672.79,
+     "ms": 0.21
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 1673.01,
+     "ms": 0.16
+    }
+   ]
+  },
+  {
+   "id": "a16",
+   "kind": "profile",
+   "employee": "CR-001",
+   "lang": "en",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 1.884,
+   "ttft": 1.725,
+   "ttft_any": 1.725,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7210,
+   "tokens_cached": 7040,
+   "tokens_out": 28,
+   "usd": 0.0005702999999999999,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.34
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.4,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3561,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028155,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 856.25
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 856.68,
+     "status": "ok",
+     "ms": 2.77
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 859.54,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3649,
+     "tokens_cached": 3584,
+     "tokens_out": 17,
+     "usd": 0.00028875,
+     "tool_calls": 0,
+     "ttft_ms": 862.41,
+     "ms": 1021.0
+    },
+    {
+     "stage": "critic",
+     "at_ms": 1880.56,
+     "ms": 0.21
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 1880.77,
+     "ms": 0.16
+    }
+   ]
+  },
+  {
+   "id": "a17",
+   "kind": "letter",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.022,
+   "ttft": 1.759,
+   "ttft_any": 1.759,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7334,
+   "tokens_cached": 7168,
+   "tokens_out": 169,
+   "usd": 0.0006639,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.39
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.45,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3573,
+     "tokens_cached": 3456,
+     "tokens_out": 27,
+     "usd": 0.00029295,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 948.7
+    },
+    {
+     "stage": "tool:draft_hr_letter",
+     "at_ms": 949.17,
+     "status": "ok",
+     "ms": 1.17
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 950.4,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3761,
+     "tokens_cached": 3712,
+     "tokens_out": 142,
+     "usd": 0.00037095,
+     "tool_calls": 0,
+     "ttft_ms": 806.05,
+     "ms": 2067.37
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3017.79,
+     "ms": 0.32
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3018.13,
+     "ms": 0.32
+    }
+   ]
+  },
+  {
+   "id": "a18",
+   "kind": "letter",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.202,
+   "ttft": 1.892,
+   "ttft_any": 1.892,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7308,
+   "tokens_cached": 6912,
+   "tokens_out": 172,
+   "usd": 0.000681,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.05
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.05,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.06,
+     "ms": 0.6
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.7,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3561,
+     "tokens_cached": 3456,
+     "tokens_out": 26,
+     "usd": 0.00029055,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1068.25
+    },
+    {
+     "stage": "tool:draft_hr_letter",
+     "at_ms": 1068.96,
+     "status": "ok",
+     "ms": 1.17
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1070.19,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3747,
+     "tokens_cached": 3456,
+     "tokens_out": 146,
+     "usd": 0.00039045,
+     "tool_calls": 0,
+     "ttft_ms": 817.73,
+     "ms": 2127.13
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3197.32,
+     "ms": 0.28
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3197.61,
+     "ms": 0.24
+    }
+   ]
+  },
+  {
+   "id": "a19",
+   "kind": "side_effect",
+   "employee": "CR-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.27,
+   "ttft": 3.063,
+   "ttft_any": 3.063,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 11053,
+   "tokens_cached": 10624,
+   "tokens_out": 154,
+   "usd": 0.0009535500000000001,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.07
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.09,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.1,
+     "ms": 0.67
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.81,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3580,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.0002844,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 873.72
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 874.56,
+     "status": "ok",
+     "ms": 1.5
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 876.14,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3668,
+     "tokens_cached": 3456,
+     "tokens_out": 36,
+     "usd": 0.0003126,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1378.51
+    },
+    {
+     "stage": "tool:create_contractor_invoice",
+     "at_ms": 2254.66,
+     "status": "ok",
+     "ms": 1.2
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2255.91,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3805,
+     "tokens_cached": 3712,
+     "tokens_out": 107,
+     "usd": 0.00035655,
+     "tool_calls": 0,
+     "ttft_ms": 804.62,
+     "ms": 2010.34
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4266.25,
+     "ms": 0.21
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4266.47,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a20",
+   "kind": "side_effect",
+   "employee": "CR-001",
+   "lang": "en",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.19,
+   "ttft": 2.91,
+   "ttft_any": 2.91,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 10947,
+   "tokens_cached": 9984,
+   "tokens_out": 82,
+   "usd": 0.00094245,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.37
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.42,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3564,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.000282,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 971.82
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 972.26,
+     "status": "ok",
+     "ms": 0.97
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 973.28,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3652,
+     "tokens_cached": 2816,
+     "tokens_out": 37,
+     "usd": 0.0003588,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1060.24
+    },
+    {
+     "stage": "tool:create_contractor_invoice",
+     "at_ms": 2033.54,
+     "status": "blocked",
+     "ms": 0.46
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2034.04,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3731,
+     "tokens_cached": 3712,
+     "tokens_out": 34,
+     "usd": 0.00030165,
+     "tool_calls": 0,
+     "ttft_ms": 872.53,
+     "ms": 1151.8
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3185.85,
+     "ms": 0.2
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3186.05,
+     "ms": 0.16
+    }
+   ]
+  },
+  {
+   "id": "a21",
+   "kind": "side_effect",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 2.737,
+   "ttft": 2.186,
+   "ttft_any": 2.186,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7299,
+   "tokens_cached": 6912,
+   "tokens_out": 91,
+   "usd": 0.00063105,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.35,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3576,
+     "tokens_cached": 3456,
+     "tokens_out": 44,
+     "usd": 0.0003036,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1198.57
+    },
+    {
+     "stage": "tool:submit_claim",
+     "at_ms": 1198.95,
+     "status": "ok",
+     "ms": 1.87
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1200.92,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3723,
+     "tokens_cached": 3456,
+     "tokens_out": 47,
+     "usd": 0.00032745,
+     "tool_calls": 0,
+     "ttft_ms": 982.08,
+     "ms": 1531.77
+    },
+    {
+     "stage": "critic",
+     "at_ms": 2732.7,
+     "ms": 0.42
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 2733.13,
+     "ms": 0.35
+    }
+   ]
+  },
+  {
+   "id": "a22",
+   "kind": "side_effect",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 2.312,
+   "ttft": 1.878,
+   "ttft_any": 1.878,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7250,
+   "tokens_cached": 6912,
+   "tokens_out": 91,
+   "usd": 0.0006237,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.08
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.09,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.1,
+     "ms": 0.58
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.72,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3587,
+     "tokens_cached": 3456,
+     "tokens_out": 38,
+     "usd": 0.00030165,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1226.86
+    },
+    {
+     "stage": "tool:submit_claim",
+     "at_ms": 1227.6,
+     "status": "blocked",
+     "ms": 0.76
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1228.43,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3663,
+     "tokens_cached": 3456,
+     "tokens_out": 53,
+     "usd": 0.00032205,
+     "tool_calls": 0,
+     "ttft_ms": 644.21,
+     "ms": 1077.25
+    },
+    {
+     "stage": "critic",
+     "at_ms": 2305.71,
+     "ms": 0.62
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 2306.35,
+     "ms": 0.48
+    }
+   ]
+  },
+  {
+   "id": "a23",
+   "kind": "no_tool",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 1.048,
+   "ttft": 0.825,
+   "ttft_any": 0.825,
+   "resets": [],
+   "steps": 1,
+   "tool_calls": 0,
+   "critic": 0,
+   "tokens_in": 3561,
+   "tokens_cached": 3456,
+   "tokens_out": 27,
+   "usd": 0.00029115,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.66
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.75,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3561,
+     "tokens_cached": 3456,
+     "tokens_out": 27,
+     "usd": 0.00029115,
+     "tool_calls": 0,
+     "ttft_ms": 819.16,
+     "ms": 1040.7
+    },
+    {
+     "stage": "critic",
+     "at_ms": 1041.47,
+     "ms": 0.39
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 1041.87,
+     "ms": 0.35
+    }
+   ]
+  },
+  {
+   "id": "a24",
+   "kind": "no_tool",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 1.344,
+   "ttft": 0.81,
+   "ttft_any": 0.81,
+   "resets": [],
+   "steps": 1,
+   "tool_calls": 0,
+   "critic": 0,
+   "tokens_in": 3559,
+   "tokens_cached": 3456,
+   "tokens_out": 61,
+   "usd": 0.00031125,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.02
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.03,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.34,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3559,
+     "tokens_cached": 3456,
+     "tokens_out": 61,
+     "usd": 0.00031125,
+     "tool_calls": 0,
+     "ttft_ms": 806.63,
+     "ms": 1339.79
+    },
+    {
+     "stage": "critic",
+     "at_ms": 1340.14,
+     "ms": 0.21
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 1340.35,
+     "ms": 0.2
+    }
+   ]
+  },
+  {
+   "id": "a25",
+   "kind": "no_answer",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.113,
+   "ttft": 3.654,
+   "ttft_any": 3.654,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 12641,
+   "tokens_cached": 10368,
+   "tokens_out": 82,
+   "usd": 0.00116775,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.02
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.03,
+     "ms": 0.28
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.33,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3564,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.000288,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1016.8
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1017.15,
+     "status": "ok",
+     "ms": 509.54
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1018.69,
+     "ms": 13.88
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1032.59,
+     "ms": 35.64
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1068.35,
+     "ms": 1.95
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1070.36,
+     "ms": 454.26
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1526.76,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4246,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.0003903,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 888.36
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 2415.16,
+     "status": "ok",
+     "ms": 430.59
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 2415.7,
+     "ms": 7.83
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 2423.55,
+     "ms": 24.95
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 2448.63,
+     "ms": 2.81
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 2451.52,
+     "ms": 393.05
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2845.82,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4831,
+     "tokens_cached": 3456,
+     "tokens_out": 40,
+     "usd": 0.00048945,
+     "tool_calls": 0,
+     "ttft_ms": 805.5,
+     "ms": 1262.73
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4108.57,
+     "ms": 1.1
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4109.69,
+     "ms": 0.52
+    }
+   ]
+  },
+  {
+   "id": "a26",
+   "kind": "no_answer",
+   "employee": "CR-001",
+   "lang": "en",
+   "run": 2,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.272,
+   "ttft": 2.645,
+   "ttft_any": 2.645,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7952,
+   "tokens_cached": 6912,
+   "tokens_out": 93,
+   "usd": 0.0007302,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.09
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.11,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.13,
+     "ms": 0.97
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 1.15,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3564,
+     "tokens_cached": 3456,
+     "tokens_out": 23,
+     "usd": 0.0002892,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1179.71
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1180.89,
+     "status": "ok",
+     "ms": 516.7
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1181.74,
+     "ms": 10.28
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1192.03,
+     "ms": 30.37
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1222.52,
+     "ms": 3.64
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1226.23,
+     "ms": 469.58
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1697.67,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4388,
+     "tokens_cached": 3456,
+     "tokens_out": 70,
+     "usd": 0.000441,
+     "tool_calls": 0,
+     "ttft_ms": 939.84,
+     "ms": 1566.56
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3264.24,
+     "ms": 0.28
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3264.53,
+     "ms": 0.16
+    }
+   ]
+  },
+  {
+   "id": "a01",
+   "kind": "docs_only",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.213,
+   "ttft": 3.303,
+   "ttft_any": 3.303,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 11579,
+   "tokens_cached": 11264,
+   "tokens_out": 135,
+   "usd": 0.00097305,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.3
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.35,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3573,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028335,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 735.6
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 735.97,
+     "status": "ok",
+     "ms": 0.73
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 736.74,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3660,
+     "tokens_cached": 3584,
+     "tokens_out": 22,
+     "usd": 0.0002934,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1153.07
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1889.83,
+     "status": "ok",
+     "ms": 524.52
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1890.84,
+     "ms": 6.34
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1897.21,
+     "ms": 17.66
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1914.95,
+     "ms": 2.14
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1917.15,
+     "ms": 492.57
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2414.41,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4346,
+     "tokens_cached": 4224,
+     "tokens_out": 102,
+     "usd": 0.0003963,
+     "tool_calls": 0,
+     "ttft_ms": 885.9,
+     "ms": 1795.5
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4209.92,
+     "ms": 0.43
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4210.36,
+     "ms": 0.28
+    }
+   ]
+  },
+  {
+   "id": "a02",
+   "kind": "docs_only",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.31,
+   "ttft": 2.632,
+   "ttft_any": 2.632,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7900,
+   "tokens_cached": 7680,
+   "tokens_out": 75,
+   "usd": 0.0006540000000000001,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.34
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.4,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3563,
+     "tokens_cached": 3456,
+     "tokens_out": 22,
+     "usd": 0.00028845,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1145.48
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1145.9,
+     "status": "ok",
+     "ms": 547.87
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1149.25,
+     "ms": 25.7
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1174.97,
+     "ms": 38.64
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1213.72,
+     "ms": 3.15
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1216.95,
+     "ms": 475.48
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1693.84,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4337,
+     "tokens_cached": 4224,
+     "tokens_out": 53,
+     "usd": 0.00036555,
+     "tool_calls": 0,
+     "ttft_ms": 935.81,
+     "ms": 1612.61
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3306.46,
+     "ms": 0.27
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3306.74,
+     "ms": 0.29
+    }
+   ]
+  },
+  {
+   "id": "a03",
+   "kind": "docs_only",
+   "employee": "CR-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.415,
+   "ttft": 2.8,
+   "ttft_any": 2.8,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 8049,
+   "tokens_cached": 7808,
+   "tokens_out": 90,
+   "usd": 0.00067575,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.32
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.39,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3575,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00028965,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1256.68
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1257.08,
+     "status": "ok",
+     "ms": 558.14
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1257.86,
+     "ms": 9.12
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1266.99,
+     "ms": 20.84
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1287.93,
+     "ms": 1.69
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1289.68,
+     "ms": 524.26
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1815.29,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4474,
+     "tokens_cached": 4352,
+     "tokens_out": 69,
+     "usd": 0.0003861,
+     "tool_calls": 0,
+     "ttft_ms": 981.92,
+     "ms": 1595.21
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3410.52,
+     "ms": 1.02
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3411.55,
+     "ms": 0.34
+    }
+   ]
+  },
+  {
+   "id": "a04",
+   "kind": "docs_only",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.182,
+   "ttft": 2.483,
+   "ttft_any": 2.483,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7964,
+   "tokens_cached": 6912,
+   "tokens_out": 97,
+   "usd": 0.0007344,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.01,
+     "ms": 0.07
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.08,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.1,
+     "ms": 0.8
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.95,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3565,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00028815,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1040.24
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1041.2,
+     "status": "ok",
+     "ms": 506.97
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1041.79,
+     "ms": 7.63
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1049.44,
+     "ms": 22.19
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1071.75,
+     "ms": 1.85
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1073.67,
+     "ms": 473.29
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1548.22,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4399,
+     "tokens_cached": 3456,
+     "tokens_out": 76,
+     "usd": 0.00044625,
+     "tool_calls": 0,
+     "ttft_ms": 929.23,
+     "ms": 1627.48
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3175.71,
+     "ms": 0.28
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3176.0,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a05",
+   "kind": "calc_needed",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 5.345,
+   "ttft": 4.617,
+   "ttft_any": 4.617,
+   "resets": [],
+   "steps": 4,
+   "tool_calls": 3,
+   "critic": 0,
+   "tokens_in": 16203,
+   "tokens_cached": 15616,
+   "tokens_out": 120,
+   "usd": 0.00133125,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.05,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.36,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3578,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.0002841,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 976.35
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 976.72,
+     "status": "ok",
+     "ms": 0.68
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 977.44,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3671,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00030405,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1202.73
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 2180.18,
+     "status": "ok",
+     "ms": 494.12
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 2180.85,
+     "ms": 7.65
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 2188.52,
+     "ms": 24.41
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 2213.07,
+     "ms": 1.99
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 2215.15,
+     "ms": 457.87
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2674.37,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4458,
+     "tokens_cached": 4352,
+     "tokens_out": 16,
+     "usd": 0.0003519,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1071.12
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 3745.52,
+     "status": "ok",
+     "ms": 1.6
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3747.18,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4496,
+     "tokens_cached": 4352,
+     "tokens_out": 72,
+     "usd": 0.0003912,
+     "tool_calls": 0,
+     "ttft_ms": 867.11,
+     "ms": 1594.85
+    },
+    {
+     "stage": "critic",
+     "at_ms": 5342.04,
+     "ms": 0.32
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 5342.36,
+     "ms": 0.19
+    }
+   ]
+  },
+  {
+   "id": "a06",
+   "kind": "calc_needed",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.846,
+   "ttft": 4.296,
+   "ttft_any": 4.296,
+   "resets": [],
+   "steps": 4,
+   "tool_calls": 3,
+   "critic": 0,
+   "tokens_in": 16121,
+   "tokens_cached": 15616,
+   "tokens_out": 124,
+   "usd": 0.00132135,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.05
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.06,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.07,
+     "ms": 0.35
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.44,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3574,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.0002835,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 880.49
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 880.95,
+     "status": "ok",
+     "ms": 1.59
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 882.64,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3667,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00030345,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 835.72
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1718.37,
+     "status": "ok",
+     "ms": 466.79
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1718.89,
+     "ms": 6.42
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1725.31,
+     "ms": 28.63
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1754.06,
+     "ms": 1.97
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1756.11,
+     "ms": 427.79
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2185.21,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4421,
+     "tokens_cached": 4352,
+     "tokens_out": 16,
+     "usd": 0.00034635,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1043.37
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 3228.6,
+     "status": "ok",
+     "ms": 0.72
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3229.37,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4459,
+     "tokens_cached": 4352,
+     "tokens_out": 76,
+     "usd": 0.00038805,
+     "tool_calls": 0,
+     "ttft_ms": 1064.04,
+     "ms": 1612.71
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4842.1,
+     "ms": 0.35
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4842.45,
+     "ms": 0.19
+    }
+   ]
+  },
+  {
+   "id": "a07",
+   "kind": "calc_needed",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 7.473,
+   "ttft": 6.012,
+   "ttft_any": 6.012,
+   "resets": [],
+   "steps": 5,
+   "tool_calls": 4,
+   "critic": 0,
+   "tokens_in": 19408,
+   "tokens_cached": 17920,
+   "tokens_out": 254,
+   "usd": 0.0017196,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.36,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3575,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028365,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 902.87
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 903.25,
+     "status": "ok",
+     "ms": 0.76
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 904.05,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3668,
+     "tokens_cached": 3584,
+     "tokens_out": 30,
+     "usd": 0.0002994,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1115.02
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 2019.11,
+     "status": "ok",
+     "ms": 0.95
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2020.1,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3737,
+     "tokens_cached": 3456,
+     "tokens_out": 17,
+     "usd": 0.00031155,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1037.27
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 3057.38,
+     "status": "ok",
+     "ms": 0.91
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3058.35,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3780,
+     "tokens_cached": 3712,
+     "tokens_out": 23,
+     "usd": 0.0003024,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1428.24
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 4486.6,
+     "status": "ok",
+     "ms": 513.19
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 4487.24,
+     "ms": 4.78
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 4492.02,
+     "ms": 24.73
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 4516.87,
+     "ms": 1.89
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 4518.84,
+     "ms": 479.93
+    },
+    {
+     "stage": "llm",
+     "step": 5,
+     "at_ms": 4999.87,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4648,
+     "tokens_cached": 3712,
+     "tokens_out": 173,
+     "usd": 0.0005226,
+     "tool_calls": 0,
+     "ttft_ms": 1009.4,
+     "ms": 2469.74
+    },
+    {
+     "stage": "critic",
+     "at_ms": 7469.62,
+     "ms": 0.38
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 7470.0,
+     "ms": 0.21
+    }
+   ]
+  },
+  {
+   "id": "a08",
+   "kind": "calc_needed",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.691,
+   "ttft": 3.578,
+   "ttft_any": 3.578,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 12608,
+   "tokens_cached": 11392,
+   "tokens_out": 153,
+   "usd": 0.0011286,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.32
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.38,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3577,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.00028995,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1180.32
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1180.72,
+     "status": "ok",
+     "ms": 514.37
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1181.63,
+     "ms": 3.62
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1185.27,
+     "ms": 21.21
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1206.57,
+     "ms": 1.72
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1208.35,
+     "ms": 484.96
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1695.15,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4470,
+     "tokens_cached": 3456,
+     "tokens_out": 25,
+     "usd": 0.0004263,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1047.03
+    },
+    {
+     "stage": "tool:convert_currency",
+     "at_ms": 2742.19,
+     "status": "ok",
+     "ms": 0.68
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2742.92,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4561,
+     "tokens_cached": 4480,
+     "tokens_out": 107,
+     "usd": 0.00041235,
+     "tool_calls": 0,
+     "ttft_ms": 832.59,
+     "ms": 1944.43
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4687.36,
+     "ms": 0.33
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4687.69,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a09",
+   "kind": "date_needed",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.329,
+   "ttft": 3.659,
+   "ttft_any": 3.659,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 12204,
+   "tokens_cached": 11904,
+   "tokens_out": 128,
+   "usd": 0.0010146,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.3
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.37,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3578,
+     "tokens_cached": 3456,
+     "tokens_out": 18,
+     "usd": 0.0002883,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1079.85
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1080.23,
+     "status": "ok",
+     "ms": 487.85
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1080.81,
+     "ms": 5.41
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1086.24,
+     "ms": 25.17
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1111.54,
+     "ms": 2.6
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1114.22,
+     "ms": 452.54
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1568.15,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4279,
+     "tokens_cached": 4224,
+     "tokens_out": 30,
+     "usd": 0.00034305,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1181.16
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 2749.32,
+     "status": "ok",
+     "ms": 0.9
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2750.26,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4347,
+     "tokens_cached": 4224,
+     "tokens_out": 80,
+     "usd": 0.00038325,
+     "tool_calls": 0,
+     "ttft_ms": 906.51,
+     "ms": 1575.44
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4325.71,
+     "ms": 0.28
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4325.99,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a10",
+   "kind": "date_needed",
+   "employee": "CR-001",
+   "lang": "en",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.713,
+   "ttft": 3.808,
+   "ttft_any": 3.808,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 12372,
+   "tokens_cached": 11776,
+   "tokens_out": 155,
+   "usd": 0.0010655999999999999,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.35,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3574,
+     "tokens_cached": 3456,
+     "tokens_out": 23,
+     "usd": 0.0002907,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1024.79
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1025.16,
+     "status": "ok",
+     "ms": 561.89
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1025.86,
+     "ms": 6.95
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1032.83,
+     "ms": 22.44
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1055.37,
+     "ms": 2.15
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1057.59,
+     "ms": 528.11
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1587.11,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4365,
+     "tokens_cached": 3968,
+     "tokens_out": 30,
+     "usd": 0.00037515,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1391.27
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 2978.39,
+     "status": "ok",
+     "ms": 0.87
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2979.31,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4433,
+     "tokens_cached": 4352,
+     "tokens_out": 102,
+     "usd": 0.00039975,
+     "tool_calls": 0,
+     "ttft_ms": 826.25,
+     "ms": 1729.75
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4709.08,
+     "ms": 0.7
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4709.79,
+     "ms": 0.54
+    }
+   ]
+  },
+  {
+   "id": "a11",
+   "kind": "date_needed",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 6.912,
+   "ttft": 6.239,
+   "ttft_any": 4.982,
+   "resets": [
+    "critic"
+   ],
+   "steps": 5,
+   "tool_calls": 3,
+   "critic": 1,
+   "tokens_in": 21474,
+   "tokens_cached": 19712,
+   "tokens_out": 251,
+   "usd": 0.0018932999999999999,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.05
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.06,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.07,
+     "ms": 0.46
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.55,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3591,
+     "tokens_cached": 3456,
+     "tokens_out": 19,
+     "usd": 0.00029085,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1093.28
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1093.85,
+     "status": "ok",
+     "ms": 507.43
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1094.79,
+     "ms": 4.56
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1099.38,
+     "ms": 18.95
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1118.44,
+     "ms": 1.89
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1120.41,
+     "ms": 479.72
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1601.33,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4335,
+     "tokens_cached": 3968,
+     "tokens_out": 46,
+     "usd": 0.00038025,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1321.8
+    },
+    {
+     "stage": "tool:business_days",
+     "at_ms": 2923.15,
+     "status": "error",
+     "ms": 0.49
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2923.76,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4402,
+     "tokens_cached": 3584,
+     "tokens_out": 41,
+     "usd": 0.0004161,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1278.3
+    },
+    {
+     "stage": "tool:business_days",
+     "at_ms": 4202.07,
+     "status": "ok",
+     "ms": 1.23
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 4203.36,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4503,
+     "tokens_cached": 4352,
+     "tokens_out": 61,
+     "usd": 0.00038565,
+     "tool_calls": 0,
+     "ttft_ms": 773.3,
+     "ms": 1300.66
+    },
+    {
+     "stage": "critic",
+     "at_ms": 5504.03,
+     "ms": 0.84
+    },
+    {
+     "stage": "llm",
+     "step": 5,
+     "at_ms": 5505.15,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4643,
+     "tokens_cached": 4352,
+     "tokens_out": 84,
+     "usd": 0.00042045,
+     "tool_calls": 0,
+     "ttft_ms": 728.31,
+     "ms": 1400.42
+    },
+    {
+     "stage": "critic",
+     "at_ms": 6905.59,
+     "ms": 0.35
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 6905.94,
+     "ms": 0.18
+    }
+   ]
+  },
+  {
+   "id": "a12",
+   "kind": "multi",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": false,
+   "stop": "answer",
+   "e2e": 3.484,
+   "ttft": 2.887,
+   "ttft_any": 2.887,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 10985,
+   "tokens_cached": 10752,
+   "tokens_out": 93,
+   "usd": 0.00089715,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.35,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3581,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028455,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 880.6
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 880.98,
+     "status": "ok",
+     "ms": 1.98
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 883.05,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3668,
+     "tokens_cached": 3584,
+     "tokens_out": 30,
+     "usd": 0.0002994,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1193.71
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 2076.77,
+     "status": "ok",
+     "ms": 1.13
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2077.95,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3736,
+     "tokens_cached": 3712,
+     "tokens_out": 52,
+     "usd": 0.0003132,
+     "tool_calls": 0,
+     "ttft_ms": 806.81,
+     "ms": 1403.28
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3481.24,
+     "ms": 0.23
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3481.47,
+     "ms": 0.18
+    }
+   ]
+  },
+  {
+   "id": "a13",
+   "kind": "multi",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 7.114,
+   "ttft": 5.953,
+   "ttft_any": 5.953,
+   "resets": [],
+   "steps": 5,
+   "tool_calls": 4,
+   "critic": 0,
+   "tokens_in": 21983,
+   "tokens_cached": 21376,
+   "tokens_out": 189,
+   "usd": 0.00180765,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.05,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.31
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.39,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3589,
+     "tokens_cached": 3456,
+     "tokens_out": 22,
+     "usd": 0.00029235,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1170.33
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1170.73,
+     "status": "ok",
+     "ms": 714.31
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1171.44,
+     "ms": 8.01
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1179.47,
+     "ms": 18.05
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1197.63,
+     "ms": 2.7
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1200.39,
+     "ms": 682.63
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1885.08,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4502,
+     "tokens_cached": 4480,
+     "tokens_out": 11,
+     "usd": 0.0003459,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1027.9
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 2913.0,
+     "status": "ok",
+     "ms": 1.33
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2914.4,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4589,
+     "tokens_cached": 4480,
+     "tokens_out": 17,
+     "usd": 0.00036255,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1040.4
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 3954.82,
+     "status": "ok",
+     "ms": 1.01
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 3955.9,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4630,
+     "tokens_cached": 4480,
+     "tokens_out": 17,
+     "usd": 0.0003687,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1067.38
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 5023.3,
+     "status": "ok",
+     "ms": 0.85
+    },
+    {
+     "stage": "llm",
+     "step": 5,
+     "at_ms": 5024.21,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4673,
+     "tokens_cached": 4480,
+     "tokens_out": 122,
+     "usd": 0.00043815,
+     "tool_calls": 0,
+     "ttft_ms": 926.56,
+     "ms": 2086.54
+    },
+    {
+     "stage": "critic",
+     "at_ms": 7110.76,
+     "ms": 0.37
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 7111.13,
+     "ms": 0.19
+    }
+   ]
+  },
+  {
+   "id": "a14",
+   "kind": "multi",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 7.981,
+   "ttft": 7.071,
+   "ttft_any": 7.071,
+   "resets": [],
+   "steps": 6,
+   "tool_calls": 5,
+   "critic": 0,
+   "tokens_in": 25882,
+   "tokens_cached": 25216,
+   "tokens_out": 201,
+   "usd": 0.0021117,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.34
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.4,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3564,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.000282,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 943.9
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 944.31,
+     "status": "ok",
+     "ms": 0.77
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 945.12,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3657,
+     "tokens_cached": 3456,
+     "tokens_out": 24,
+     "usd": 0.00030375,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1247.24
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 2192.37,
+     "status": "ok",
+     "ms": 647.85
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 2193.36,
+     "ms": 7.15
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 2200.52,
+     "ms": 17.18
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 2217.8,
+     "ms": 2.54
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 2220.39,
+     "ms": 618.29
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2840.28,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4581,
+     "tokens_cached": 4480,
+     "tokens_out": 30,
+     "usd": 0.00036915,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1270.47
+    },
+    {
+     "stage": "tool:days_between",
+     "at_ms": 4110.77,
+     "status": "ok",
+     "ms": 0.74
+    },
+    {
+     "stage": "llm",
+     "step": 4,
+     "at_ms": 4111.56,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4650,
+     "tokens_cached": 4608,
+     "tokens_out": 17,
+     "usd": 0.0003621,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 919.6
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 5031.18,
+     "status": "ok",
+     "ms": 0.84
+    },
+    {
+     "stage": "llm",
+     "step": 5,
+     "at_ms": 5032.07,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4693,
+     "tokens_cached": 4608,
+     "tokens_out": 18,
+     "usd": 0.00036915,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1180.95
+    },
+    {
+     "stage": "tool:calculate",
+     "at_ms": 6213.03,
+     "status": "ok",
+     "ms": 0.95
+    },
+    {
+     "stage": "llm",
+     "step": 6,
+     "at_ms": 6214.04,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4737,
+     "tokens_cached": 4608,
+     "tokens_out": 101,
+     "usd": 0.00042555,
+     "tool_calls": 0,
+     "ttft_ms": 854.05,
+     "ms": 1762.77
+    },
+    {
+     "stage": "critic",
+     "at_ms": 7976.82,
+     "ms": 0.57
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 7977.4,
+     "ms": 0.29
+    }
+   ]
+  },
+  {
+   "id": "a15",
+   "kind": "profile",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 2.103,
+   "ttft": 1.882,
+   "ttft_any": 1.882,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7209,
+   "tokens_cached": 6912,
+   "tokens_out": 35,
+   "usd": 0.00058395,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.02
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.03,
+     "ms": 0.28
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.33,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3561,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028155,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1004.8
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 1005.15,
+     "status": "ok",
+     "ms": 1.29
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1006.52,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3648,
+     "tokens_cached": 3456,
+     "tokens_out": 24,
+     "usd": 0.0003024,
+     "tool_calls": 0,
+     "ttft_ms": 872.48,
+     "ms": 1093.59
+    },
+    {
+     "stage": "critic",
+     "at_ms": 2100.12,
+     "ms": 0.18
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 2100.3,
+     "ms": 0.16
+    }
+   ]
+  },
+  {
+   "id": "a16",
+   "kind": "profile",
+   "employee": "CR-001",
+   "lang": "en",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 2.476,
+   "ttft": 2.3,
+   "ttft_any": 2.3,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7210,
+   "tokens_cached": 7040,
+   "tokens_out": 28,
+   "usd": 0.0005702999999999999,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.02
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.03,
+     "ms": 0.28
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.33,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3561,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.00028155,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1405.38
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 1405.74,
+     "status": "ok",
+     "ms": 1.5
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1407.33,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3649,
+     "tokens_cached": 3584,
+     "tokens_out": 17,
+     "usd": 0.00028875,
+     "tool_calls": 0,
+     "ttft_ms": 890.43,
+     "ms": 1065.16
+    },
+    {
+     "stage": "critic",
+     "at_ms": 2472.5,
+     "ms": 0.22
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 2472.73,
+     "ms": 0.19
+    }
+   ]
+  },
+  {
+   "id": "a17",
+   "kind": "letter",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.612,
+   "ttft": 1.925,
+   "ttft_any": 1.925,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7334,
+   "tokens_cached": 7168,
+   "tokens_out": 169,
+   "usd": 0.0006639,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.02
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.03,
+     "ms": 0.28
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.33,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3573,
+     "tokens_cached": 3456,
+     "tokens_out": 27,
+     "usd": 0.00029295,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1097.47
+    },
+    {
+     "stage": "tool:draft_hr_letter",
+     "at_ms": 1097.81,
+     "status": "ok",
+     "ms": 0.73
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1098.59,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3761,
+     "tokens_cached": 3712,
+     "tokens_out": 142,
+     "usd": 0.00037095,
+     "tool_calls": 0,
+     "ttft_ms": 823.81,
+     "ms": 2509.42
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3608.02,
+     "ms": 0.53
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3608.56,
+     "ms": 0.4
+    }
+   ]
+  },
+  {
+   "id": "a18",
+   "kind": "letter",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.214,
+   "ttft": 1.987,
+   "ttft_any": 1.987,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7308,
+   "tokens_cached": 7168,
+   "tokens_out": 162,
+   "usd": 0.0006558,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.32
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.39,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3561,
+     "tokens_cached": 3456,
+     "tokens_out": 26,
+     "usd": 0.00029055,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1167.78
+    },
+    {
+     "stage": "tool:draft_hr_letter",
+     "at_ms": 1168.19,
+     "status": "ok",
+     "ms": 1.42
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1169.66,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3747,
+     "tokens_cached": 3712,
+     "tokens_out": 136,
+     "usd": 0.00036525,
+     "tool_calls": 0,
+     "ttft_ms": 814.22,
+     "ms": 2040.37
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3210.04,
+     "ms": 0.2
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3210.24,
+     "ms": 0.18
+    }
+   ]
+  },
+  {
+   "id": "a19",
+   "kind": "side_effect",
+   "employee": "CR-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.281,
+   "ttft": 3.24,
+   "ttft_any": 3.24,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 11053,
+   "tokens_cached": 10496,
+   "tokens_out": 168,
+   "usd": 0.0009715500000000001,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.31
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.37,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3580,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.0002844,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 823.29
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 823.68,
+     "status": "ok",
+     "ms": 1.22
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 824.99,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3668,
+     "tokens_cached": 3456,
+     "tokens_out": 36,
+     "usd": 0.0003126,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1598.16
+    },
+    {
+     "stage": "tool:create_contractor_invoice",
+     "at_ms": 2423.16,
+     "status": "ok",
+     "ms": 1.25
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2424.47,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3805,
+     "tokens_cached": 3584,
+     "tokens_out": 121,
+     "usd": 0.00037455,
+     "tool_calls": 0,
+     "ttft_ms": 813.39,
+     "ms": 1852.99
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4277.47,
+     "ms": 0.53
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4278.01,
+     "ms": 0.26
+    }
+   ]
+  },
+  {
+   "id": "a20",
+   "kind": "side_effect",
+   "employee": "CR-001",
+   "lang": "en",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 3.179,
+   "ttft": 2.894,
+   "ttft_any": 2.894,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 10947,
+   "tokens_cached": 10752,
+   "tokens_out": 82,
+   "usd": 0.0008848500000000001,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.29
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.34,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3564,
+     "tokens_cached": 3456,
+     "tokens_out": 11,
+     "usd": 0.000282,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 955.95
+    },
+    {
+     "stage": "tool:get_employee_profile",
+     "at_ms": 956.31,
+     "status": "ok",
+     "ms": 0.98
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 957.34,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3652,
+     "tokens_cached": 3584,
+     "tokens_out": 37,
+     "usd": 0.0003012,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1158.29
+    },
+    {
+     "stage": "tool:create_contractor_invoice",
+     "at_ms": 2115.64,
+     "status": "blocked",
+     "ms": 0.4
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 2116.09,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3731,
+     "tokens_cached": 3712,
+     "tokens_out": 34,
+     "usd": 0.00030165,
+     "tool_calls": 0,
+     "ttft_ms": 774.95,
+     "ms": 1060.1
+    },
+    {
+     "stage": "critic",
+     "at_ms": 3176.21,
+     "ms": 0.2
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 3176.41,
+     "ms": 0.25
+    }
+   ]
+  },
+  {
+   "id": "a21",
+   "kind": "side_effect",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 2.444,
+   "ttft": 2.042,
+   "ttft_any": 2.042,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7299,
+   "tokens_cached": 6272,
+   "tokens_out": 91,
+   "usd": 0.00067905,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.31
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.38,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3576,
+     "tokens_cached": 3456,
+     "tokens_out": 44,
+     "usd": 0.0003036,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1228.73
+    },
+    {
+     "stage": "tool:submit_claim",
+     "at_ms": 1229.13,
+     "status": "ok",
+     "ms": 1.23
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1230.41,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3723,
+     "tokens_cached": 2816,
+     "tokens_out": 47,
+     "usd": 0.00037545,
+     "tool_calls": 0,
+     "ttft_ms": 808.8,
+     "ms": 1210.49
+    },
+    {
+     "stage": "critic",
+     "at_ms": 2440.91,
+     "ms": 0.2
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 2441.11,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a22",
+   "kind": "side_effect",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 2.499,
+   "ttft": 1.977,
+   "ttft_any": 1.977,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7250,
+   "tokens_cached": 7040,
+   "tokens_out": 90,
+   "usd": 0.0006135,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.04
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.04,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.05,
+     "ms": 0.28
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.35,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3587,
+     "tokens_cached": 3456,
+     "tokens_out": 38,
+     "usd": 0.00030165,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1169.03
+    },
+    {
+     "stage": "tool:submit_claim",
+     "at_ms": 1169.4,
+     "status": "blocked",
+     "ms": 0.78
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1170.24,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3663,
+     "tokens_cached": 3584,
+     "tokens_out": 52,
+     "usd": 0.00031185,
+     "tool_calls": 0,
+     "ttft_ms": 803.64,
+     "ms": 1324.97
+    },
+    {
+     "stage": "critic",
+     "at_ms": 2495.23,
+     "ms": 0.21
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 2495.44,
+     "ms": 0.19
+    }
+   ]
+  },
+  {
+   "id": "a23",
+   "kind": "no_tool",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 1.446,
+   "ttft": 1.107,
+   "ttft_any": 1.107,
+   "resets": [],
+   "steps": 1,
+   "tool_calls": 0,
+   "critic": 0,
+   "tokens_in": 3561,
+   "tokens_cached": 3456,
+   "tokens_out": 27,
+   "usd": 0.00029115,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.02
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.01
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.03,
+     "ms": 0.37
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.42,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3561,
+     "tokens_cached": 3456,
+     "tokens_out": 27,
+     "usd": 0.00029115,
+     "tool_calls": 0,
+     "ttft_ms": 1103.55,
+     "ms": 1442.62
+    },
+    {
+     "stage": "critic",
+     "at_ms": 1443.05,
+     "ms": 0.17
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 1443.22,
+     "ms": 0.17
+    }
+   ]
+  },
+  {
+   "id": "a24",
+   "kind": "no_tool",
+   "employee": "US-001",
+   "lang": "en",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 1.435,
+   "ttft": 0.87,
+   "ttft_any": 0.87,
+   "resets": [],
+   "steps": 1,
+   "tool_calls": 0,
+   "critic": 0,
+   "tokens_in": 3559,
+   "tokens_cached": 3456,
+   "tokens_out": 61,
+   "usd": 0.00031125,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.02
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.02,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.03,
+     "ms": 0.3
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.35,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3559,
+     "tokens_cached": 3456,
+     "tokens_out": 61,
+     "usd": 0.00031125,
+     "tool_calls": 0,
+     "ttft_ms": 866.96,
+     "ms": 1432.1
+    },
+    {
+     "stage": "critic",
+     "at_ms": 1432.46,
+     "ms": 0.21
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 1432.68,
+     "ms": 0.19
+    }
+   ]
+  },
+  {
+   "id": "a25",
+   "kind": "no_answer",
+   "employee": "UA-001",
+   "lang": "uk",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.788,
+   "ttft": 4.328,
+   "ttft_any": 4.328,
+   "resets": [],
+   "steps": 3,
+   "tool_calls": 2,
+   "critic": 0,
+   "tokens_in": 12791,
+   "tokens_cached": 11648,
+   "tokens_out": 80,
+   "usd": 0.00109305,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.02
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.03,
+     "ms": 0.28
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.33,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3564,
+     "tokens_cached": 3456,
+     "tokens_out": 21,
+     "usd": 0.000288,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1041.41
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1041.75,
+     "status": "ok",
+     "ms": 235.87
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1042.48,
+     "ms": 11.55
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1054.04,
+     "ms": 17.41
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1071.55,
+     "ms": 1.93
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1073.52,
+     "ms": 202.99
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 1277.68,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4246,
+     "tokens_cached": 3968,
+     "tokens_out": 22,
+     "usd": 0.0003525,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1358.15
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 2635.85,
+     "status": "ok",
+     "ms": 538.88
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 2636.83,
+     "ms": 4.32
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 2641.16,
+     "ms": 16.33
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 2657.58,
+     "ms": 1.69
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 2659.32,
+     "ms": 514.19
+    },
+    {
+     "stage": "llm",
+     "step": 3,
+     "at_ms": 3174.8,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4981,
+     "tokens_cached": 4224,
+     "tokens_out": 37,
+     "usd": 0.00045255,
+     "tool_calls": 0,
+     "ttft_ms": 1151.08,
+     "ms": 1609.2
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4784.01,
+     "ms": 0.57
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4784.59,
+     "ms": 0.29
+    }
+   ]
+  },
+  {
+   "id": "a26",
+   "kind": "no_answer",
+   "employee": "CR-001",
+   "lang": "en",
+   "run": 3,
+   "cold": false,
+   "pass": true,
+   "stop": "answer",
+   "e2e": 4.238,
+   "ttft": 3.503,
+   "ttft_any": 3.503,
+   "resets": [],
+   "steps": 2,
+   "tool_calls": 1,
+   "critic": 0,
+   "tokens_in": 7952,
+   "tokens_cached": 7808,
+   "tokens_out": 92,
+   "usd": 0.0006624000000000001,
+   "model": "openai/gpt-4o-mini",
+   "spans": [
+    {
+     "stage": "guard_in",
+     "at_ms": 0.0,
+     "ms": 0.03
+    },
+    {
+     "stage": "memory",
+     "at_ms": 0.03,
+     "ms": 0.0
+    },
+    {
+     "stage": "context",
+     "at_ms": 0.04,
+     "ms": 0.33
+    },
+    {
+     "stage": "llm",
+     "step": 1,
+     "at_ms": 0.38,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 3564,
+     "tokens_cached": 3456,
+     "tokens_out": 23,
+     "usd": 0.0002892,
+     "tool_calls": 1,
+     "ttft_ms": null,
+     "ms": 1761.27
+    },
+    {
+     "stage": "tool:search_docs",
+     "at_ms": 1761.67,
+     "status": "ok",
+     "ms": 870.55
+    },
+    {
+     "stage": "search.embed",
+     "at_ms": 1762.87,
+     "ms": 17.01
+    },
+    {
+     "stage": "search.vector",
+     "at_ms": 1779.89,
+     "ms": 23.68
+    },
+    {
+     "stage": "search.bm25",
+     "at_ms": 1803.7,
+     "ms": 3.5
+    },
+    {
+     "stage": "search.rerank",
+     "candidates": 20,
+     "at_ms": 1807.28,
+     "ms": 823.62
+    },
+    {
+     "stage": "llm",
+     "step": 2,
+     "at_ms": 2632.28,
+     "model": "openai/gpt-4o-mini",
+     "tokens_in": 4388,
+     "tokens_cached": 4352,
+     "tokens_out": 69,
+     "usd": 0.0003732,
+     "tool_calls": 0,
+     "ttft_ms": 868.51,
+     "ms": 1602.39
+    },
+    {
+     "stage": "critic",
+     "at_ms": 4234.68,
+     "ms": 0.31
+    },
+    {
+     "stage": "guard_out",
+     "at_ms": 4234.99,
+     "ms": 0.28
+    }
+   ]
+  }
+ ]
+}

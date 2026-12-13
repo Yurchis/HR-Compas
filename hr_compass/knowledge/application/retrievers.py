@@ -4,6 +4,7 @@ four search configurations are plain objects, not lambdas."""
 from __future__ import annotations
 
 from hr_compass.knowledge.domain.retrieval import Hit, Query, Reranker, Retriever, rrf
+from hr_compass.shared import spans
 from hr_compass.shared.settings import SearchConfig
 
 
@@ -26,7 +27,8 @@ class RerankingRetriever:
 
     def search(self, query: Query) -> list[Hit]:
         candidates = self._inner.search(query.with_k(self._candidates))
-        scores = self._reranker.scores(query.text, [h.chunk.embedding_text() for h in candidates])
+        with spans.span("search.rerank", candidates=len(candidates)):
+            scores = self._reranker.scores(query.text, [h.chunk.embedding_text() for h in candidates])
         ranked = sorted(zip(candidates, scores, strict=True), key=lambda pair: -pair[1])
         return [hit.rescored(score) for hit, score in ranked[:query.k]]
 

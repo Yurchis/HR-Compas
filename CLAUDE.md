@@ -1,22 +1,21 @@
 # HR Compass — project context for Claude
 
 ## What it is
-The end-to-end project of the **AI Engineer** course (course materials are in Ukrainian).
 **HR Compass** is an HR bot, an assistant for employees that knows the answers to questions
-about the company.
+about the company. The source documents and many employee questions are in Ukrainian.
 
-## Course requirements
-### What the repository must contain
+## Repository conventions
+### What the repository contains
 - the service code and a diagram;
 - a `prompts/` folder with versions and a changelog;
 - `data/` with texts and a golden set;
-- `results/` with model outputs;
-- `REPORT.md` with a comparison report;
+- `evals/` with the test sets and the model outputs;
+- `REPORT.md` with the comparison report;
 - `README.md`: how to run it and what to install.
 
-### Technical requirements
-- Python 3.11+, any provider (OpenAI, Anthropic, Gemini, etc.) **+ a local model**.
+### Technical constraints
+- Python 3.11+, a cloud provider through OpenRouter **+ local models** (embeddings, rerank).
 - Keys live in `.env`; only `.env.example` goes into the repository.
 - Run with one command (`make run` or `python main.py`).
-- Startup cost: free tiers are enough, or up to $5 for the API; the local model must
+- Running cost stays small: free tiers or a few dollars of API; the local models must
   run on an ordinary laptop.

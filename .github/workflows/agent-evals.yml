@@ -18,6 +18,7 @@ on:
       - "data/problem_corpus/**"
       - "hr_compass/agents/**"
       - "hr_compass/agentic/**"
+      - "hr_compass/shared/pii.py"
 
 permissions:
   contents: read
@@ -102,7 +103,9 @@ jobs:
 
       - name: Final agent on the task set, and the gate
         if: env.OPENROUTER_API_KEY != ''
-        run: python -m hr_compass.cli.main agentic tasks --min-pass 0.70
+        # 0.82: the single runs of prompt v9 are 0.88, of v7 0.84-0.86; two tasks below the worst one is a regression,
+        # not noise (0.70 would let 9 of 49 tasks break unseen)
+        run: python -m hr_compass.cli.main agentic tasks --min-pass 0.82
 
       - uses: actions/upload-artifact@v4
         if: always()

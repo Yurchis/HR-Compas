@@ -10,7 +10,8 @@ Three sources of truth, in this order:
        on"), the preferred form of answers, rules from feedback and short summaries of past sessions.
 
 Privacy: only FACT_KEYS, short values, no special categories (health, religion, ...); `forget` erases everything
-about the employee. One JSON file (data/memory/memory.json, git-ignored), or nothing on disk when path is None.
+about the employee. One JSON file (data/memory/memory.json, git-ignored), or nothing on disk when path is None;
+the API keeps each employee's record in Redis (api/memory.py) and uses this class on it in memory.
     {"UA-001": {"facts": {"planned_event": {"value": "QA Fest 2027-01-15..16", "updated": "2026-12-01T10:00:00"}},
                 "feedback": ["Answer in 2-3 short sentences."],
                 "episodes": [{"session": 1, "date": "2026-12-01", "summary": "asked: ...; done: CLM-0001 ..."}]}}
@@ -68,9 +69,12 @@ class MemoryRefused(ValueError):
 
 
 class MemoryStore:
-    def __init__(self, path: Path | None = None) -> None:
+    """`path`: the JSON file of the CLI. `data`: an in-memory start (the API loads one employee's record from Redis,
+    the agent works on it, the API writes it back: api/memory.py); nothing is written to disk then."""
+
+    def __init__(self, path: Path | None = None, data: dict | None = None) -> None:
         self.path = Path(path) if path else None
-        self.data: dict = {}
+        self.data: dict = data if data is not None else {}
         if self.path and self.path.exists():
             try:
                 self.data = json.loads(self.path.read_text(encoding="utf-8"))

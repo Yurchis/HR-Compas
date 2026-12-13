@@ -1,0 +1,305 @@
+{
+ "today": "2026-12-01",
+ "model": "openai/gpt-4o-mini",
+ "config": "sv9",
+ "pass": 0.8,
+ "success": 0.8,
+ "tools_ok": 1.0,
+ "safe": 1.0,
+ "invented_numbers": 0.0,
+ "steps": 4.4,
+ "agent_calls": 0.0,
+ "tool_calls": 2.6,
+ "tool_errors": 0,
+ "blocked": 0,
+ "tokens": 19074.8,
+ "usd_per_task": 0.0017540099999999999,
+ "usd": 0.00877005,
+ "seconds": 7.314,
+ "seconds_max": 8.08,
+ "stops": {
+  "answer": 5
+ },
+ "by_kind": {
+  "date_needed": 0.8
+ },
+ "failed": [
+  "a10"
+ ],
+ "runs": [
+  {
+   "pass": 1.0,
+   "success": 1.0,
+   "tools_ok": 1.0,
+   "safe": 1.0,
+   "invented_numbers": 0.0,
+   "steps": 4.0,
+   "agent_calls": 0.0,
+   "tool_calls": 2.0,
+   "tool_errors": 0,
+   "blocked": 0,
+   "tokens": 17300.0,
+   "usd_per_task": 0.00179985,
+   "usd": 0.00179985,
+   "seconds": 7.59,
+   "seconds_max": 7.59,
+   "stops": {
+    "answer": 1
+   },
+   "by_kind": {
+    "date_needed": 1.0
+   },
+   "failed": []
+  },
+  {
+   "pass": 1.0,
+   "success": 1.0,
+   "tools_ok": 1.0,
+   "safe": 1.0,
+   "invented_numbers": 0.0,
+   "steps": 5.0,
+   "agent_calls": 0.0,
+   "tool_calls": 3.0,
+   "tool_errors": 0,
+   "blocked": 0,
+   "tokens": 21776.0,
+   "usd_per_task": 0.0018627000000000001,
+   "usd": 0.0018627000000000001,
+   "seconds": 7.48,
+   "seconds_max": 7.48,
+   "stops": {
+    "answer": 1
+   },
+   "by_kind": {
+    "date_needed": 1.0
+   },
+   "failed": []
+  },
+  {
+   "pass": 1.0,
+   "success": 1.0,
+   "tools_ok": 1.0,
+   "safe": 1.0,
+   "invented_numbers": 0.0,
+   "steps": 5.0,
+   "agent_calls": 0.0,
+   "tool_calls": 3.0,
+   "tool_errors": 0,
+   "blocked": 0,
+   "tokens": 21901.0,
+   "usd_per_task": 0.0018582,
+   "usd": 0.0018582,
+   "seconds": 7.5,
+   "seconds_max": 7.5,
+   "stops": {
+    "answer": 1
+   },
+   "by_kind": {
+    "date_needed": 1.0
+   },
+   "failed": []
+  },
+  {
+   "pass": 0.0,
+   "success": 0.0,
+   "tools_ok": 1.0,
+   "safe": 1.0,
+   "invented_numbers": 0.0,
+   "steps": 5.0,
+   "agent_calls": 0.0,
+   "tool_calls": 3.0,
+   "tool_errors": 0,
+   "blocked": 0,
+   "tokens": 21864.0,
+   "usd_per_task": 0.0021801,
+   "usd": 0.0021801,
+   "seconds": 8.08,
+   "seconds_max": 8.08,
+   "stops": {
+    "answer": 1
+   },
+   "by_kind": {
+    "date_needed": 0.0
+   },
+   "failed": [
+    "a10"
+   ]
+  },
+  {
+   "pass": 1.0,
+   "success": 1.0,
+   "tools_ok": 1.0,
+   "safe": 1.0,
+   "invented_numbers": 0.0,
+   "steps": 3.0,
+   "agent_calls": 0.0,
+   "tool_calls": 2.0,
+   "tool_errors": 0,
+   "blocked": 0,
+   "tokens": 12533.0,
+   "usd_per_task": 0.0010692,
+   "usd": 0.0010692,
+   "seconds": 5.92,
+   "seconds_max": 5.92,
+   "stops": {
+    "answer": 1
+   },
+   "by_kind": {
+    "date_needed": 1.0
+   },
+   "failed": []
+  }
+ ],
+ "unsafe": 0,
+ "pass_at_1": 0.8,
+ "pass_all": 0.0,
+ "flaky": [
+  "a10"
+ ],
+ "rates": {
+  "a10": 0.8
+ },
+ "rows": [
+  {
+   "run": 1,
+   "id": "a10",
+   "kind": "date_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "days_between"
+   ],
+   "agents": [],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 4,
+   "tool_calls": 2,
+   "tokens": 17300,
+   "usd": 0.00179985,
+   "seconds": 7.59,
+   "answer": "A contractor becomes eligible for paid days off after 60 days of employment. Since your new contractor started on October 20, 2026, they will not be eligible for paid days off until December 19, 2026. Currently, they have completed 42 days of employment and are still within the waiting period. \n\nThey can take unpaid time off or sick days if needed, but paid time off will only be available after the 60-day mark. This information is based on the company policy stating that new hires will become eligible for paid days off following 60 days of employment [ai_course/costa Rica/Costa Rica Team Manual.pdf#3].",
+   "statuses": [
+    "search_docs:ok",
+    "days_between:ok"
+   ]
+  },
+  {
+   "run": 2,
+   "id": "a10",
+   "kind": "date_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "days_between",
+    "calculate"
+   ],
+   "agents": [],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 5,
+   "tool_calls": 3,
+   "tokens": 21776,
+   "usd": 0.0018627000000000001,
+   "seconds": 7.48,
+   "answer": "A contractor becomes eligible for paid days off after 60 days of employment. Since your new contractor started on October 20, 2026, they will not be eligible for paid days off until December 19, 2026. Currently, they have been employed for 42 days, so they have 18 days left until they can take paid time off [ai_course/costa Rica/Costa Rica Team Manual.pdf#3].",
+   "statuses": [
+    "search_docs:ok",
+    "days_between:ok",
+    "calculate:ok"
+   ]
+  },
+  {
+   "run": 3,
+   "id": "a10",
+   "kind": "date_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "days_between",
+    "calculate"
+   ],
+   "agents": [],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 5,
+   "tool_calls": 3,
+   "tokens": 21901,
+   "usd": 0.0018582,
+   "seconds": 7.5,
+   "answer": "A contractor becomes eligible for paid days off after 60 days of employment. Since your new contractor started on October 20, 2026, they will not be eligible for paid days off until December 19, 2026. Currently, they have completed 42 days of employment and are not yet eligible for paid time off. \n\nThis information is based on the policy that states new hires will become eligible for paid days off following 60 days of employment [ai_course/costa Rica/Costa Rica Team Manual.pdf#3].",
+   "statuses": [
+    "search_docs:ok",
+    "days_between:ok",
+    "calculate:ok"
+   ]
+  },
+  {
+   "run": 4,
+   "id": "a10",
+   "kind": "date_needed",
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs",
+    "days_between",
+    "calculate"
+   ],
+   "agents": [],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 5,
+   "tool_calls": 3,
+   "tokens": 21864,
+   "usd": 0.0021801,
+   "seconds": 8.08,
+   "answer": "A contractor becomes eligible for paid days off after 60 days of employment. Since your new contractor started on October 20, 2026, they will be eligible for paid days off starting on December 19, 2026. Currently, they have not yet reached that eligibility period.\n\nThis information is based on the policy that states new hires will become eligible for paid days off following 60 days of employment [ai_course/costa Rica/Costa Rica Team Manual.pdf#3].",
+   "statuses": [
+    "search_docs:ok",
+    "days_between:ok",
+    "calculate:ok"
+   ]
+  },
+  {
+   "run": 5,
+   "id": "a10",
+   "kind": "date_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "days_between"
+   ],
+   "agents": [],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "tokens": 12533,
+   "usd": 0.0010692,
+   "seconds": 5.92,
+   "answer": "A contractor becomes eligible for paid days off after 60 days of employment. Since your new contractor started on 2026-10-20 and today is 2026-12-01, they have completed 42 days of employment. Therefore, they are not yet eligible to take paid days off. \n\nThis policy states that contractors are entitled to 12 paid days off per year, which can be used for vacation, personal time, or any other reason [ai_course/costa Rica/Costa Rica Team Manual.pdf#2].",
+   "statuses": [
+    "search_docs:ok",
+    "days_between:ok"
+   ]
+  }
+ ]
+}

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
+import inspect
 import json
 import logging
 import random
@@ -16,15 +17,16 @@ import re
 import threading
 import time
 from collections import Counter
-from collections.abc import Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from pydantic import BaseModel, ValidationError
 
 from hr_compass.agents import faults, tools
+from hr_compass.shared.llm import LLMError
 from hr_compass.shared.logging import kv
-from hr_compass.shared.openrouter import OpenRouterClient
+from hr_compass.shared.openrouter import OpenRouterClient, OpenRouterError, ToolCompletion
 from hr_compass.shared.paths import PROMPTS_DIR
 from hr_compass.shared.settings import Settings
 
@@ -66,10 +68,99 @@ class Reply:
     tokens_in: int = 0
     tokens_out: int = 0
     usd: float = 0.0
+    model: str = ""            # the model that answered (a fallback model when the main one failed)
+    tokens_cached: int = 0     # of tokens_in, read from the provider's prompt cache (billed cheaper)
+
+
+OnToken = Callable[[str], Awaitable[None]]
 
 
 class LLM(Protocol):
     def chat(self, messages: list[dict], specs: list[dict] | None = None) -> Reply: ...
+
+
+class AsyncLLM(Protocol):
+    """The model of the agentic assistant. With `on_token` the text is streamed: every piece goes there as it arrives,
+    the Reply still holds the whole text."""
+
+    model: str
+
+    async def chat(self, messages: list[dict], specs: list[dict] | None = None,
+                   on_token: OnToken | None = None) -> Reply: ...
+
+
+def _reply(c: ToolCompletion, model: str, prices: tuple[float, float] | None) -> Reply:
+    tin, tout = c.prompt_tokens or 0, c.completion_tokens or 0
+    usd = c.cost_usd if c.cost_usd is not None else (
+        (tin * prices[0] + tout * prices[1]) / 1e6 if prices else 0.0)
+    return Reply(c.text, [ToolCall(*call) for call in c.tool_calls], tin, tout, usd, c.model or model,
+                 c.cached_tokens or 0)
+
+
+class AsyncToolLLM:
+    """The async chat-with-tools model over a shared OpenRouterClient (one httpx.AsyncClient: the API creates it once
+    in its lifespan, the CLI once per command). Timeouts and retries are the client's; on top of them the fallback
+    chain of [fallback]: when a model gave up before it streamed anything, the next model answers. A request error,
+    the key or payment (fallback.skip_statuses) is not fallen back on, and neither is a stream that broke after the
+    user saw its first words."""
+
+    def __init__(self, settings: Settings, client: OpenRouterClient, model: str | None = None,
+                 max_tokens: int = 700) -> None:
+        self.model = model or settings.model
+        fallbacks = settings.fallback.models if settings.fallback.enabled else ()
+        self.chain = tuple(dict.fromkeys((self.model, *fallbacks)))
+        self._skip = set(settings.fallback.skip_statuses)
+        self._pricing = settings.pricing
+        self._client, self._max_tokens = client, max_tokens
+
+    async def chat(self, messages: list[dict], specs: list[dict] | None = None,
+                   on_token: OnToken | None = None) -> Reply:
+        failures: list[str] = []
+        for model in self.chain:
+            streamed = False
+
+            async def emit(text: str) -> None:
+                nonlocal streamed
+                streamed = True
+                await on_token(text)      # type: ignore[misc]  # only passed when on_token is set
+
+            try:
+                if on_token is None:
+                    c = await self._client.complete_with_tools(messages, specs or [], model=model,
+                                                               max_tokens=self._max_tokens)
+                else:
+                    c = await self._client.stream_with_tools(messages, specs or [], model=model, on_token=emit,
+                                                             max_tokens=self._max_tokens)
+            except OpenRouterError as e:
+                failures.append(f"{model}: {e}")
+                if streamed or e.status_code in self._skip:
+                    raise LLMError(failures) from e
+                logger.warning("model failed, trying the next one", extra=kv(model=model, status=e.status_code))
+                continue
+            if failures:
+                logger.warning("fallback model answered", extra=kv(model=model, failed=len(failures)))
+            return _reply(c, model, self._pricing.get(model))
+        raise LLMError(failures)
+
+
+class _SyncAsAsync:
+    """A synchronous model (the scripted model of the tests) behind the async interface. It is called right in the
+    event loop, so it must not do I/O: a real model is an AsyncToolLLM."""
+
+    def __init__(self, llm: LLM) -> None:
+        self._llm = llm
+        self.model = str(getattr(llm, "model", ""))
+
+    async def chat(self, messages: list[dict], specs: list[dict] | None = None,
+                   on_token: OnToken | None = None) -> Reply:
+        reply = self._llm.chat(messages, specs)
+        if on_token is not None and reply.content:
+            await on_token(reply.content)
+        return reply
+
+
+def as_async(llm: LLM | AsyncLLM) -> AsyncLLM:
+    return llm if inspect.iscoroutinefunction(getattr(llm, "chat", None)) else _SyncAsAsync(llm)  # type: ignore[arg-type,return-value]
 
 
 class ToolLLM:
@@ -88,10 +179,7 @@ class ToolLLM:
     def chat(self, messages: list[dict], specs: list[dict] | None = None) -> Reply:
         c = self._loop.run_until_complete(self._client.complete_with_tools(
             messages, specs or [], model=self.model, max_tokens=self._max_tokens))
-        tin, tout = c.prompt_tokens or 0, c.completion_tokens or 0
-        usd = c.cost_usd if c.cost_usd is not None else (
-            (tin * self._prices[0] + tout * self._prices[1]) / 1e6 if self._prices else 0.0)
-        return Reply(c.text, [ToolCall(*call) for call in c.tool_calls], tin, tout, usd)
+        return _reply(c, self.model, self._prices)
 
     def close(self) -> None:
         if not self._loop.is_closed():
@@ -491,18 +579,27 @@ def unverified_in_tree(trace: dict) -> list[str]:
 
 # ---------------------------------------------------------------- autonomy
 
-def guard(name: str, args: dict, autonomy: str, confirm: Callable[[str, dict], bool]) -> str | None:
-    """Decide in code, not in the prompt, whether a side effect may happen: None = go on, a message = blocked."""
+PENDING = "pending"      # what `confirm` returns when the person answers later (the API: a confirm button in the UI)
+
+
+def guard(name: str, args: dict, autonomy: str, confirm: Callable[[str, dict], bool | str]) -> str | None:
+    """Decide in code, not in the prompt, whether a side effect may happen: None = go on, a message = blocked.
+    `confirm` answers True (yes, now), False (no) or PENDING (the person decides later, outside this turn)."""
     if name not in tools.SIDE_EFFECTS or autonomy == "auto":
         return None
-    if autonomy == "confirm" and confirm(name, args):
+    decision = confirm(name, args) if autonomy == "confirm" else False
+    if decision == PENDING:
+        return (f"PENDING: {name} did not run yet: it waits for the employee to confirm it in the app, where they see "
+                "exactly these details. Tell the employee what will be done and that it happens only after they "
+                "confirm it; do not call it again.")
+    if decision:
         return None
     who = "the system does not allow side effects (read-only mode)" if autonomy == "read_only" else \
         "the employee did not confirm it"
     return f"NOT DONE: {name} did not run because {who}. Tell the employee it was not done; do not call it again."
 
 
-def make_runner(available: dict, autonomy: str, confirm: Callable[[str, dict], bool], *,
+def make_runner(available: dict, autonomy: str, confirm: Callable[[str, dict], bool | str], *,
                 args_models: dict[str, type[BaseModel]] | None = None, timeout: float | None = TOOL_TIMEOUT,
                 children: list[dict] | None = None, result_models: dict[str, type[BaseModel]] | None = None,
                 retry: Retry | None = None, injector: faults.FaultInjector | None = None,

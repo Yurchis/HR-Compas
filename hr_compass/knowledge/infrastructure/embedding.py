@@ -21,6 +21,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import Protocol
 
+from hr_compass.shared import spans
 from hr_compass.shared.logging import kv
 from hr_compass.shared.openrouter import OpenRouterClient
 from hr_compass.shared.settings import Settings
@@ -47,7 +48,11 @@ class FastEmbedModel:
         return model
 
     def embed(self, texts: list[str], batch_size: int) -> list[list[float]]:
-        return [[float(x) for x in vector] for vector in self._model.embed(texts, batch_size=batch_size)]
+        loading = "_model" not in self.__dict__       # the first call loads the model: a cold start, marked
+        out = [[float(x) for x in vector] for vector in self._model.embed(texts, batch_size=batch_size)]
+        if loading:
+            spans.note(model_load=True)
+        return out
 
 
 class OpenRouterEmbeddingModel:
@@ -72,6 +77,7 @@ class OpenRouterEmbeddingModel:
         if vectors and len(vectors[0]) != self._dim:
             raise ValueError(f"{self.name} returns {len(vectors[0])}-dim vectors, [embeddings].dim is {self._dim}")
         logger.info("openrouter embeddings", extra=kv(model=self.name, texts=len(texts), cost=round(cost, 6)))
+        spans.note(usd=cost, provider=True)
         return vectors
 
 

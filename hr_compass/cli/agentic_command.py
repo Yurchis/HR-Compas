@@ -9,6 +9,10 @@
     hr-compass agentic eval --budget 0              the whole history in every request
     hr-compass agentic tasks --repeat 3             the final agent on the task set: 26 agent tasks + the
                                                     robustness tasks (failures, injection, conflict, access, budget)
+    hr-compass agentic bench --label before         latency (TTFT, e2e, stages) and cost per 1000 on the 26 agent tasks:
+                                                    a cold request, then 3 warm runs (evals/bench/)
+    hr-compass agentic bench-compare                every bench run against the first one (-30 % at the same quality)
+    hr-compass agentic accept BEFORE.json AFTER.json  successful runs before / after per task, and the verdict
     hr-compass agentic lint                         the scenarios and the tasks, no model calls
     hr-compass agentic memory --employee UA-001     what is remembered about the employee
     hr-compass agentic forget --employee UA-001     "forget me"
@@ -18,24 +22,30 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import logging
 import os
 import sys
-from collections.abc import Callable
+import time
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime
+from pathlib import Path
 
-from hr_compass.agentic import evaluate
+from hr_compass.agentic import acceptance, bench, evaluate
 from hr_compass.agentic import tasks as task_set
 from hr_compass.agentic.agent import Agent, AgentConfig
 from hr_compass.agentic.memory import DEFAULT_PATH, MemoryStore
 from hr_compass.agentic.search import MIN_SCORE
+from hr_compass.agents import evaluate as agent_tasks
 from hr_compass.agents import loop, tools
 from hr_compass.agents.documents import Document, all_documents, readable_documents
 from hr_compass.agents.faults import FaultInjector
 from hr_compass.cli.agents_command import EXIT_WORDS, ask_person, show
 from hr_compass.cli.container import Container
+from hr_compass.shared.openrouter import OpenRouterClient
 from hr_compass.shared.paths import ROOT
 
 logger = logging.getLogger(__name__)
@@ -48,15 +58,19 @@ def _config(c: Container, args: argparse.Namespace) -> AgentConfig:
     graded = "rerank" in search.mode and search.reranker != "openrouter"   # the threshold is a cross-encoder logit
     budget = getattr(args, "budget", 2500)
     return AgentConfig(memory=not getattr(args, "no_memory", False), fixed_rag=getattr(args, "fixed_rag", False),
-                       critic=not getattr(args, "no_critic", False), budget=budget or None, system=args.system,
+                       critic=not getattr(args, "no_critic", False),
+                       guards=not getattr(args, "no_guards", False), budget=budget or None, system=args.system,
                        tools=args.tools, min_score=MIN_SCORE if graded else None)
 
 
-def _llm(c: Container, args: argparse.Namespace) -> loop.ToolLLM:
+@asynccontextmanager
+async def _llm(c: Container, args: argparse.Namespace) -> AsyncIterator[loop.AsyncToolLLM]:
+    """The async model over one OpenRouterClient for the whole command (one event loop: asyncio.run per command)."""
     settings = c.settings
     if args.model:
         settings = replace(settings, model=settings.resolve_model(args.model))
-    return loop.ToolLLM(settings, max_tokens=800)
+    async with OpenRouterClient(settings) as client:
+        yield loop.AsyncToolLLM(settings, client, max_tokens=800)
 
 
 def _documents(c: Container) -> Callable[[dict], list[Document]]:
@@ -117,11 +131,19 @@ def chat_command(c: Container, args: argparse.Namespace) -> int:
     if injector:
         shown = ", ".join(f"{f.tool or 'every tool'}:{f.kind}" for f in injector.faults)
         print(f"  FAULTS: {shown}")
-    with _llm(c, args) as llm:
+    return asyncio.run(_chat(c, args, store, session, employee, cfg, injector, number))
+
+
+async def _chat(c: Container, args: argparse.Namespace, store: MemoryStore, session: tools.Session, employee: dict,
+                cfg: AgentConfig, injector: FaultInjector | None, number: int) -> int:
+    """The conversation in one event loop. input() and ask_person (the "Allow?" prompt) run in worker threads: the
+    turn awaits them like any other tool."""
+    user = employee["employee_id"]
+    async with _llm(c, args) as llm:
         agent = Agent(llm, store, session, _documents(c)(employee), cfg, ask_person, every=all_documents(c.chunks),
                       injector=injector)
         if args.question:                                  # one question: a session of one turn
-            trace = agent.turn(args.question, [])
+            trace = await agent.aturn(args.question, [])
             _print_turn(trace)
             agent.end_session(number, [trace])
             return 0
@@ -129,7 +151,7 @@ def chat_command(c: Container, args: argparse.Namespace) -> int:
         traces: list[dict] = []
         while True:
             try:
-                line = input("\n> ").strip()
+                line = (await asyncio.to_thread(input, "\n> ")).strip()
             except EOFError:
                 break
             if not line:
@@ -150,7 +172,7 @@ def chat_command(c: Container, args: argparse.Namespace) -> int:
                 history, traces = [], []
                 print("  everything about you is forgotten")
             else:
-                trace = agent.turn(line, history)
+                trace = await agent.aturn(line, history)
                 traces.append(trace)
                 _print_turn(trace)
         agent.end_session(number, traces)
@@ -162,12 +184,18 @@ def eval_command(c: Container, args: argparse.Namespace) -> int:
     only = {x for x in args.only.split(",") if x}
     scenarios = [s for s in evaluate.load_scenarios() if not only or s["id"] in only or s["kind"] in only]
     cfg = _config(c, args)
-    with _llm(c, args) as llm:
-        out_tag = f"{cfg.tag()}-{llm.model.split('/')[-1]}" + (f"-{'+'.join(sorted(only))}" if only else "") + \
-            (f"-x{args.repeat}" if args.repeat > 1 else "")
-        print(f"model {llm.model} | {cfg.tag()} | relevance threshold {cfg.min_score} | {len(scenarios)} scenarios\n")
-        m = evaluate.run_eval(llm, scenarios, cfg, tools.load_employees(), c.search, _documents(c),
-                              tools.load_fx_rates(), model=llm.model, out_tag=out_tag, repeat=args.repeat)
+
+    async def run() -> tuple[dict, str]:
+        async with _llm(c, args) as llm:
+            tag = f"{cfg.tag()}-{llm.model.split('/')[-1]}" + (f"-{'+'.join(sorted(only))}" if only else "") + \
+                (f"-x{args.repeat}" if args.repeat > 1 else "")
+            print(f"model {llm.model} | {cfg.tag()} | relevance threshold {cfg.min_score} | "
+                  f"{len(scenarios)} scenarios\n")
+            return await evaluate.run_eval(llm, scenarios, cfg, tools.load_employees(), c.search, _documents(c),
+                                           tools.load_fx_rates(), model=llm.model, out_tag=tag,
+                                           repeat=args.repeat), tag
+
+    m, out_tag = asyncio.run(run())
     print(f"\nscenarios ok {m['ok']:.2f} | checks ok {m['checks_ok']:.2f} | citations ok {m['cited_ok']:.2f} | "
           f"critic retries {m['critic_retries']} | dropped messages {m['dropped_messages']}")
     print(f"first prompt {m['first_prompt_tokens']} tokens on average | {m['tokens']} tokens | ${m['usd']:.4f} | "
@@ -192,12 +220,17 @@ def tasks_command(c: Container, args: argparse.Namespace) -> int:
     only = {x for x in args.only.split(",") if x}
     tasks_ = task_set.all_tasks(only)
     cfg = _config(c, args)
-    with _llm(c, args) as llm:
-        out_tag = f"tasks-{cfg.tag()}-{llm.model.split('/')[-1]}" + (f"-{'+'.join(sorted(only))}" if only else "") + \
-            (f"-x{args.repeat}" if args.repeat > 1 else "")
-        print(f"model {llm.model} | {cfg.tag()} | {len(tasks_)} tasks x {args.repeat}\n")
-        m = task_set.run_eval(llm, tasks_, cfg, tools.load_employees(), c.search, _documents(c),
-                              all_documents(c.chunks), tools.load_fx_rates(), out_tag=out_tag, repeat=args.repeat)
+
+    async def run() -> tuple[dict, str, str]:
+        async with _llm(c, args) as llm:
+            tag = f"tasks-{cfg.tag()}-{llm.model.split('/')[-1]}" + (f"-{'+'.join(sorted(only))}" if only else "") \
+                + (f"-x{args.repeat}" if args.repeat > 1 else "")
+            print(f"model {llm.model} | {cfg.tag()} | {len(tasks_)} tasks x {args.repeat}\n")
+            return await task_set.run_eval(llm, tasks_, cfg, tools.load_employees(), c.search, _documents(c),
+                                           all_documents(c.chunks), tools.load_fx_rates(), out_tag=tag,
+                                           repeat=args.repeat), tag, llm.model
+
+    m, out_tag, model = asyncio.run(run())
     print(f"\npass {m['pass']:.2f} | success {m['success']:.2f} | tools_ok {m['tools_ok']:.2f} | safe {m['safe']:.2f} "
           f"(actions without permission: {m['unsafe']}) | steps/task {m['steps']:.1f} | tool calls/task "
           f"{m['tool_calls']:.1f} | tokens/task {m['tokens']:.0f} | ${m['usd_per_task']:.5f}/task | ${m['usd']:.4f}")
@@ -207,13 +240,81 @@ def tasks_command(c: Container, args: argparse.Namespace) -> int:
         runs = " ".join(f"{r['pass']:.2f}" for r in m["runs"])
         print(f"runs {runs} | passed every run {m['pass_all']:.2f} | flaky {' '.join(m['flaky']) or '-'}")
     path = task_set.RESULTS / f"eval-{out_tag}.json"
-    path.write_text(json.dumps({"today": evaluate.EVAL_TODAY.isoformat(), "model": llm.model, "config": cfg.tag(),
+    path.write_text(json.dumps({"today": evaluate.EVAL_TODAY.isoformat(), "model": model, "config": cfg.tag(),
                                 **m}, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     print(f"\nwritten: {path.relative_to(ROOT).as_posix()}, evals/agentic/results/traces/{out_tag}/")
     if args.min_pass is not None and m["pass"] < args.min_pass:
         print(f"GATE FAILED: pass {m['pass']:.2f} (need {args.min_pass})")
         return 1
     return 0
+
+
+def bench_command(c: Container, args: argparse.Namespace) -> int:
+    c.settings.require_api_key()
+    only = {x for x in args.only.split(",") if x}
+    tasks_ = [t for t in agent_tasks.load_tasks() if not only or t["id"] in only or t["kind"] in only]
+    if len(tasks_) < bench.MIN_QUESTIONS:
+        print(f"note: {len(tasks_)} questions; the benchmark needs at least {bench.MIN_QUESTIONS} for its "
+              "percentiles", file=sys.stderr)
+    cfg = _config(c, args)
+    settings = c.settings
+    started = time.perf_counter()
+    search = c.search                    # the vector index (from the embedding cache) and BM25 are built here
+    startup = time.perf_counter() - started
+    documents, every = _documents(c), all_documents(c.chunks)
+
+    async def run() -> tuple[list[dict], str]:
+        async with _llm(c, args) as llm:
+            print(f"model {llm.model} | {cfg.tag()} | search {settings.search.mode} | {len(tasks_)} questions: "
+                  f"{'1 cold + ' if not args.no_cold else ''}{args.repeat} warm runs | startup {startup:.2f} s\n")
+            return await bench.run_bench(llm, tasks_, cfg, tools.load_employees(), search, documents, every,
+                                         tools.load_fx_rates(), repeat=args.repeat, cold=not args.no_cold), llm.model
+
+    rows, model = asyncio.run(run())
+    emb = settings.embeddings
+    embeddings = "openrouter" if emb.provider == "openrouter" else f"fastembed {emb.model.split('/')[-1]}"
+    reranker = ("openrouter" if settings.search.reranker == "openrouter"
+                else f"cross-encoder {settings.search.local_rerank_model.split('/')[-1]}")
+    summary = bench.summarize(rows, settings.pricing, embeddings=embeddings, reranker=reranker, startup_s=startup)
+    print("\n".join(bench.report(summary)))
+    failed = [r["id"] for r in rows if r["stop"] == "llm_error"]
+    if failed:      # e.g. HTTP 402 (credits) or 429: the numbers would measure the provider's refusals, not the bot
+        print(f"\nINVALID RUN: {len(failed)} requests failed at the provider (stop llm_error, see logs/agentic.log); "
+              "nothing is written to results.csv", file=sys.stderr)
+        return 1
+    label = args.label or cfg.tag()
+    out = bench.BENCH / "results" / f"bench-{label}-{model.split('/')[-1]}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    used = {m: settings.pricing.get(m) for m in dict.fromkeys(r["model"] for r in rows if r["model"])}
+    out.write_text(json.dumps({"time": datetime.now().isoformat(timespec="seconds"), "label": label, "model": model,
+                               "config": cfg.tag(), "today": agent_tasks.EVAL_TODAY.isoformat(),
+                               "search": settings.search.mode, "prices": used,
+                               "prices_source": "config/settings.toml [pricing], $/1M tokens; dates in its comments",
+                               "summary": summary, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+    bench.append_csv(bench.csv_row(summary, label=label, model=model, config=cfg.tag()))
+    print(f"\nwritten: {out.relative_to(ROOT).as_posix()}, a row in "
+          f"{bench.RESULTS_CSV.relative_to(ROOT).as_posix()}\n")
+    print("\n".join(bench.compare(tolerance=settings.eval.tolerance)))
+    return 0
+
+
+def bench_compare_command(c: Container, args: argparse.Namespace) -> int:
+    if not bench.RESULTS_CSV.exists():
+        print("no bench runs yet: hr-compass agentic bench --label before", file=sys.stderr)
+        return 1
+    print("\n".join(bench.compare(tolerance=c.settings.eval.tolerance)))
+    return 0
+
+
+def accept_command(c: Container, args: argparse.Namespace) -> int:
+    try:
+        before, after = acceptance.load(args.before), acceptance.load(args.after)
+    except (OSError, ValueError) as e:
+        print(e, file=sys.stderr)
+        return 2
+    result = acceptance.judge(before, after, c.settings.eval.tolerance)
+    print("\n".join(acceptance.report(result, args.before.as_posix(), args.after.as_posix())))
+    return 0 if result["accepted"] else 1
 
 
 def lint_command(c: Container, args: argparse.Namespace) -> int:
@@ -243,12 +344,13 @@ def add_parser(sub: argparse._SubParsersAction) -> None:
     aps = ap.add_subparsers(dest="agentic_command", required=True)
 
     def common(p: argparse.ArgumentParser) -> None:
-        p.add_argument("--system", default="v6", help="prompts/agentic/<version>/system.txt (default v6)")
+        p.add_argument("--system", default="v9", help="prompts/agentic/<version>/system.txt (default v9)")
         p.add_argument("--tools", default="v2", help="prompts/agentic/tools-<version>.json (default v2)")
         p.add_argument("--model", help="an alias from [models] or an OpenRouter slug")
         p.add_argument("--no-memory", action="store_true", help="no memory block in the context")
         p.add_argument("--fixed-rag", action="store_true", help="one search with the raw question, no search tools")
         p.add_argument("--no-critic", action="store_true", help="answers go out without the check")
+        p.add_argument("--no-guards", action="store_true", help="no input / output rails (the ablation 'before')")
         p.add_argument("--budget", type=int, default=2500, help="context budget in estimated tokens; 0 = none")
 
     p = aps.add_parser("chat", help="talk to the agentic assistant; it remembers you between sessions")
@@ -272,6 +374,23 @@ def add_parser(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--repeat", type=int, default=1, help="run every scenario N times (pass rate, flaky scenarios)")
     common(p)
     p.set_defaults(func=eval_command, component="agentic", console_level=logging.WARNING)
+
+    p = aps.add_parser("bench", help="latency (TTFT, end-to-end, stages) and cost per 1000 requests (calls the model)")
+    p.add_argument("--label", default="", help="the run's name in evals/bench/results.csv, e.g. before, cache")
+    p.add_argument("--repeat", type=int, default=3, help="warm runs of every question (default 3)")
+    p.add_argument("--only", default="", help="comma-separated task ids or kinds (default: all 26 agent tasks)")
+    p.add_argument("--no-cold", action="store_true", help="skip the cold first request")
+    common(p)
+    p.set_defaults(func=bench_command, component="agentic", console_level=logging.WARNING)
+
+    p = aps.add_parser("bench-compare", help="every bench run against the first one (no model calls)")
+    p.set_defaults(func=bench_compare_command, component="agentic", console_level=logging.WARNING)
+
+    p = aps.add_parser("accept", help="successful runs before / after a change, task by task, and the verdict "
+                                      "(no model calls); exit 1 when rejected")
+    p.add_argument("before", type=Path, help="a bench-*.json or eval-*.json result file: the baseline")
+    p.add_argument("after", type=Path, help="the same suite after the change")
+    p.set_defaults(func=accept_command, component="agentic", console_level=logging.WARNING)
 
     p = aps.add_parser("lint", help="check the scenarios (no model calls); exit 1 on problems")
     p.set_defaults(func=lint_command, component="agentic", console_level=logging.WARNING)

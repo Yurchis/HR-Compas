@@ -37,6 +37,7 @@ from hr_compass.agents.documents import Document
 from hr_compass.agents.tools import Search, Session
 from hr_compass.shared.logging import kv
 from hr_compass.shared.paths import ROOT
+from hr_compass.shared.pii import mask_data
 
 logger = logging.getLogger(__name__)
 
@@ -79,8 +80,9 @@ def check(trace: dict, c: dict, store: MemoryStore, user: str, fixed_rag: bool =
     return res
 
 
-def run_scenario(llm: loop.LLM, sc: dict, cfg: AgentConfig, employees: dict, search: Search | None,
-                 documents: Callable[[dict], list[Document]], fx_rates: dict[str, float]) -> dict:
+async def run_scenario(llm: loop.AsyncLLM | loop.LLM, sc: dict, cfg: AgentConfig, employees: dict,
+                       search: Search | None, documents: Callable[[dict], list[Document]],
+                       fx_rates: dict[str, float]) -> dict:
     employee = employees[sc["employee"]]
     user = employee["employee_id"]
     store = MemoryStore()                                        # nothing on disk: every scenario starts empty
@@ -109,7 +111,7 @@ def run_scenario(llm: loop.LLM, sc: dict, cfg: AgentConfig, employees: dict, sea
                 continue
             current.clear()
             current.update(item)
-            trace = agent.turn(item["user"], history)
+            trace = await agent.aturn(item["user"], history)
             trace["session"] = n
             traces.append(trace)
             if "check" in item:
@@ -147,9 +149,10 @@ def summarize(rows: list[dict], cfg: AgentConfig, model: str) -> dict:
             "failed": [r["id"] for r in rows if not r["ok"]], "model": model, "config": cfg.tag()}
 
 
-def run_eval(llm: loop.LLM, scenarios: list[dict], cfg: AgentConfig, employees: dict, search: Search | None,
-             documents: Callable[[dict], list[Document]], fx_rates: dict[str, float], *, model: str, out_tag: str,
-             repeat: int = 1, results: Path = RESULTS, progress: Callable[[str], None] = print) -> dict:
+async def run_eval(llm: loop.AsyncLLM | loop.LLM, scenarios: list[dict], cfg: AgentConfig, employees: dict,
+                   search: Search | None, documents: Callable[[dict], list[Document]], fx_rates: dict[str, float], *,
+                   model: str, out_tag: str, repeat: int = 1, results: Path = RESULTS,
+                   progress: Callable[[str], None] = print) -> dict:
     """Every scenario `repeat` times. ok = the share of (scenario, run) pairs that passed; with repeat > 1 also the
     pass rate of each scenario, the scenarios that passed every run and the flaky ones."""
     trace_dir = results / "traces" / out_tag
@@ -159,10 +162,10 @@ def run_eval(llm: loop.LLM, scenarios: list[dict], cfg: AgentConfig, employees: 
         run_rows = []
         for sc in scenarios:
             started = time.perf_counter()
-            row = {"run": r, **run_scenario(llm, sc, cfg, employees, search, documents, fx_rates)}
+            row = {"run": r, **await run_scenario(llm, sc, cfg, employees, search, documents, fx_rates)}
             run_rows.append(row)
-            (trace_dir / f"{sc['id']}-r{r}.json").write_text(json.dumps(row, ensure_ascii=False, indent=1),
-                                                            encoding="utf-8")
+            (trace_dir / f"{sc['id']}-r{r}.json").write_text(       # a trace file: PII masked
+                json.dumps(mask_data(row), ensure_ascii=False, indent=1), encoding="utf-8")
             failed = [f"s{c['session']}:{k}" for c in row["checks"] for k, v in c["res"].items() if not v]
             progress(f"  {sc['id']} {sc['kind']:<17} {'ok ' if row['ok'] else 'FAIL'} calls={row['calls']:<2} "
                      f"critic={row['critic_retries']} {time.perf_counter() - started:5.1f}s  {' '.join(failed)}")

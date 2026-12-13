@@ -14,6 +14,7 @@ from qdrant_client import QdrantClient, models
 
 from hr_compass.knowledge.domain.chunk import ChunkRecord
 from hr_compass.knowledge.domain.retrieval import Embedder, Hit, Query
+from hr_compass.shared import spans
 from hr_compass.shared.logging import kv
 
 logger = logging.getLogger(__name__)
@@ -70,7 +71,9 @@ class QdrantRetriever:
         return self._client.count(COLLECTION, count_filter=flt).count
 
     def search(self, query: Query) -> list[Hit]:
-        vector = self._embedder.embed_query(query.text)
-        points = self._client.query_points(COLLECTION, query=vector, limit=query.k,
-                                           query_filter=search_filter(query)).points
+        with spans.span("search.embed"):
+            vector = self._embedder.embed_query(query.text)
+        with spans.span("search.vector"):
+            points = self._client.query_points(COLLECTION, query=vector, limit=query.k,
+                                               query_filter=search_filter(query)).points
         return [Hit(ChunkRecord.from_dict(point.payload), point.score) for point in points]

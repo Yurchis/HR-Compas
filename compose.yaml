@@ -1,0 +1,84 @@
+# HR Compass: the API, the batch worker and Redis.
+#   cp .env.example .env        (OPENROUTER_API_KEY: the only secret)
+#   docker compose up --build   -> http://127.0.0.1:8000/docs
+name: hr-compass
+
+services:
+  redis:
+    image: redis:8
+    # append-only file on a volume: the employees' memory and the queued jobs survive a restart
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: .
+    image: hr-compass:latest
+    ports:
+      - "127.0.0.1:8000:8000"        # the host only: there is no TLS here
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379/0  # the service name instead of localhost
+      HR_COMPASS_LOG_FILE: /app/logs/api.log   # JSON lines to stdout and to this file (the alerts read it)
+    volumes:
+      - outbox:/app/data/outbox
+      - logs:/app/logs
+    depends_on:
+      redis:
+        condition: service_healthy     # Redis answers, not just started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  worker:
+    image: hr-compass:latest           # the image the api service builds
+    command: ["arq", "hr_compass.api.worker.WorkerSettings"]
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      HR_COMPASS_LOG_FILE: /app/logs/worker.log
+    volumes:
+      - logs:/app/logs
+    depends_on:
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started     # after the image is built
+    restart: unless-stopped
+
+  # The alert rules over the last 15 minutes of the api and worker logs, every ALERT_EVERY_S seconds (README,
+  # Observability). A fired rule goes to ALERT_WEBHOOK_URL (.env; empty = only this service's log) and exits 1,
+  # which the loop ignores: the next run checks again. No model key, no Redis: it only reads the log files.
+  alerts:
+    image: hr-compass:latest
+    command:
+      - sh
+      - -c
+      - >-
+        while true; do
+        python -m hr_compass.cli.main metrics --alerts --notify --log /app/logs/api.log --log /app/logs/worker.log;
+        sleep "$${ALERT_EVERY_S:-300}";
+        done
+    environment:
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      ALERT_EVERY_S: ${ALERT_EVERY_S:-300}
+    volumes:
+      - logs:/app/logs:ro
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+  outbox:
+  logs:
