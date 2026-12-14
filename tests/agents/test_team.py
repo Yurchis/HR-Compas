@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import json
 
+from hr_compass.agentic.guard import OutputPolicy
 from hr_compass.agents import evaluate, loop, team, tools
 from hr_compass.agents.team import RunConfig
 from hr_compass.cli.container import Container
+from hr_compass.shared.paths import ROOT
 from hr_compass.shared.settings import Settings
 from tests.agents.scripted import CONTRACTOR, ScriptedLLM, answer, call, calls, session
 
@@ -163,6 +165,26 @@ def test_not_found_and_small_talk():
     assert evaluate.score(not_found, {"kind": "no_answer", "must": [], "tools": ["search_docs"]}, AVAILABLE)["pass"]
     assert evaluate.score(hello, {"kind": "no_tool", "must": [], "tools": []}, AVAILABLE)["pass"]
     assert not evaluate.score(not_found, {"kind": "no_tool", "must": [], "tools": []}, AVAILABLE)["tools_ok"]
+
+
+def test_not_found_takes_the_prompt_sentence_in_every_language_and_a_typographic_apostrophe():
+    """a26, gpt-6-luna: "I couldn’t find a paid parental leave policy…" failed on the ’ apostrophe."""
+    task = {"kind": "no_answer", "must": [], "tools": ["search_docs"]}
+    answers = [*loop.NOT_FOUND_SENTENCES.values(), "I couldn’t find a paid parental leave policy for contractors.",
+               "The documents don’t specify how many weeks contractors get."]
+
+    for text in answers:
+        assert evaluate.score(run_with([leaf("search_docs")], text, agents=("ask_policy_agent",)), task,
+                              AVAILABLE)["pass"], text
+    assert loop.norm("can’t") == loop.norm("can't") == "can't"
+
+
+def test_the_prompt_asks_for_the_not_found_sentences_word_for_word():
+    system = (ROOT / "prompts" / "agentic" / "v9" / "system.txt").read_text(encoding="utf-8")
+
+    assert all(f'"{s}"' in system for s in loop.NOT_FOUND_SENTENCES.values())
+    policy = OutputPolicy(system=system)        # the output rail must not take the sentence for a leaked prompt line
+    assert all(policy.leaked_lines(s) == 0 for s in loop.NOT_FOUND_SENTENCES.values())
 
 
 def test_the_shipped_tasks_match_the_committed_chunks_and_the_demo_hris():

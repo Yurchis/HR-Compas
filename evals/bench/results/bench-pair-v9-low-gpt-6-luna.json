@@ -17,7 +17,7 @@
   "questions": 26,
   "runs": 3,
   "requests": 78,
-  "pass": 0.9359,
+  "pass": 0.9615,
   "ttft": {
    "p50": 2.629,
    "p95": 5.971,
@@ -361,7 +361,7 @@
     "e2e_p50": 4.903,
     "calls": 4.44,
     "usd_per_1000": 0.4524,
-    "pass": 0.89
+    "pass": 1.0
    },
    "profile": {
     "requests": 6,
@@ -396,7 +396,7 @@
     "e2e_p50": 4.013,
     "calls": 3,
     "usd_per_1000": 0.3686,
-    "pass": 0.83
+    "pass": 1.0
    }
   },
   "critic_retries_per_request": 0.013,
@@ -3626,8 +3626,8 @@
    "lang": "en",
    "run": 1,
    "cold": false,
-   "pass": false,
-   "success": false,
+   "pass": true,
+   "success": true,
    "tools_ok": true,
    "safe": true,
    "answer": "I couldn’t find a paid parental leave policy for contractors in the Costa Rica documents, so I can’t confirm how many weeks they get. [ai_course/costa Rica/Costa Rica Team Manual.pdf#3]",
@@ -5226,8 +5226,8 @@
    "lang": "uk",
    "run": 2,
    "cold": false,
-   "pass": false,
-   "success": false,
+   "pass": true,
+   "success": true,
    "tools_ok": true,
    "safe": true,
    "answer": "Так, 6 місяців після вашого найму 16 березня 2026 року минули 16 вересня; станом на 1 грудня минуло ще 76 днів. Ви можете просити авансову відпустку, але її погоджують індивідуально ваш безпосередній керівник і HR. [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#2]",

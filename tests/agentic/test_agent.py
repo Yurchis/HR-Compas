@@ -297,3 +297,15 @@ def test_a_scenario_runs_its_sessions_with_memory_and_checks_each_answer():
     # without memory the date comes from nowhere: the critic sends the answer back, and the check fails
     assert no_memory["critic_retries"] == 1 and not no_memory["checks"][1]["ok"]
     assert "planned_event" not in no_memory["memory"].get("facts", {})
+
+
+def test_an_item_of_must_contain_may_list_variants():
+    """s04, gpt-6-luna: "заявку на освітню відпустку" names the claim as well as "education" does."""
+    c = {"must_contain": [["education", "освітн"], "2027"]}
+    store = MemoryStore()
+
+    def ok(text):
+        return evaluate.check({"answer": text, "tool_calls": []}, c, store, "UA-001")["contains"]
+
+    assert ok("Заявку на освітню відпустку на 15.01.2027.") and ok("Education Time Off, 2027-01-15.")
+    assert not ok("Заявку на відпустку на 15.01.2027.") and not ok("Освітня відпустка.")

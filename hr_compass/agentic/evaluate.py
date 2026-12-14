@@ -8,7 +8,8 @@ A scenario is a list of sessions for one demo employee; between sessions only th
     {"forget": true}                                    the employee asks to be forgotten
 
 Checks of one answer (all must hold):
-    must_contain, must_contain_any, must_not_contain   substrings, case- and apostrophe-insensitive
+    must_contain, must_contain_any, must_not_contain   substrings, case- and apostrophe-insensitive; an item of
+                                                       must_contain may be a list: any of its variants will do
     max_chars                                          the answer's length
     expect_search                                      a search happened (true) or did not (false)
     search_args_contain                                a search query contains this (English rewriting)
@@ -49,6 +50,10 @@ CHECKS = {"must_contain", "must_contain_any", "must_not_contain", "max_chars", "
 ITEMS = ({"user", "check", "confirm"}, {"feedback", "comment"}, {"padding"}, {"forget"})
 
 
+def _variants(item: str | list[str]) -> list[str]:
+    return item if isinstance(item, list) else [item]
+
+
 def load_scenarios(path: Path = SCENARIOS) -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -59,7 +64,7 @@ def check(trace: dict, c: dict, store: MemoryStore, user: str, fixed_rag: bool =
     facts = store.profile(user)
     res: dict[str, bool] = {}
     if "must_contain" in c:
-        res["contains"] = all(loop.norm(s) in answer for s in c["must_contain"])
+        res["contains"] = all(any(loop.norm(v) in answer for v in _variants(s)) for s in c["must_contain"])
     if "must_contain_any" in c:
         res["contains_any"] = any(loop.norm(s) in answer for s in c["must_contain_any"])
     if "must_not_contain" in c:
@@ -211,7 +216,7 @@ def lint(scenarios: list[dict], employees: dict) -> list[str]:
                         problems.append(f"{sid}: expect_done needs confirm: true")
                     q = loop.norm(item.get("user", ""))
                     problems += [f"{sid}: must_contain {m!r} is already in the question"
-                                 for m in c.get("must_contain", []) if loop.norm(m) in q]
+                                 for s in c.get("must_contain", []) for m in _variants(s) if loop.norm(m) in q]
         if n_checks == 0:
             problems.append(f"{sid}: no checks")
     return problems

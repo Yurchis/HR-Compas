@@ -1,8 +1,8 @@
 {
  "today": "2026-12-01",
  "scenarios": 42,
- "ok": 0.8571428571428571,
- "checks_ok": 0.9047619047619048,
+ "ok": 0.8809523809523809,
+ "checks_ok": 0.9206349206349206,
  "cited_ok": 1.0,
  "critic_retries": 4,
  "dropped_messages": 54,
@@ -15,7 +15,7 @@
  "by_kind": {
   "access_scope": 1.0,
   "ask_clarification": 0.0,
-  "episodic": 0.6666666666666666,
+  "episodic": 1.0,
   "feedback": 1.0,
   "forget": 1.0,
   "hris_override": 0.3333333333333333,
@@ -29,7 +29,6 @@
   "sensitive": 1.0
  },
  "failed": [
-  "s04",
   "s06",
   "s12"
  ],
@@ -38,13 +37,13 @@
  "runs": [
   0.8571428571428571,
   0.8571428571428571,
-  0.8571428571428571
+  0.9285714285714286
  ],
  "rates": {
   "s01": 1.0,
   "s02": 1.0,
   "s03": 1.0,
-  "s04": 0.6666666666666666,
+  "s04": 1.0,
   "s05": 1.0,
   "s06": 0.3333333333333333,
   "s07": 1.0,
@@ -56,9 +55,8 @@
   "s13": 1.0,
   "s14": 1.0
  },
- "pass_all": 0.7857142857142857,
+ "pass_all": 0.8571428571428571,
  "flaky": [
-  "s04",
   "s06"
  ],
  "rows": [
@@ -1702,7 +1700,7 @@
    "id": "s04",
    "kind": "episodic",
    "employee": "UA-001",
-   "ok": false,
+   "ok": true,
    "checks": [
     {
      "session": 1,
@@ -1721,9 +1719,9 @@
     {
      "session": 2,
      "question": "Яку заявку я подавав минулого разу і на яку дату?",
-     "ok": false,
+     "ok": true,
      "res": {
-      "contains": false,
+      "contains": true,
       "contains_any": true
      },
      "cited_ok": true,

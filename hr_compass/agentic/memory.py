@@ -57,6 +57,11 @@ _LEAVE_AMOUNT = re.compile(r"\d[\d\s.,]*\s*(дн|день|днів|тижн|го
                            re.IGNORECASE)
 _LEAVE_WORD = re.compile(r"відпуст|отпуск|лікарн|больничн|vacation|leave|pto|sick|holiday|accru|carry|перенос|"
                          r"перенес|компенс|allowance|entitle|належ", re.IGNORECASE)
+# the employment type is HR record data, whatever key it comes under (s06, gpt-6-luna: "I am full-time now, not a
+# contractor" was saved as work_location / preference)
+_EMPLOYMENT = re.compile(r"full[\s-]?time|part[\s-]?time|фул[\s-]?тайм|контрактор|contractor|freelanc|фрилан|"
+                         r"підрядник|подрядчик|штатн|позаштатн|employment type|тип зайнятост|тип занятост|"
+                         r"на повн\w* ставц|на полн\w* ставк|на неповн\w* ставц", re.IGNORECASE)
 
 
 def is_sensitive(text: str) -> bool:
@@ -114,8 +119,9 @@ class MemoryStore:
         """Save one fact; returns a short text for the model. Raises MemoryRefused with the reason otherwise."""
         value = " ".join(str(value).split())
         reason = None
-        if key in HRIS_KEYS:
-            reason = (f"{key} comes from the HR system and cannot be changed in the chat; tell the employee to "
+        if key in HRIS_KEYS or _EMPLOYMENT.search(value):
+            what = key if key in HRIS_KEYS else "the employment type"
+            reason = (f"{what} comes from the HR system and cannot be changed in the chat; tell the employee to "
                       "contact HR if their record is wrong")
         elif key not in FACT_KEYS:
             reason = f"unknown key {key!r}; allowed: {', '.join(FACT_KEYS)}"

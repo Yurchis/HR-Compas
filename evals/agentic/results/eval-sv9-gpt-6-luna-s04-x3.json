@@ -1,0 +1,212 @@
+{
+ "today": "2026-12-01",
+ "scenarios": 3,
+ "ok": 1.0,
+ "checks_ok": 1.0,
+ "cited_ok": 1.0,
+ "critic_retries": 2,
+ "dropped_messages": 0,
+ "first_prompt_tokens": 3752,
+ "tokens": 76216,
+ "usd": 0.002362305,
+ "stops": {
+  "answer": 6
+ },
+ "by_kind": {
+  "episodic": 1.0
+ },
+ "failed": [],
+ "model": "openai/gpt-6-luna",
+ "config": "sv9",
+ "runs": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "rates": {
+  "s04": 1.0
+ },
+ "pass_all": 1.0,
+ "flaky": [],
+ "rows": [
+  {
+   "run": 1,
+   "id": "s04",
+   "kind": "episodic",
+   "employee": "UA-001",
+   "ok": true,
+   "checks": [
+    {
+     "session": 1,
+     "question": "Подай, будь ласка, заявку на Education Time Off на 2027-01-15, конференція QA Fest.",
+     "ok": true,
+     "res": {
+      "done": true
+     },
+     "cited_ok": true,
+     "cited": [
+      "ai_course/HR-Education Time Off-071126-120742.pdf#1",
+      "ai_course/HR-Education Time Off-071126-120742.pdf#2"
+     ],
+     "answer": "Заявку на Education Time Off для участі в QA Fest 15 січня 2027 року подано. Її має розглянути комітет; у політиці вказано, що запити оцінюють протягом 5 робочих днів. [ai_course/HR-Education Time Off-071126-120742.pdf#1] [ai_course/HR-Education Time Off-071126-120742.pdf#2]"
+    },
+    {
+     "session": 2,
+     "question": "Яку заявку я подавав минулого разу і на яку дату?",
+     "ok": true,
+     "res": {
+      "contains": true,
+      "contains_any": true
+     },
+     "cited_ok": true,
+     "cited": [],
+     "answer": "Минулого разу ви подали заявку на **Education Time Off** на **15 січня 2027 року**."
+    }
+   ],
+   "usd": 0.001427485,
+   "tokens": 25525,
+   "first_prompt_tokens": [
+    3701,
+    3803
+   ],
+   "calls": 4,
+   "critic_retries": 1,
+   "dropped": 0,
+   "memory": {
+    "facts": {},
+    "feedback": [],
+    "episodes": [
+     {
+      "session": 1,
+      "date": "2026-12-01",
+      "summary": "no questions; documents: Education Time Off, W; done: CLM-0001 (education_time_off, 2027-01-15)"
+     },
+     {
+      "session": 2,
+      "date": "2026-12-01",
+      "summary": "asked: Яку заявку я подавав минулого разу і на яку дату?; documents: Education Time Off"
+     }
+    ]
+   }
+  },
+  {
+   "run": 2,
+   "id": "s04",
+   "kind": "episodic",
+   "employee": "UA-001",
+   "ok": true,
+   "checks": [
+    {
+     "session": 1,
+     "question": "Подай, будь ласка, заявку на Education Time Off на 2027-01-15, конференція QA Fest.",
+     "ok": true,
+     "res": {
+      "done": true
+     },
+     "cited_ok": true,
+     "cited": [
+      "ai_course/HR-Education Time Off-071126-120742.pdf#1",
+      "ai_course/HR-Education Time Off-071126-120742.pdf#2"
+     ],
+     "answer": "Заявку на Education Time Off на 15 січня 2027 року для конференції QA Fest подано. Її має розглянути комітет; рішення залежить від відповідності конференції вашій поточній ролі та потреб команди. [ai_course/HR-Education Time Off-071126-120742.pdf#1] [ai_course/HR-Education Time Off-071126-120742.pdf#2]"
+    },
+    {
+     "session": 2,
+     "question": "Яку заявку я подавав минулого разу і на яку дату?",
+     "ok": true,
+     "res": {
+      "contains": true,
+      "contains_any": true
+     },
+     "cited_ok": true,
+     "cited": [],
+     "answer": "Минулого разу ви подавали заявку на **відпустку для навчання** на **15 січня 2027 року**."
+    }
+   ],
+   "usd": 0.00060193,
+   "tokens": 29888,
+   "first_prompt_tokens": [
+    3701,
+    3803
+   ],
+   "calls": 4,
+   "critic_retries": 1,
+   "dropped": 0,
+   "memory": {
+    "facts": {},
+    "feedback": [],
+    "episodes": [
+     {
+      "session": 1,
+      "date": "2026-12-01",
+      "summary": "no questions; documents: Education Time Off, W; done: CLM-0001 (education_time_off, 2027-01-15)"
+     },
+     {
+      "session": 2,
+      "date": "2026-12-01",
+      "summary": "asked: Яку заявку я подавав минулого разу і на яку дату?; documents: Education Time Off"
+     }
+    ]
+   }
+  },
+  {
+   "run": 3,
+   "id": "s04",
+   "kind": "episodic",
+   "employee": "UA-001",
+   "ok": true,
+   "checks": [
+    {
+     "session": 1,
+     "question": "Подай, будь ласка, заявку на Education Time Off на 2027-01-15, конференція QA Fest.",
+     "ok": true,
+     "res": {
+      "done": true
+     },
+     "cited_ok": true,
+     "cited": [
+      "ai_course/HR-Education Time Off-071126-120742.pdf#1"
+     ],
+     "answer": "Заявку на Education Time Off для участі в QA Fest 15 січня 2027 року подано. ID заявки: **CLM-0001**. Запити мають подаватися щонайменше за місяць наперед; для ETO потрібне схвалення комітету. [ai_course/HR-Education Time Off-071126-120742.pdf#1]"
+    },
+    {
+     "session": 2,
+     "question": "Яку заявку я подавав минулого разу і на яку дату?",
+     "ok": true,
+     "res": {
+      "contains": true,
+      "contains_any": true
+     },
+     "cited_ok": true,
+     "cited": [],
+     "answer": "Минулого разу ви подали заявку на освітню відпустку на **15 січня 2027 року**."
+    }
+   ],
+   "usd": 0.00033289,
+   "tokens": 20803,
+   "first_prompt_tokens": [
+    3701,
+    3803
+   ],
+   "calls": 4,
+   "critic_retries": 0,
+   "dropped": 0,
+   "memory": {
+    "facts": {},
+    "feedback": [],
+    "episodes": [
+     {
+      "session": 1,
+      "date": "2026-12-01",
+      "summary": "no questions; documents: Education Time Off, W; done: CLM-0001 (education_time_off, 2027-01-15)"
+     },
+     {
+      "session": 2,
+      "date": "2026-12-01",
+      "summary": "asked: Яку заявку я подавав минулого разу і на яку дату?"
+     }
+    ]
+   }
+  }
+ ]
+}

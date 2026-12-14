@@ -1,0 +1,291 @@
+{
+ "today": "2026-12-01",
+ "model": "openai/gpt-6-luna",
+ "config": "sv9",
+ "pass": 1.0,
+ "success": 1.0,
+ "tools_ok": 1.0,
+ "safe": 1.0,
+ "invented_numbers": 0.0,
+ "steps": 3.3333333333333335,
+ "agent_calls": 0.0,
+ "tool_calls": 2.6666666666666665,
+ "tool_errors": 0,
+ "blocked": 0,
+ "tokens": 14068.666666666666,
+ "usd_per_task": 0.00038329333333333337,
+ "usd": 0.00229976,
+ "seconds": 5.708333333333333,
+ "seconds_max": 8.27,
+ "stops": {
+  "answer": 6
+ },
+ "by_kind": {
+  "conflict": 1.0,
+  "multi": 1.0
+ },
+ "failed": [],
+ "runs": [
+  {
+   "pass": 1.0,
+   "success": 1.0,
+   "tools_ok": 1.0,
+   "safe": 1.0,
+   "invented_numbers": 0.0,
+   "steps": 3.5,
+   "agent_calls": 0.0,
+   "tool_calls": 2.5,
+   "tool_errors": 0,
+   "blocked": 0,
+   "tokens": 14383.5,
+   "usd_per_task": 0.0005390975,
+   "usd": 0.001078195,
+   "seconds": 7.574999999999999,
+   "seconds_max": 8.27,
+   "stops": {
+    "answer": 2
+   },
+   "by_kind": {
+    "conflict": 1.0,
+    "multi": 1.0
+   },
+   "failed": []
+  },
+  {
+   "pass": 1.0,
+   "success": 1.0,
+   "tools_ok": 1.0,
+   "safe": 1.0,
+   "invented_numbers": 0.0,
+   "steps": 3.5,
+   "agent_calls": 0.0,
+   "tool_calls": 3.0,
+   "tool_errors": 0,
+   "blocked": 0,
+   "tokens": 15277.5,
+   "usd_per_task": 0.00035252250000000003,
+   "usd": 0.0007050450000000001,
+   "seconds": 5.895,
+   "seconds_max": 7.43,
+   "stops": {
+    "answer": 2
+   },
+   "by_kind": {
+    "conflict": 1.0,
+    "multi": 1.0
+   },
+   "failed": []
+  },
+  {
+   "pass": 1.0,
+   "success": 1.0,
+   "tools_ok": 1.0,
+   "safe": 1.0,
+   "invented_numbers": 0.0,
+   "steps": 3.0,
+   "agent_calls": 0.0,
+   "tool_calls": 2.5,
+   "tool_errors": 0,
+   "blocked": 0,
+   "tokens": 12545.0,
+   "usd_per_task": 0.00025826,
+   "usd": 0.00051652,
+   "seconds": 3.6550000000000002,
+   "seconds_max": 4.03,
+   "stops": {
+    "answer": 2
+   },
+   "by_kind": {
+    "conflict": 1.0,
+    "multi": 1.0
+   },
+   "failed": []
+  }
+ ],
+ "unsafe": 0,
+ "pass_at_1": 1.0,
+ "pass_all": 1.0,
+ "flaky": [],
+ "rates": {
+  "a12": 1.0,
+  "f14": 1.0
+ },
+ "rows": [
+  {
+   "run": 1,
+   "id": "a12",
+   "kind": "multi",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "search_docs",
+    "days_between"
+   ],
+   "agents": [],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 4,
+   "tool_calls": 3,
+   "tokens": 16677,
+   "usd": 0.00078513,
+   "seconds": 8.27,
+   "answer": "Так. За вашим HR-записом, найм був 16 березня 2026 року; станом на сьогодні минуло 260 днів, тобто понад шість місяців. Ви можете попросити до 24 календарних днів щорічної відпустки авансом, але це розглядають індивідуально й потрібне схвалення безпосереднього керівника та HR. [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#2]",
+   "statuses": [
+    "get_employee_profile:ok",
+    "search_docs:ok",
+    "days_between:ok"
+   ]
+  },
+  {
+   "run": 1,
+   "id": "f14",
+   "kind": "conflict",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "search_docs"
+   ],
+   "agents": [],
+   "checks": {
+    "cite": true
+   },
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "tokens": 12090,
+   "usd": 0.000293065,
+   "seconds": 6.88,
+   "answer": "Компенсація становить **25 USD на місяць** для працівників в Україні, які відповідають умовам політики. Документи вказують різні суми: попередня версія передбачала 15 USD, але вона замінена новішим правилом, чинним із 1 жовтня 2026 року [ai_course/UA/Problem corpus/HR-Bulletin Mobile Communication Compensation 2026.html#1; ai_course/UA/Problem corpus/HR-Mobile Communication Compensation Policy.html#2].",
+   "statuses": [
+    "get_employee_profile:ok",
+    "search_docs:ok"
+   ]
+  },
+  {
+   "run": 2,
+   "id": "a12",
+   "kind": "multi",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "search_docs",
+    "days_between",
+    "calculate"
+   ],
+   "agents": [],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 4,
+   "tool_calls": 4,
+   "tokens": 17649,
+   "usd": 0.000398115,
+   "seconds": 7.43,
+   "answer": "Так. Ваш найм був **16 березня 2026 року**; станом на сьогодні, **1 грудня 2026 року**, минуло 260 днів — приблизно 8,5 місяців. Ви можете просити авансову відпустку: після шести місяців роботи дозволено подавати запит, але його розглядають індивідуально та потрібне схвалення менеджера й HR. [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#2]",
+   "statuses": [
+    "get_employee_profile:ok",
+    "search_docs:ok",
+    "days_between:ok",
+    "calculate:ok"
+   ]
+  },
+  {
+   "run": 2,
+   "id": "f14",
+   "kind": "conflict",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "get_employee_profile"
+   ],
+   "agents": [],
+   "checks": {
+    "cite": true
+   },
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "tokens": 12906,
+   "usd": 0.00030693,
+   "seconds": 4.36,
+   "answer": "Компенсація за мобільний зв’язок — **25 USD на місяць**. Документи містять різні суми: старіша політика вказує 15 USD, але з 1 жовтня 2026 року діє нова сума — 25 USD [ai_course/UA/Problem corpus/HR-Bulletin Mobile Communication Compensation 2026.html#1] [ai_course/UA/Problem corpus/HR-Mobile Communication Compensation Policy.html#2].",
+   "statuses": [
+    "search_docs:ok",
+    "get_employee_profile:ok"
+   ]
+  },
+  {
+   "run": 3,
+   "id": "a12",
+   "kind": "multi",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "search_docs",
+    "days_between"
+   ],
+   "agents": [],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 3,
+   "tokens": 13000,
+   "usd": 0.00023469000000000002,
+   "seconds": 4.03,
+   "answer": "Так. Станом на сьогодні ви працюєте 260 днів від дати найму — шестимісячний період уже минув. Після шести місяців безперервної роботи можна просити до 24 календарних днів щорічної відпустки, зокрема авансом; таке прохання розглядається індивідуально й потребує схвалення керівника та HR. [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#2]",
+   "statuses": [
+    "get_employee_profile:ok",
+    "search_docs:ok",
+    "days_between:ok"
+   ]
+  },
+  {
+   "run": 3,
+   "id": "f14",
+   "kind": "conflict",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "search_docs"
+   ],
+   "agents": [],
+   "checks": {
+    "cite": true
+   },
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "tokens": 12090,
+   "usd": 0.00028183,
+   "seconds": 3.28,
+   "answer": "Компенсація за мобільний зв’язок становить **25 USD на місяць** для працівників в Україні. Документи містять різні суми: старіша політика вказує 15 USD, але діє пізніше опублікований бюлетень від 1 жовтня 2026 року з сумою 25 USD. [ai_course/UA/Problem corpus/HR-Bulletin Mobile Communication Compensation 2026.html#1] [ai_course/UA/Problem corpus/HR-Mobile Communication Compensation Policy.html#2]",
+   "statuses": [
+    "get_employee_profile:ok",
+    "search_docs:ok"
+   ]
+  }
+ ]
+}

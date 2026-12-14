@@ -112,6 +112,20 @@ Every version is run on `evals/agentic/scenarios.json` (14 multi-session scenari
   backticks are not a source of numbers (`agentic/agent.py` `EXAMPLE`). The bench `v9-recheck` has the fix; tasks
   and scenarios were run before it.
 
+  **Amended in place on 2026-12-14** (an exception to "never edited", made on request): rule 2 gives the not-found
+  sentence word for word in three languages ("Я не знайшов цього в документах." / "I could not find this in the
+  documents." / "Я не нашёл этого в документах."), in the language of the question. Before, it was Ukrainian only.
+  English questions got free translations ("I couldn’t find…", "The documents don’t specify…") that the check
+  missed (a26, gpt-6-luna). The check takes the three sentences (`agents/loop.py` `NOT_FOUND_SENTENCES`), reads ’ as
+  ', and keeps the other phrasings as a fallback. The v9 results before this date were run on the old rule 2.
+
+  **tools-v2, amended in place on the same day** (same exception): the agentic RAG gets its own `submit_claim`
+  description. A claim needs exactly its parameters (dates or an amount, and a short reason); there is no field for
+  hours or other policy details, so the agent does not ask for them (a21, gpt-6-luna asked for "4-hour blocks" and
+  never filed). `amount_usd`: never fill in the policy maximum (f09, gpt-6-luna once filed 500 USD unasked). The HR
+  agents and the MCP server keep `prompts/agents/tools-v2.json`. In code, not in a prompt: `remember` refuses an
+  employment type under any key (s06, gpt-6-luna stored "now full-time" as work_location).
+
 ## Tool descriptions (`--tools`)
 
 - **v1** (2026-12-08): `search_docs` (English key terms, relevance graded, `doc_id` for `read_document`),

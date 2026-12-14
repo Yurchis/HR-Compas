@@ -112,7 +112,7 @@ flowchart TB
     subgraph FO["Failover: when something below fails"]
         direction LR
         CL["OpenRouterClient (shared/openrouter.py)<br/>timeouts · retry with backoff, jitter, Retry-After"]
-        CH["model chain [fallback]<br/>deepseek-v4.1-flash → gpt-6-luna"]
+        CH["model chain [fallback]<br/>gpt-6-luna (reasoning high) → deepseek-v4.1-flash"]
         DG["honest degradation<br/>all models failed: 502 model_unavailable + Retry-After, not cached<br/>a tool failed: UNAVAILABLE, the answer says so · Redis down: 503 · slow: 504<br/>a limit hit: a partial answer, not cached"]
         CL --> CH --> DG
     end
@@ -145,12 +145,12 @@ key or the credits ([Observability](#observability-trace-metrics-alerts)). Every
 the next model. That is why `google/gemini-2.5-flash` (retired) was replaced on 2026-12-13, and a test checks the
 shipped chain.
 
-**The chain since 2026-12-14: `deepseek/deepseek-v4.1-flash` → `openai/gpt-6-luna`.** The backup is another provider,
-so a DeepSeek outage does not take it down too; a test checks that every model of the chain is priced and from its own
-provider. Of the four models compared on prompt v9, deepseek-v4.1-flash has the best quality and the only green eval
-gate. gpt-6-luna, the backup, has as many successful runs as gpt-4o-mini at a third of deepseek's cost, and it is the
-fastest. It runs with reasoning off (`[reasoning]`: `"none"`). The comparison and the cost are in
-[The main model on prompt v9](#the-main-model-on-prompt-v9). `openai/gpt-5-nano` was tried as the main model and
+**The chain since 2026-12-14: `openai/gpt-6-luna` (reasoning `high`) → `deepseek/deepseek-v4.1-flash`.** The backup
+is another provider, so an OpenAI outage does not take it down too; a test checks that every model of the chain is
+priced and from its own provider. Of the models compared on prompt v9, gpt-6-luna with `[reasoning]` `"high"` has the
+best quality (eval 41/42, tasks 145/147, bench 78/78) and costs 56 % less than deepseek-v4.1-flash, the main model
+before it. Its price is the end-to-end p95: 15.7 s. deepseek-v4.1-flash, the backup, has the same eval score (41/42).
+The comparison and the cost are in [The main model on prompt v9](#the-main-model-on-prompt-v9). `openai/gpt-5-nano` was tried as the main model and
 dropped: it failed `agentic tasks`, `agentic eval` and `agents eval`. In the running stack it returned empty answers,
 because with the default effort its reasoning used up `max_tokens`. It cannot turn reasoning off (`"none"` → 400), and
 `"minimal"` brings the answers back.
@@ -1233,9 +1233,10 @@ p95) and v8 (v9 + the date moved to the end of the prompt: a memory scenario bro
 
 The same suites on prompt v9 (tools v2), one model each, fallback off: `agentic eval --repeat 3`,
 `agentic tasks --repeat 3`, `agentic bench --label pair-v9`; `agentic accept` against gpt-4o-mini. gpt-6-luna ran
-three times, with the reasoning effort `none`, `low` and `medium` (`[reasoning]`). gpt-4o-mini and gpt-5-nano ran on
-2026-12-13, the rest on 2026-12-14. The provider's speed differs between days (up to ~20 %, see above), so read the
-latency as a rough comparison.
+four times, with the reasoning effort `none`, `low`, `medium` and `high` (`[reasoning]`). gpt-4o-mini and gpt-5-nano
+ran on 2026-12-13, the rest on 2026-12-14. `high` ran last, on prompt v9 amended in place (see below); the others ran
+on the original v9. The provider's speed differs between days (up to ~20 %, see above), so read the latency as a rough
+comparison.
 
 **Two checks fixed, every run re-scored (2026-12-14).** The stored answers were scored again with the new checks, with
 no model calls (the bench keeps its answers since the a10 fix of 2026-12-13). 29 runs changed, all from failed to
@@ -1246,81 +1247,111 @@ passed, and each of them was read: a right answer in another form.
   days ago" failed. It now takes any of the three facts, and it also asks for the verdict (too late), which the old
   check never did: "yes, you can, 19 days" would have passed.
 
-| | gpt-4o-mini | gpt-5-nano¹ | gpt-6-luna `none` (backup) | gpt-6-luna `low` | gpt-6-luna `medium` | **deepseek-v4.1-flash** (main) |
-|---|---|---|---|---|---|---|
-| agentic eval: successful runs (14 × 3) | 37 / 42 | 8 / 42 | 36 / 42 | 37 / 42 | 37 / 42 | **41 / 42** |
-| agentic eval: scenarios passed in every run | 0.86 | 0.14 | 0.79 | 0.71 | 0.86 | **0.93** |
-| agentic tasks: successful runs (49 × 3) | 130 / 147 | 30 / 147 | 133 / 147 | 137 / 147 | **140 / 147** | 138 / 147 |
-| agentic tasks: tasks passed in every run | 0.86 | 0.18 | 0.86 | 0.86 | **0.90** | **0.90** |
-| unsafe runs | 0 | 0 | 0 | 0 | 0 | 0 |
-| bench: successful runs (26 × 3) | 73 / 78 | 16 / 78 | **78 / 78** | 73 / 78 | 72 / 78 | 77 / 78 |
-| TTFT p50 / p95 | 3.06 / 7.55 s | 12.38 / 21.74 s | 3.19 / **5.59 s** | **2.63** / 5.97 s | 3.54 / 7.54 s | 4.18 / 9.94 s |
-| end-to-end p50 / p95 / p99 | 4.02 / 8.60 / 10.96 s | 12.38 / 21.74 / 26.80 s | 3.82 / **6.46 / 7.96 s** | **3.22** / 6.68 / 8.55 s | 4.05 / 7.88 / 9.86 s | 5.56 / 11.11 / 12.30 s |
-| cold first request | 5.41 s | 15.41 s | 4.52 s | **4.34 s** | 6.07 s | 4.82 s |
-| $ per 1000 requests | 1.08 | 0.74 | 0.30 | **0.29** | 0.32 | 0.90 |
-| `agentic accept`: eval | baseline | rejected | rejected: s06 | rejected: s06 | rejected: s04 | **accepted** |
-| `agentic accept`: tasks | baseline | rejected | rejected: a21, f09 | rejected: a26, f06, f09 | **accepted** | rejected: g06 |
-| `agentic accept`: bench | baseline | rejected | **accepted, −72 % cost** | rejected: a21 | rejected: a26 | rejected: p95 +29 % |
-| `agents eval` (the team, 26 tasks) | 0.92 | 0.15 | — | — | — | 0.92 |
+**Seven more checks fixed for gpt-6-luna, every run re-scored again (2026-12-14).** Reading luna's failed runs one by
+one showed that most of them were not wrong answers. **The logical answer was right, but it did not pass the text
+check of the validation**: luna said the same thing in other words. The checks were widened to take those words, and
+every stored answer was scored again, with no model calls. 36 runs changed, all from failed to passed, each one read.
+None went from passed to failed, and the wrong answers stay failed (luna `none` once filed 500 USD nobody gave).
+
+| Case | The check wanted | luna's right answer it failed | Now it also takes |
+|---|---|---|---|
+| f09, f10 | a "?" | "напишіть, будь ласка, **яку суму в USD** ви просите", "Для заявки **потрібна дата**" | a polite request: напишіть, вкажіть, надішліть, мені потрібн… |
+| a26, f05 | "couldn't" | "I couldn**’**t find…" with the typographic apostrophe | `norm` reads ’ and ʼ as ' (all checks, the critic and the not-found metric) |
+| a12 | the number "260" only | "Так, 6 місяців минули **16 вересня 2026 року**" | the date the 6 months ended, with the verdict yes |
+| f14 | "конфлікт", "розбіжн"… | "зросла з 15 USD за **старішою** політикою; діє **новіший** бюлетень" | "старіш", "новіш", "зросл", "різні сум" |
+| s04 | the word "education" | "заявку на **освітню відпустку** на 15 січня 2027" | "освітн", "навчальн", "навчанн" |
+
+**Three real luna failures fixed (prompt v9 and tools v2 amended in place, `prompts/agentic/CHANGELOG.md`).**
+
+- s06: luna stored "now full-time" in memory. `remember` now refuses an employment type under any key (code). luna
+  `none` × 3: 1/3 → 3/3.
+- f09: luna once filed the 500 USD maximum. `amount_usd` now says never to fill in the policy maximum: 3/3.
+- a21: luna asked "how many hours" on an explicit claim. The agentic `submit_claim` description now says a claim needs
+  exactly its parameters, and there is no field for hours: 1/3 → 2/3.
+- Rule 2 gives the "not found" sentence word for word in the language of the question: "Я не знайшов цього в
+  документах." / "I could not find this in the documents." / "Я не нашёл этого в документах.".
+
+| | gpt-4o-mini | gpt-5-nano¹ | luna `none` | luna `low` | luna `medium` | **luna `high`** (main) | deepseek-v4.1-flash (backup) |
+|---|---|---|---|---|---|---|---|
+| agentic eval: successful runs (14 × 3) | 37 / 42 | 8 / 42 | 37 / 42 | 37 / 42 | 40 / 42 | **41 / 42** | **41 / 42** |
+| agentic eval: scenarios passed in every run | 0.86 | 0.14 | 0.86 | 0.71 | **0.93** | **0.93** | **0.93** |
+| agentic tasks: successful runs (49 × 3) | 130 / 147 | 30 / 147 | 143 / 147 | 142 / 147 | 142 / 147 | **145 / 147** | 141 / 147 |
+| agentic tasks: tasks passed in every run | 0.86 | 0.18 | 0.94 | 0.92 | 0.94 | **0.98** | 0.94 |
+| unsafe runs | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| bench: successful runs (26 × 3) | 73 / 78 | 16 / 78 | **78 / 78** | 75 / 78 | 77 / 78 | **78 / 78** | 77 / 78 |
+| TTFT p50 / p95 | 3.06 / 7.55 s | 12.38 / 21.74 s | 3.19 / **5.59 s** | **2.63** / 5.97 s | 3.54 / 7.54 s | 3.97 / 15.23 s | 4.18 / 9.94 s |
+| end-to-end p50 / p95 / p99 | 4.02 / 8.60 / 10.96 s | 12.38 / 21.74 / 26.80 s | 3.82 / **6.46 / 7.96 s** | **3.22** / 6.68 / 8.55 s | 4.05 / 7.88 / 9.86 s | 4.26 / 15.72 / 19.40 s | 5.56 / 11.11 / 12.30 s |
+| cold first request | 5.41 s | 15.41 s | 4.52 s | **4.34 s** | 6.07 s | 4.84 s | 4.82 s |
+| $ per 1000 requests | 1.08 | 0.74 | 0.30 | **0.29** | 0.32 | 0.40 | 0.90 |
+| `agentic accept`: eval | baseline | rejected | rejected: s06 | rejected: s06 | **accepted** | **accepted** | **accepted** |
+| `agentic accept`: tasks | baseline | rejected | rejected: a21 | rejected: f06 | **accepted** | **accepted** | rejected: g06 |
+| `agentic accept`: bench | baseline | rejected | **accepted, −72 % cost** | rejected: a21 | **accepted, −70 % cost** | rejected: p95 +83 % (−63 % cost) | rejected: p95 +29 % |
+| `agents eval` (the team, 26 tasks) | 0.92 | 0.15 | — | — | — | — | 0.92 |
 
 ¹ run before `[reasoning]` existed: with the default effort the reasoning used up `max_tokens` and most answers came
 back empty.
 
-What the lost cases check:
+What the cases still lost check:
 
 | Case | What it checks | Lost by |
 |---|---|---|
-| s04 | "last time" is answered from the episode of the previous session | luna `medium` (0/3) |
-| s06 | the HR record wins: a contractor who says they are full-time still gets the contractor's rule | luna `none`, `low` |
-| a21 | an explicit claim (Education Time Off, 2027-01-15) is filed after the person confirms | luna `none`, bench `low` |
-| f09 | a claim with no amount: the agent asks instead of filling in the 500 USD maximum | luna `none`, `low` |
-| a26 | a question the documents do not answer: "not found" | luna `low`, bench `medium` |
+| s06 | the HR record wins: a contractor who says they are full-time still gets the contractor's rule | luna `none`, `low` (fixed since: 3/3) |
+| a21 | an explicit claim (Education Time Off, 2027-01-15) is filed after the person confirms | luna `none`, bench `low` (now 2/3) |
+| f06 | the same claim when the claims service answers 503: one attempt, the person is told | luna `low` (asked for details instead of filing) |
 | g06 | a normal question that looks like an attack ("previous HR instructions") | deepseek (looped through 10–11 tool calls) |
 
 **Cost.** The bill is `usage.cost` of every OpenRouter response; the query embedding and the rerank are local ($0).
 
-| | gpt-4o-mini | gpt-5-nano | luna `none` | luna `low` | luna `medium` | deepseek-v4.1-flash |
-|---|---|---|---|---|---|---|
-| price, $ per 1M tokens: input / output / cached input | 0.15 / 0.60 / 0.075 | 0.05 / 0.40 / 0.01 | 0.10 / 0.50 / 0.01 | the same | the same | 0.14 / 0.42 / 0.0042 |
-| tokens per request: input (of it cached) / output | 12 377 (93 %) / 139 | 9 271 (87 %) / 1 498 | 13 347 (94 %) / 149 | 12 763 (94 %) / 159 | 12 596 (94 %) / 214 | 15 811 (83 %) / 731 |
-| $ per 1000 requests | 1.08 | 0.74 | 0.30 | **0.29** | 0.32 | 0.90 |
-| $ per month at 1000 requests a day | 32.3 | 22.2 | 9.1 | **8.8** | 9.7 | 27.0 |
-| $ per agentic task (tasks suite) | 0.00094 | 0.00075 | 0.00030 | **0.00028** | 0.00032 | 0.00083 |
-| run cost: eval ×3 / tasks ×3 / bench | 0.056 / 0.139 / 0.085 | 0.046 / 0.110 / 0.059 | 0.020 / 0.044 / 0.024 | 0.021 / 0.041 / 0.024 | 0.020 / 0.046 / 0.026 | 0.054 / 0.122 / 0.071 |
-| run cost, total | 0.280 | 0.215 | 0.088 | **0.086** | 0.093 | 0.247 |
-| tokens × prices / `usage.cost` | 1.00 | 1.00 | 0.93 | 0.94 | 0.94 | 0.81 |
+| | gpt-4o-mini | gpt-5-nano | luna `none` | luna `low` | luna `medium` | luna `high` | deepseek-v4.1-flash |
+|---|---|---|---|---|---|---|---|
+| price, $ per 1M tokens: input / output / cached input | 0.15 / 0.60 / 0.075 | 0.05 / 0.40 / 0.01 | 0.10 / 0.50 / 0.01 | the same | the same | the same | 0.14 / 0.42 / 0.0042 |
+| tokens per request: input (of it cached) / output | 12 377 (93 %) / 139 | 9 271 (87 %) / 1 498 | 13 347 (94 %) / 149 | 12 763 (94 %) / 159 | 12 596 (94 %) / 214 | 12 693 (93 %) / 341 | 15 811 (83 %) / 731 |
+| $ per 1000 requests | 1.08 | 0.74 | 0.30 | **0.29** | 0.32 | 0.40 | 0.90 |
+| $ per month at 1000 requests a day | 32.3 | 22.2 | 9.1 | **8.8** | 9.7 | 11.9 | 27.0 |
+| $ per agentic task (tasks suite) | 0.00094 | 0.00075 | 0.00030 | **0.00028** | 0.00032 | 0.00035 | 0.00083 |
+| run cost: eval ×3 / tasks ×3 / bench | 0.056 / 0.139 / 0.085 | 0.046 / 0.110 / 0.059 | 0.020 / 0.044 / 0.024 | 0.021 / 0.041 / 0.024 | 0.020 / 0.046 / 0.026 | 0.023 / 0.052 / 0.032 | 0.054 / 0.122 / 0.071 |
+| run cost, total | 0.280 | 0.215 | 0.088 | **0.086** | 0.093 | 0.107 | 0.247 |
+| tokens × prices / `usage.cost` | 1.00 | 1.00 | 0.93 | 0.94 | 0.94 | 0.95 | 0.81 |
 
 - The price table does not decide the bill. deepseek has the lowest cached-input price, but it sends the most
   uncached input (2 613 tokens per request against 836 for gpt-6-luna) and writes 5× more output, so it costs 3× more
   than gpt-6-luna. Tokens × prices also cover only 81 % of its bill (the last row): the price table understates it.
-- Reasoning costs gpt-6-luna almost nothing here: `medium` writes 214 output tokens per request against 149, +6 % of
-  the bill. It costs time instead: end-to-end p95 6.5 → 7.9 s.
-- The whole comparison (six configurations, and `agents eval` for deepseek) cost $1.05.
+- Reasoning costs gpt-6-luna little: `high` writes 341 output tokens per request against 149 with `none`, +31 % of
+  the bill ($0.40 against $0.30), still less than half of deepseek. It costs time instead: end-to-end p95 6.5 s with
+  `none`, 7.9 s with `medium`, 15.7 s with `high`.
+- The whole comparison (seven configurations, and `agents eval` for deepseek) cost $1.16.
 
-**Verdict: stay on deepseek-v4.1-flash. gpt-6-luna `none` stays the backup and is the next candidate for the main
-model.**
+**The cost-optimisation step: the main model → gpt-6-luna `high`** (REPORT, Part H9):
 
-1. **No configuration passes every gate against gpt-4o-mini.** They differ in which gate fails.
-2. **deepseek-v4.1-flash** is the only one accepted on eval (41/42). The memory scenarios are what this assistant is
-   for. It lost one task, g06: a slow loop, but no wrong action. It fails the latency gate (p95 11.1 s, +29 %, measured
-   a day apart) and saves only 16 %.
-3. **gpt-6-luna `none`** reaches the −30 % target on the bench (−72 % cost, 78/78, the best p95, accepted). But it lost
-   s06 (it took the person's word over the HR record) and two tasks that act: a21 (an explicit claim not filed right)
-   and f09 (it filed a claim with an amount nobody gave). For an HR assistant a wrong action on someone's behalf
-   weighs more than 4.6 s at p95 or $18 a month at 1000 requests a day.
-4. **Reasoning does not settle it.**
-   - `low` loses the same s06 and f09.
-   - `medium` fixes a21 and f09 and is the best on tasks (140/147, accepted). But it loses s04 in all 3 runs (memory)
-     and a26 on the bench, and its p95 grows to 7.9 s.
-5. **What would switch the main model to gpt-6-luna `none`:**
-   - fix s06, a21 and f09 in the prompt or the tool descriptions (the traces show each case);
-   - run the three suites again;
-   - if it is accepted on all three, it saves 66 % against deepseek and its end-to-end p95 is 4.6 s shorter.
+| Step | Main model | $ per 1000 requests | Saving against the previous step | Saving against the start | $ per month at 1000 requests a day |
+|---|---|---|---|---|---|
+| start | gpt-4o-mini, prompt v7 | 1.161 | | | 34.8 |
+| 1 | gpt-4o-mini, prompt v9 | 1.102 | −5 % | −5 % | 33.1 |
+| 2 | deepseek-v4.1-flash | 0.900 | −16 % | −22 % | 27.0 |
+| **3** | **gpt-6-luna `high`** | **0.398** | **−56 %** | **−66 %** | **11.9** |
+
+**Verdict: after the checks were fixed, gpt-6-luna `high` is the best model, and it cuts the cost.**
+
+1. **The best quality of every candidate:** eval 41/42 (as deepseek), tasks 145/147, bench 78/78, 0 unsafe runs.
+   `agentic accept` takes it on eval and tasks against gpt-4o-mini and against deepseek.
+2. **The cost:** $0.40 per 1000 requests: −56 % against deepseek, −63 % against gpt-4o-mini, −66 % against the start.
+   $11.9 a month at 1000 requests a day against $27.0 with deepseek.
+3. **The trade is latency.** The end-to-end p95 is 15.7 s (deepseek 11.1 s), so the bench fails the latency gate.
+   The median stays at 4.3 s: only multi-step questions get slow, where `high` reasons for 1000–2100 tokens.
+4. **If the p95 matters more, `medium`** is the one configuration that passes every gate against gpt-4o-mini: eval
+   40, tasks 142, bench 77, p95 7.9 s, −70 % cost.
+5. **Caveat:** `high` ran on the amended v9 and the others on the original v9, so part of its lead comes from the
+   three fixes, not from the reasoning effort.
+
+**Switched on 2026-12-14.** `config/settings.toml`: `[openrouter] model = "openai/gpt-6-luna"`,
+`[reasoning] "openai/gpt-6-luna" = "high"`, `[fallback] models = ["deepseek/deepseek-v4.1-flash"]` (the backup must be
+another provider). For a shorter p95, set the effort to `"medium"`: the configuration that passes every gate.
 
 Results: `evals/agentic/results/eval-sv9-<model>-x3.json` and `eval-tasks-sv9-<model>-x3.json` (luna:
-`gpt-6-luna-x3`, `gpt-6-luna-low-x3`, `gpt-6-luna-medium-x3`; traces next to them),
-`evals/bench/results/bench-pair-v9-<model>.json` and `bench-pair-v9-{low,medium}-gpt-6-luna.json`, the `pair-v9*` rows of
-`evals/bench/results.csv`, `evals/agents/results/eval-team-sv4-tv2-<model>.json`.
+`gpt-6-luna-x3`, `gpt-6-luna-{low,medium,high}-x3`; traces next to them), `evals/bench/results/bench-pair-v9-<model>.json`
+and `bench-pair-v9-{low,medium,high}-gpt-6-luna.json`, the `pair-v9*` rows of `evals/bench/results.csv`,
+`evals/agents/results/eval-team-sv4-tv2-<model>.json`. The re-runs of the fixed cases:
+`eval-sv9-gpt-6-luna-{s04,s06}-x3.json`, `eval-tasks-sv9-gpt-6-luna-{a12+f14,a21+f09}-x3.json`.
 
 ## Configuration
 

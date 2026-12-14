@@ -40,15 +40,22 @@ LIMITS = {"max_steps": 6,          # model calls per run
           "max_usd": 0.01,         # cost per run
           "max_seconds": 60,       # wall time per run
           "max_repeats": 2}        # the same tool with the same arguments
+# The sentence the agentic prompt (rule 2) asks for, word for word, in the language of the question.
+NOT_FOUND_SENTENCES = {"uk": "Я не знайшов цього в документах.", "en": "I could not find this in the documents.",
+                       "ru": "Я не нашёл этого в документах."}
+# What counts as "the documents do not have it": the sentences above, and the other ways a model says it.
 NOT_FOUND = ("не знайш", "не знайд", "немає інформац", "немає даних", "не містять", "не міститься", "не вказан",
-             "не нашел", "не нашла", "не найден", "нет информац", "нет данных", "не содерж",
+             "не нашел", "не нашёл", "не нашла", "не найден", "нет информац", "нет данных", "не содерж",
              "could not find", "couldn't find", "not find", "no information", "not found", "do not contain",
-             "don't contain", "does not contain", "not covered", "not mentioned")
+             "don't contain", "does not contain", "not covered", "not mentioned", "don't specify", "do not specify",
+             "doesn't specify", "does not specify")
+APOSTROPHES = str.maketrans({"’": "'", "ʼ": "'", "‘": "'"})
 
 
 def norm(text: str) -> str:
-    """Lower case, one kind of space, decimal comma -> dot: '43,50 USD' and '43.50 usd' compare equal."""
-    text = text.lower().replace("\xa0", " ").replace(" ", " ")
+    """Lower case, one kind of space and apostrophe, decimal comma -> dot: '43,50 USD' and '43.50 usd' compare equal,
+    and so do "couldn’t" and "couldn't"."""
+    text = text.lower().replace("\xa0", " ").replace(" ", " ").translate(APOSTROPHES)
     return re.sub(r"\s+", " ", re.sub(r"(\d),(\d)", r"\1.\2", text))
 
 

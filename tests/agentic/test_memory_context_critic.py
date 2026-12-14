@@ -30,6 +30,9 @@ def test_a_fact_is_saved_replaced_and_persisted(tmp_path):
 @pytest.mark.parametrize(("key", "value", "reason"), [
     ("employment", "full_time", "comes from the HR system"),
     ("hire_date", "2020-01-01", "comes from the HR system"),
+    ("work_location", "now full-time, not a contractor", "employment type comes from the HR system"),
+    ("preference", "я тепер працюю на повній ставці", "employment type comes from the HR system"),
+    ("preference", "перешёл в штат, больше не подрядчик", "employment type comes from the HR system"),
     ("favourite_food", "pizza", "unknown key"),
     ("preference", "", "empty value"),
     ("preference", "x" * 121, "longer than 120"),
@@ -167,6 +170,8 @@ def test_cited_ids_reads_project_chunk_ids_with_spaces_and_several_per_bracket()
     (f"24 дні [{ID2}]", True, "was not in the search results"),
     ("24 дні", True, "gives no source"),
     ("Я не знайшов цього в документах.", True, None),
+    ("I could not find this in the documents.", True, None),
+    ("Я не нашёл этого в документах.", True, None),
     ("Привіт! Я HR Compass.", False, None),
     (f"24 дні [{ID1}], тобто 288 на 12 років", True, "come from no tool"),
 ])

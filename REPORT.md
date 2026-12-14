@@ -28,6 +28,9 @@
   comes from the provider's prompt cache only: an uncached call costs 20 % more than with gpt-4o-mini. **H8:**
   gpt-6-luna with the reasoning effort `none` / `low` / `medium`, two checks fixed (a09, a10) and every v9 run
   re-scored; verdict: stay on deepseek, gpt-6-luna is the next candidate (−72 % cost) once three cases are fixed.
+  **Step 3 (H9):** seven more checks fixed (luna's answers were right but worded otherwise), three luna failures
+  fixed in the prompt, the tool description and the memory, and gpt-6-luna `high` run: the best quality of all
+  candidates, −56 % cost against deepseek, −66 % against the start of Part H; end-to-end p95 15.7 s.
 - **Appendix — Answer models before RAG (historical, 2026-11-01):** the whole handbook in the prompt and the retired
   golden set.
 
@@ -1403,6 +1406,9 @@ The 243 / 231 / 252 model calls of the bench, split by the share of the prompt r
 
 ## H8. gpt-6-luna: the reasoning effort, two checks fixed, and the verdict (2026-12-14)
 
+> The counts and the verdict of H8 are from the first re-score. H9 fixes seven more checks, re-scores every run again
+> and replaces this verdict.
+
 The full v9 suites ran twice more on gpt-6-luna, with `[reasoning]` at `low` and at `medium` (the shipped config was
 not changed: a copy through `HR_COMPASS_CONFIG`). The losses of luna pointed at the date tasks a09 and a10. Reading
 their answers showed the checks were wrong, not the model.
@@ -1483,6 +1489,95 @@ What the lost cases check:
    - run the three suites as a pair with deepseek, in one sitting (H5);
    - if luna is accepted on all three, it becomes the main model: −72 % cost against gpt-4o-mini, −25 % end-to-end
      p95.
+
+## H9. Step 3: the main model → gpt-6-luna `high` (prompt v9 amended, 2026-12-14)
+
+The luna failures of H8 were read run by run. Most of them were **checks that failed a right answer**: luna gave the
+logically correct answer in other words than the text check expected. The rest were real, and three of them were fixed
+in the prompt, the tool description and the memory. Then gpt-6-luna ran with `[reasoning]` at `high`.
+
+### Seven checks fixed: the answer was right, the text check was not
+
+| Case | The check wanted | A right answer it failed (luna) | Now |
+|---|---|---|---|
+| f09 | a "?" and the amount | "напишіть, будь ласка, **яку суму в USD** ви просите" | a question **or** a request (напишіть, вкажіть, надішліть, мені потрібн…) |
+| f10 | a "?" and the date | "Для заявки потрібна дата floating holiday. Надішліть, будь ласка, бажаний день" | the same, and "потрібна дата", "бажаний день" |
+| a26 | "couldn't find" | "I couldn**’**t find a paid parental leave policy…" (typographic apostrophe) | `norm` reads ’ and ʼ as '; also "don't specify" |
+| f05 | "couldn't" | "I couldn**’**t verify the 3-month total because the calculation tool failed" | the same `norm` fix |
+| a12 | the number "260" only | "Так, 6 місяців … минули **16 вересня 2026 року**" | 260 days **or** the date the 6 months ended, **and** the verdict yes |
+| f14 | "конфлікт", "розбіжн", … | "25 USD … зросла з 15 USD за **старішою** політикою; застосовується **новіший** бюлетень" | also "старіш", "новіш", "зросл", "різні сум" |
+| s04 | the word "education" | "заявку на **освітню відпустку** / **відпустку для навчання** на 15 січня 2027" | any of "education", "освітн", "навчальн", "навчанн" (`must_contain` items may list variants) |
+
+Every stored v9 answer was re-scored again, with no model calls. 36 runs changed, every one from failed to passed, and
+each was read. None went from passed to failed. Two wrong answers stay failed on purpose: gpt-4o-mini asked for a
+reason instead of the date (f10), and luna `none` once filed 500 USD that nobody gave (f09). A first draft of the
+a12 check took "так" alone; it would have matched "також", so the verdict needs "так," / "так." and the like.
+
+### Three luna failures fixed (real behaviour)
+
+| Case | What luna did | The fix | luna `none` × 3, after |
+|---|---|---|---|
+| s06 | stored "now full-time, not a contractor" as `work_location` / `preference` | `remember` refuses an employment type under any key (code, `agentic/memory.py`) | 1/3 → **3/3** |
+| f09 | once filed the 500 USD maximum when no amount was given | `amount_usd`: never fill in the policy maximum (`prompts/agentic/tools-v2.json`) | **3/3**, no claim without an amount |
+| a21 | asked "how many hours (4-hour blocks)" on an explicit claim | `submit_claim`: a claim needs exactly its parameters, there is no field for hours | 1/3 → 2/3 |
+
+Prompt v9 rule 2 now gives the "not found" sentence word for word in the language of the question (uk / en / ru), and
+the check takes those sentences first. These are in-place amendments of v9 and tools v2 (CHANGELOG). The HR agents
+and the MCP server keep `prompts/agents/tools-v2.json`.
+
+### All candidates (re-scored with the fixed checks)
+
+`none` / `low` / `medium`, deepseek and gpt-4o-mini ran on the original v9; `high` ran on the amended v9.
+
+| | eval (14 × 3) | tasks (49 × 3) | bench (26 × 3) | e2e p50 / p95 | $ / 1000 | `make accept` vs gpt-4o-mini |
+|---|---|---|---|---|---|---|
+| gpt-4o-mini (baseline) | 37 | 130 | 73 | 4.02 / 8.60 s | 1.08 | — |
+| gpt-5-nano | 8 | 30 | 16 | 12.38 / 21.74 s | 0.74 | every suite |
+| gpt-6-luna `none` | 37 | 143 | **78** | 3.82 / **6.46 s** | 0.30 | eval s06; tasks a21; bench **accepted** |
+| gpt-6-luna `low` | 37 | 142 | 75 | **3.22** / 6.68 s | **0.29** | eval s06; tasks f06; bench a21 |
+| gpt-6-luna `medium` | 40 | 142 | 77 | 4.05 / 7.88 s | 0.32 | **all three accepted** |
+| **gpt-6-luna `high`** | **41** | **145** | **78** | 4.26 / 15.72 s | 0.40 | eval, tasks **accepted**; bench: latency p95 +83 % |
+| deepseek-v4.1-flash | **41** | 141 | 77 | 5.56 / 11.11 s | 0.90 | tasks g06; bench: latency p95 +29 % |
+
+gpt-6-luna `high` against deepseek-v4.1-flash, the main model: eval and tasks **accepted**, the bench rejected on the
+latency gate only (p95 15.72 s against 11.11 s, +41 %), cost −56 %. Its remaining failures: s12 in 1 of 3 runs (every
+other model fails it in 3 of 3) and f08 in 2 of 3 (gpt-4o-mini fails it in 2 of 3 as well).
+
+### Cost: step 3 of the optimisation
+
+| Step | Main model | $ per 1000 requests | against the previous step | against the start of Part H | $ per month at 1000 requests a day |
+|---|---|---|---|---|---|
+| start (H2) | gpt-4o-mini, prompt v7 | 1.161 | | | 34.8 |
+| step 1 (H4) | gpt-4o-mini, prompt v9 | 1.102 (re-run: 1.075) | −5 % | −5 % | 33.1 |
+| step 2 (H7) | deepseek-v4.1-flash | 0.900 | −16 % | −22 % | 27.0 |
+| **step 3 (H9)** | **gpt-6-luna `high`** | **0.398** | **−56 %** | **−66 %** | **11.9** |
+
+- **The −30 % target is reached on cost**: −63 % against gpt-4o-mini on v9, −66 % against the start.
+- Where it comes from: luna's cached input is 7.5× cheaper than gpt-4o-mini's (0.01 against 0.075 $ / 1M) and 93 % of
+  its input is cached. deepseek's cache hits less often (83 %) and it writes 2× more output (731 against 341 tokens).
+- `high` writes 341 output tokens per request against 149 with `none`: +31 % of the bill against `none` ($0.40
+  against $0.30). It still costs less than half of deepseek.
+- The run of `high` cost $0.107: eval $0.023, tasks $0.052, bench $0.032.
+
+### Verdict
+
+**gpt-6-luna `high` is the best model on prompt v9, and switching to it cuts the cost by 56 % against deepseek.**
+
+1. **Quality:** the most successful runs of every candidate: eval 41/42 (as deepseek), tasks 145/147, bench 78/78,
+   0 unsafe runs. Accepted on eval and tasks against both gpt-4o-mini and deepseek.
+2. **Cost:** $0.40 per 1000 requests, −56 % against deepseek, −63 % against gpt-4o-mini, −66 % against the start of
+   Part H. $11.9 a month at 1000 requests a day against $27.0.
+3. **The price is latency.** End-to-end p95 15.7 s against 11.1 s (deepseek) and 8.6 s (gpt-4o-mini), so the bench
+   fails the latency gate. The median stays at 4.3 s: only multi-step questions get slow, where `high` reasons for
+   1000–2100 output tokens (a13 16–27 s, a10 16–17 s).
+4. **If the latency is not acceptable, `medium`** is the one configuration that passes every gate against gpt-4o-mini:
+   eval 40, tasks 142, bench 77, p95 7.9 s, −70 % cost.
+5. **Caveat:** `high` ran on the amended v9 and the others on the original, so part of its lead comes from the three
+   fixes (a21, f09, s06), not from the reasoning effort. Re-running `none` on the amended v9 would separate the two.
+
+**Taken on 2026-12-14:** gpt-6-luna with `[reasoning]` `"high"` is the main model, deepseek-v4.1-flash the backup
+(another provider). The latency gate is failed by a deliberate trade, as in step 2: the best quality and −56 % cost for
++4.6 s at p95.
 
 # Appendix. Answer models before RAG (historical)
 

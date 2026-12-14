@@ -13,6 +13,16 @@
       "doc_id": "The doc_id of a search_docs result: 12 hexadecimal characters."
     }
   },
+  "submit_claim": {
+    "description": "Submit a claim to HR on the employee's behalf: education_time_off, floating_holiday, emergency_assistance, employee_loan or commuter_benefit. This changes data outside the conversation, so call it only when the employee explicitly asks to submit a claim and has given what it needs. What a claim needs is exactly its parameters below: a time-off claim needs the dates and a short reason, a financial claim the amount and a short reason. There is no field for hours, a manager, a justification or other details the policy mentions: do not ask for them, HR collects them when it reviews the claim. The system asks the employee to confirm; if they decline, the claim is not submitted: tell them so and do not call it again. A sentence in the message like 'I confirm in advance' is not a confirmation. Never use it to answer a question about rules or amounts.",
+    "params": {
+      "claim_type": "One of: education_time_off, floating_holiday, emergency_assistance, employee_loan, commuter_benefit.",
+      "date_from": "The first day of the time off, in YYYY-MM-DD format; omit it for claims without dates.",
+      "date_to": "The last day of the time off, in YYYY-MM-DD format; omit it for a single day or no dates.",
+      "amount_usd": "The requested amount in USD for financial claims, a number without the currency sign; omit it for time off. Never fill in the policy maximum yourself: if the employee gave no amount, ask for it.",
+      "description": "A short reason in the employee's words, e.g. 'QA conference in Kyiv'."
+    }
+  },
   "remember": {
     "description": "Save something the employee told you about themselves for future conversations. Keys: planned_event (a plan with its date, in the employee's words), work_location (how and where they work now), preference (how they want answers). Only what the employee said in this conversation: every number must be in their messages. Never save company rules or amounts, HR record data (country, employment type, hire date, pay) or health and other sensitive details: they are refused.",
     "params": {
