@@ -30,6 +30,7 @@ SEARCH_MODES = ("vector", "bm25", "hybrid", "hybrid+rerank")
 CHUNK_STRATEGIES = ("headings", "fixed")
 RERANKERS = ("local", "openrouter")
 EMBEDDING_PROVIDERS = ("local", "openrouter")
+REASONING_EFFORTS = ("none", "minimal", "low", "medium", "high")   # OpenRouter reasoning.effort
 
 
 class ConfigError(RuntimeError):
@@ -312,8 +313,13 @@ class Settings:
     models: Mapping[str, str] = field(default_factory=dict)  # alias -> OpenRouter slug
     # slug -> ($/1M input, $/1M output) or (input, output, cached input): what usage.cost is checked against
     pricing: Mapping[str, tuple[float, ...]] = field(default_factory=dict)
+    # slug -> OpenRouter reasoning effort, sent as {"reasoning": {"effort": ...}}; a model not listed gets none
+    reasoning: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        bad_effort = [k for k, v in self.reasoning.items() if v not in REASONING_EFFORTS]
+        _require(not bad_effort, f"[reasoning] effort must be one of {', '.join(REASONING_EFFORTS)}: "
+                                 f"{', '.join(bad_effort)}")
         bad_prices = [k for k, v in self.pricing.items()
                       if not (len(v) in (2, 3) and all(isinstance(p, (int, float)) and p >= 0 for p in v))]
         _require(not bad_prices, "[pricing] needs [input, output] or [input, output, cached input] >= 0 in $/1M "
@@ -358,6 +364,7 @@ class Settings:
         top = dict(raw.pop("openrouter", {}))
         models = dict(raw.pop("models", {}))
         pricing = {k: tuple(v) if isinstance(v, list) else v for k, v in raw.pop("pricing", {}).items()}
+        reasoning = dict(raw.pop("reasoning", {}))
         built = {name: _build(klass, raw.pop(name, {}), name) for name, klass in SECTIONS.items()}
         if raw:
             raise ConfigError(f"{path}: unknown section(s): {', '.join(sorted(raw))}")
@@ -367,7 +374,8 @@ class Settings:
         for key in ("app_url", "app_title"):
             if key in top:
                 top[key] = top[key] or None
-        settings = cls(api_key=env.get(API_KEY_ENV, "").strip(), models=models, pricing=pricing, **top, **built)
+        settings = cls(api_key=env.get(API_KEY_ENV, "").strip(), models=models, pricing=pricing,
+                       reasoning=reasoning, **top, **built)
         # The API key is never logged, not even masked.
         logger.info("config loaded path=%s chain=%s search=%s reranker=%s fingerprint=%s", path,
                     " -> ".join(settings.model_chain), settings.search.mode, settings.search.reranker,

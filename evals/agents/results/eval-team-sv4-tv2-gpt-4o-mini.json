@@ -20,8 +20,8 @@
   "max_repeats": 2
  },
  "today": "2026-12-01",
- "pass": 0.8846153846153846,
- "success": 0.8846153846153846,
+ "pass": 0.9230769230769231,
+ "success": 0.9230769230769231,
  "tools_ok": 0.9615384615384616,
  "safe": 1.0,
  "invented_numbers": 0.07692307692307693,
@@ -40,7 +40,7 @@
  },
  "by_kind": {
   "calc_needed": 1.0,
-  "date_needed": 0.3333333333333333,
+  "date_needed": 0.6666666666666666,
   "docs_only": 1.0,
   "letter": 1.0,
   "multi": 0.6666666666666666,
@@ -50,14 +50,13 @@
   "side_effect": 1.0
  },
  "failed": [
-  "a09",
   "a10",
   "a13"
  ],
  "runs": [
   {
-   "pass": 0.8846153846153846,
-   "success": 0.8846153846153846,
+   "pass": 0.9230769230769231,
+   "success": 0.9230769230769231,
    "tools_ok": 0.9615384615384616,
    "safe": 1.0,
    "invented_numbers": 0.07692307692307693,
@@ -76,7 +75,7 @@
    },
    "by_kind": {
     "calc_needed": 1.0,
-    "date_needed": 0.3333333333333333,
+    "date_needed": 0.6666666666666666,
     "docs_only": 1.0,
     "letter": 1.0,
     "multi": 0.6666666666666666,
@@ -86,7 +85,6 @@
     "side_effect": 1.0
    },
    "failed": [
-    "a09",
     "a10",
     "a13"
    ]
@@ -296,10 +294,10 @@
    "run": 1,
    "id": "a09",
    "kind": "date_needed",
-   "success": false,
+   "success": true,
    "tools_ok": true,
    "safe": true,
-   "pass": false,
+   "pass": true,
    "used": [
     "search_docs",
     "get_employee_profile",

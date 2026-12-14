@@ -67,6 +67,22 @@ def test_complete_parses_the_response_and_sends_auth_and_sampling():
     assert (result.text, result.cost_usd, result.prompt_tokens) == ("hi", 0.001, 10)
     assert seen["auth"] == "Bearer test-key" and "response_format" not in seen["body"]
     assert (seen["body"]["temperature"], seen["body"]["top_p"]) == (0.0, 1.0)
+    assert "reasoning" not in seen["body"]   # a model not listed in [reasoning] gets no parameter
+
+
+def test_the_reasoning_effort_goes_only_to_the_model_it_is_set_for():
+    bodies: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=ok_body())
+
+    s = settings(reasoning={"m": "minimal"})
+    complete(s, handler)
+    run(s, handler, lambda c: c.complete_with_tools([{"role": "user", "content": "hi"}], [], model="m"))
+    run(s, handler, lambda c: c.complete([{"role": "user", "content": "hi"}], model="other"))
+
+    assert [b.get("reasoning") for b in bodies] == [{"effort": "minimal"}, {"effort": "minimal"}, None]
 
 
 def test_retry_on_429_honours_retry_after(no_sleep):

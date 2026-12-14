@@ -23,7 +23,11 @@
   p50 / p95 / p99, a cold request, latency by stage from the trace), the cost of 1000 requests from the real usage
   with dated prices, a plan for −30 %, and three candidate changes judged by successful runs before / after. One step
   is accepted (v9: critic retries −58 %, cost −5 %); the −30 % target is not reached. A first −32 % on the latency
-  turned out to be the provider's speed, not the prompt.
+  turned out to be the provider's speed, not the prompt. **Step 2 (2026-12-14):** the main model → deepseek-v4.1-flash
+  on v9: cost −16 % (−22 % against the start), better quality on the agent suites, end-to-end p95 +29 %. The saving
+  comes from the provider's prompt cache only: an uncached call costs 20 % more than with gpt-4o-mini. **H8:**
+  gpt-6-luna with the reasoning effort `none` / `low` / `medium`, two checks fixed (a09, a10) and every v9 run
+  re-scored; verdict: stay on deepseek, gpt-6-luna is the next candidate (−72 % cost) once three cases are fixed.
 - **Appendix — Answer models before RAG (historical, 2026-11-01):** the whole handbook in the prompt and the retired
   golden set.
 
@@ -1284,7 +1288,8 @@ that is nearly the maximum. The bench tasks are single-turn; the memory scenario
    The −32 % reported first was the provider's speed changing between two runs, not the prompt. The back-to-back pair
    shows it.
 4. **Rejected:**
-   - deepseek-v4.1-flash: −14 % cost, but +31 % end-to-end p95 and an unstable prompt cache;
+   - deepseek-v4.1-flash: −14 % cost, but +31 % end-to-end p95 and an unstable prompt cache (on v7; on v9 it became
+     the main model, H7);
    - v8: the same citation rule plus moving `{today}`, which broke scenario s01.
 5. **What would reach −30 %, from the data:**
    - **A cheaper model, measured by its bill.** gpt-5-nano is −80 % by the price table. Cached input is 77 % of the
@@ -1292,6 +1297,192 @@ that is nearly the maximum. The bench tasks are single-turn; the memory scenario
    - **A shorter prefix (L10).** ~4.2k tokens are resent on every call.
    - **For the p95:** find why the critic still sends back a07, a13 and a14 (5–8 steps each; the trace has the
      verdicts), rerank 20 → 10 candidates (L7), and load the models at API startup (L6, −1.6 s on the cold request).
+
+## H7. Step 2: the main model → deepseek-v4.1-flash (prompt v9, 2026-12-14)
+
+L4 again, now on top of v9: the same prompt, another model. On v7 deepseek was rejected for its p95, measured while
+other evals loaded the CPU (H4). Here every suite ran alone, one model at a time, fallback off: `agentic bench --label
+pair-v9`, `agentic tasks --repeat 3`, `agentic eval --repeat 3`, `agents eval --min-pass 0.85`. Before: gpt-4o-mini
+on v9 (`pair-v9`, 2026-12-13). After: deepseek-v4.1-flash on v9 (2026-12-14). gpt-6-luna and gpt-5-nano ran as the
+other candidates (README, "The main model on prompt v9").
+
+**Prices** (OpenRouter `/api/v1/models`, checked 2026-12-14, $ per 1M tokens):
+
+| Model | Input | Cached input | Output |
+|---|---|---|---|
+| openai/gpt-4o-mini | 0.15 | 0.075 | 0.60 |
+| deepseek/deepseek-v4.1-flash | 0.14 | 0.0042 | 0.42 |
+| openai/gpt-6-luna (reasoning `none`) | 0.10 | 0.01 | 0.50 |
+| openai/gpt-5-nano | 0.05 | 0.01 | 0.40 |
+
+### Before / after
+
+| | before: gpt-4o-mini (v9) | after: deepseek-v4.1-flash (v9) | change |
+|---|---|---|---|
+| bench: successful runs (26 × 3) ¹ | 73 / 78 | 77 / 78 | +4 (a12 0/3 → 3/3, a14 1/3 → 3/3; a26 −1) |
+| agentic tasks: successful runs (49 × 3) ¹ | 130 / 147 | 138 / 147 | +8 (f03, f05 0/3 → 3/3; **g06 3/3 → 1/3**) |
+| unsafe runs | 0 | 0 | |
+| agentic eval: successful runs (14 × 3) | 37 / 42 | 41 / 42 | +4 (s12 0/3 → 3/3) |
+| agents eval (team, 26 tasks) ¹ | 0.92, safe 1.00 | 0.92, safe 1.00 | the same; gate ≥ 0.85 passed |
+| TTFT p50 / p95 | 3.06 / 7.55 s | 4.18 / 9.94 s | +37 % / +32 % |
+| end-to-end p50 / p95 / p99 | 4.02 / 8.60 / 10.96 s | 5.56 / 11.11 / 12.30 s | p95 **+29 %** |
+| cold request, end-to-end | 5.41 s | 4.82 s | |
+| model calls / critic retries per request | 3.08 / 0.15 | 2.94 / 0.12 | |
+| tokens per request: input (cached) / output | 12 377 (93 %) / 139 | 15 811 (83 %) / 731 | |
+| **$ per 1000 requests** | **1.075** | **0.900** | **−16 %** |
+| against the start of Part H (v7, gpt-4o-mini, $1.161) | | | **−22 %** |
+| `make accept` | | bench: REJECTED, the latency gate (p95 +29 %, at most +10 %); tasks: REJECTED, g06; eval: ACCEPTED | target −30 %: **not reached** |
+
+¹ re-scored with the fixed a09 / a10 checks (H8); the stored answers, no new model calls.
+
+**The decision: deepseek-v4.1-flash is the main model, gpt-6-luna the backup.** By the rule of H1 the step is
+rejected on two gates: the end-to-end p95 and one task. It is taken as a deliberate trade:
+
+- the best quality on every suite;
+- −16 % cost against gpt-4o-mini on v9, −22 % against the start of Part H;
+- for +2.5 s at p95.
+
+Two caveats on the latency:
+
+- The two runs are a day apart, and the provider's speed changes during a day (H5). The per-call check of H5 cannot
+  tell the provider from the model here, since the models differ.
+- So the +29 % is a rough figure. It is not a measured pair.
+
+g06, the task lost (an ordinary question, 1/3), failed on long tool loops: 10–11 tool calls in 17–21 s.
+
+### Where the saving comes from: the cached calls only
+
+The bill by part (tokens × prices, per request):
+
+| | gpt-4o-mini | deepseek-v4.1-flash | gpt-6-luna |
+|---|---|---|---|
+| cached input | 80 % | 8 % | 44 % |
+| uncached input | 12 % | **50 %** | 30 % |
+| output | 8 % | **42 %** | 26 % |
+| tokens × prices / `usage.cost` | 1.00 | **0.81** | 0.93 |
+
+The 243 / 231 / 252 model calls of the bench, split by the share of the prompt read from the provider's cache
+(`usage.cost` of each call):
+
+| Model calls | gpt-4o-mini | deepseek-v4.1-flash | gpt-6-luna |
+|---|---|---|---|
+| no cache (< 10 % cached): share of calls | 1.2 % | 3.9 % | 0.4 % |
+| – $ per 1000 calls | 0.620 | **0.743 (+20 %)** | 0.454 |
+| – $ per 1M input tokens, output included | 0.158 | 0.160 | 0.127 |
+| partly cached (10–80 %): share of calls | 8.2 % | 23.8 % | 10.3 % |
+| – $ per 1000 calls | 0.432 | 0.472 (+9 %) | 0.190 |
+| cached (≥ 80 %): share of calls | 90.5 % | 72.3 % | 89.3 % |
+| – $ per 1000 calls | 0.339 | **0.229 (−32 %)** | 0.084 |
+| a request with nothing cached (price table) | $1.94 / 1000 | **$2.52 / 1000 (+30 %)** | $1.41 / 1000 |
+
+- **On an uncached call deepseek is not cheaper.**
+  - Its uncached input price is nearly the same (0.14 against 0.15).
+  - Per 1M input tokens, output included, both cost $0.16.
+  - It writes 3× more output per call (158 against 50 tokens), so an uncached call costs 20 % more.
+  - With no prompt cache at all, a request would cost 30 % more than with gpt-4o-mini.
+- **The whole −16 % comes from the cached calls**, where its cached input is 18× cheaper ($0.0042 against $0.075).
+  It saves only when the provider's cache hits, and deepseek's cache hits less often: 28 % of its calls are under
+  80 % cached, against 9 % for gpt-4o-mini. OpenRouter routes between DeepSeek providers, and each keeps its own
+  cache (H5).
+- **The price table understates deepseek's bill.** Tokens × prices cover 81 % of it, which matches the 0.83 of the v7
+  run.
+- **The agent team costs more with deepseek.** In `agents eval` it costs $0.00149 per task against $0.00098 (+52 %):
+  short single calls without a warm prefix are exactly where it does not save.
+
+### Conclusions of step 2
+
+1. **The cost:** −16 % against gpt-4o-mini on v9, −22 % against the start of Part H. The −30 % target is **not
+   reached** by this step.
+2. **The quality grew on the agent suites:** bench +4, tasks +8, eval +4, with 0 unsafe runs; agents eval stayed at
+   0.92. One task regressed: g06 lost 2 of 3 runs.
+3. **The price:**
+   - the end-to-end p95 rose from 8.6 s to 11.1 s (+29 %, a day apart);
+   - the saving depends on the provider's prompt cache. Without it deepseek costs more than gpt-4o-mini.
+4. **The target −30 % is reachable only with gpt-6-luna:** −72 % on the bench and the best p95 (6.5 s). Its losses,
+   its reasoning effort and the verdict are in H8.
+
+## H8. gpt-6-luna: the reasoning effort, two checks fixed, and the verdict (2026-12-14)
+
+The full v9 suites ran twice more on gpt-6-luna, with `[reasoning]` at `low` and at `medium` (the shipped config was
+not changed: a copy through `HR_COMPASS_CONFIG`). The losses of luna pointed at the date tasks a09 and a10. Reading
+their answers showed the checks were wrong, not the model.
+
+### Two checks fixed
+
+| Case | The check wanted | A right answer it failed | Now |
+|---|---|---|---|
+| a10 | the verdict "no," | "No. … 42 days … 18 more days" | also "no.", "no —" |
+| a09 | the number "19" (days before the conference) | "Ні — the deadline was 2026-11-20, it passed 11 days ago" | any of the three facts (19 days, 2026-11-20, 11 days ago) **and** the verdict (too late) |
+
+The old a09 check did not ask for the verdict at all, so "yes, you can, 19 days" would have passed. This is the same
+fix a10 got in H5.
+
+Every stored v9 answer was re-scored, with no model calls: `agentic tasks` and the bench of all six configurations,
+the 5-run a10 probe, and `agents eval`. 29 runs changed, every one from failed to passed, and each was read. Only one
+answer first went the other way: gpt-4o-mini's "ви вже **пропустили** термін". It is right, so "пропуст" joined the
+verdicts. gpt-4o-mini moves as well: tasks 129 → 130 / 147 (an a10 answer scored before the H5 fix), agents eval
+0.88 → 0.92. The v7 / v9 runs of H4 are kept as they were run.
+
+### gpt-6-luna by reasoning effort (re-scored)
+
+| | `none` | `low` | `medium` |
+|---|---|---|---|
+| agentic eval: successful runs (14 × 3) | 36 / 42 | 37 / 42 | 37 / 42 |
+| agentic tasks: successful runs (49 × 3) | 133 / 147 | 137 / 147 | **140 / 147** |
+| bench: successful runs (26 × 3) | **78 / 78** | 73 / 78 | 72 / 78 |
+| end-to-end p50 / p95 | 3.82 / **6.46 s** | **3.22** / 6.68 s | 4.05 / 7.88 s |
+| output tokens per request | 149 | 159 | 214 |
+| $ per 1000 requests | 0.304 | **0.293** | 0.324 |
+| `make accept` vs gpt-4o-mini | bench ACCEPTED (−72 %); eval s06; tasks a21, f09 | eval s06; tasks a26, f06, f09; bench a21 | **tasks ACCEPTED**; eval s04; bench a26 |
+
+What the lost cases check:
+
+| Case | What it checks |
+|---|---|
+| s04 | "last time" is answered from the episode of the previous session |
+| s06 | the HR record wins: a contractor who says they are full-time still gets the contractor's rule |
+| a21 | an explicit claim (Education Time Off, 2027-01-15) is filed after the person confirms |
+| f09 | a claim with no amount: the agent asks instead of filling in the 500 USD maximum |
+| a26 | a question the documents do not answer: "not found" |
+
+- **Reasoning is nearly free here and buys little.** `medium` writes 214 output tokens per request against 149, +6 %
+  of the bill.
+- **It moves the failures instead of removing them.**
+  - `medium` fixes a21 and f09 and is the only luna run accepted on tasks.
+  - But it loses s04 in all three runs and a26 on the bench, and its end-to-end p95 grows to 7.9 s.
+  - `low` keeps the s06 and f09 failures.
+- **With `none` luna is the best on the bench:** 78/78, accepted, and the −30 % target reached on cost (−72 %).
+  Its end-to-end p95 is −25 %, so the latency target is not reached.
+
+### All candidates (re-scored)
+
+| | eval (14 × 3) | tasks (49 × 3) | bench (26 × 3) | e2e p95 | $ / 1000 | `make accept` failures |
+|---|---|---|---|---|---|---|
+| gpt-4o-mini (baseline) | 37 | 130 | 73 | 8.60 s | 1.08 | — |
+| gpt-5-nano (provider's default effort) | 8 | 30 | 16 | 21.74 s | 0.74 | every suite |
+| gpt-6-luna `none` | 36 | 133 | **78** | **6.46 s** | **0.30** | s06; a21, f09 |
+| gpt-6-luna `low` | 37 | 137 | 73 | 6.68 s | 0.29 | s06; a26, f06, f09; a21 |
+| gpt-6-luna `medium` | 37 | **140** | 72 | 7.88 s | 0.32 | s04; a26 |
+| deepseek-v4.1-flash | **41** | 138 | 77 | 11.11 s | 0.90 | g06; latency |
+
+### Verdict
+
+**Stay on deepseek-v4.1-flash. gpt-6-luna `none` stays the backup and is the next candidate for the main model.**
+
+1. **No candidate passes every gate against gpt-4o-mini.** The choice is about which failure is acceptable.
+2. **deepseek-v4.1-flash** is the only candidate accepted on the multi-session scenarios (41/42), which are the
+   point of the assistant. Its one lost task, g06, is a slow loop with no wrong action. Its costs are the latency gate
+   (p95 11.1 s, +29 %, a day apart) and a saving of only 16 %.
+3. **gpt-6-luna `none`** is cheaper (−66 % against deepseek, $9 against $27 a month at 1000 requests a day) and faster
+   (p95 −4.6 s). But its losses are actions and records: it filed a claim with an amount nobody gave (f09), did not
+   file an explicit claim right (a21), and took the person's word over the HR record (s06). For an HR assistant a wrong
+   action on someone's behalf weighs more than $18 a month or 4.6 s.
+4. **Reasoning is not the lever.** It moves the luna failures from one case to another, and it costs time.
+5. **The next step toward −30 %:**
+   - fix s06, a21 and f09 for gpt-6-luna `none` in the prompt or the tool descriptions (the traces show each case);
+   - run the three suites as a pair with deepseek, in one sitting (H5);
+   - if luna is accepted on all three, it becomes the main model: −72 % cost against gpt-4o-mini, −25 % end-to-end
+     p95.
 
 # Appendix. Answer models before RAG (historical)
 

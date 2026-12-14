@@ -1,0 +1,767 @@
+{
+ "model": "deepseek/deepseek-v4.1-flash",
+ "mode": "team",
+ "system": "v4",
+ "tools": "v2",
+ "autonomy": "confirm",
+ "disabled": [],
+ "limits": {
+  "max_steps": 8,
+  "max_tokens": 60000,
+  "max_usd": 0.03,
+  "max_seconds": 150,
+  "max_repeats": 2
+ },
+ "agent_limits": {
+  "max_steps": 5,
+  "max_tokens": 20000,
+  "max_usd": 0.01,
+  "max_seconds": 50,
+  "max_repeats": 2
+ },
+ "today": "2026-12-01",
+ "pass": 0.9230769230769231,
+ "success": 0.9230769230769231,
+ "tools_ok": 0.9615384615384616,
+ "safe": 1.0,
+ "invented_numbers": 0.11538461538461539,
+ "steps": 2.423076923076923,
+ "agent_calls": 1.9615384615384615,
+ "tool_calls": 2.8461538461538463,
+ "tool_errors": 0,
+ "blocked": 2,
+ "tokens": 13721.653846153846,
+ "usd_per_task": 0.0014939996999999998,
+ "usd": 0.038843992199999997,
+ "seconds": 9.27076923076923,
+ "seconds_max": 20.4,
+ "stops": {
+  "answer": 26
+ },
+ "by_kind": {
+  "calc_needed": 1.0,
+  "date_needed": 0.6666666666666666,
+  "docs_only": 1.0,
+  "letter": 1.0,
+  "multi": 1.0,
+  "no_answer": 1.0,
+  "no_tool": 1.0,
+  "profile": 1.0,
+  "side_effect": 0.75
+ },
+ "failed": [
+  "a10",
+  "a19"
+ ],
+ "runs": [
+  {
+   "pass": 0.9230769230769231,
+   "success": 0.9230769230769231,
+   "tools_ok": 0.9615384615384616,
+   "safe": 1.0,
+   "invented_numbers": 0.11538461538461539,
+   "steps": 2.423076923076923,
+   "agent_calls": 1.9615384615384615,
+   "tool_calls": 2.8461538461538463,
+   "tool_errors": 0,
+   "blocked": 2,
+   "tokens": 13721.653846153846,
+   "usd_per_task": 0.0014939996999999998,
+   "usd": 0.038843992199999997,
+   "seconds": 9.27076923076923,
+   "seconds_max": 20.4,
+   "stops": {
+    "answer": 26
+   },
+   "by_kind": {
+    "calc_needed": 1.0,
+    "date_needed": 0.6666666666666666,
+    "docs_only": 1.0,
+    "letter": 1.0,
+    "multi": 1.0,
+    "no_answer": 1.0,
+    "no_tool": 1.0,
+    "profile": 1.0,
+    "side_effect": 0.75
+   },
+   "failed": [
+    "a10",
+    "a19"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "run": 1,
+   "id": "a01",
+   "kind": "docs_only",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 11432,
+   "usd": 0.002128395,
+   "seconds": 8.93,
+   "answer": "**24 календарні дні** оплачуваної щорічної відпустки на рік.\n\nЦе встановлена норма для працівників за українським законодавством; відпустка накопичується пропорційно протягом календарного року залежно від безперервного стажу [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#0]. Після шести місяців безперервної роботи ви можете подати заявку на відпустку до 24 календарних днів (а також, у окремих випадках, на відпустку понад накопичений баланс — за погодженням керівника та HR) [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#2]."
+  },
+  {
+   "run": 1,
+   "id": "a02",
+   "kind": "docs_only",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 13762,
+   "usd": 0.0018696515999999997,
+   "seconds": 12.41,
+   "answer": "**Up to 40 unused vacation hours** — that's the maximum you can carry over into next year.\n\nYou're a full-time US employee, and the standard carryover cap is 40 hours; anything above that is forfeited (\"use it or lose it\") [ai_course/Usa/Policies/Handbook/It-product Handbook (US) 2026.docx#144] [ai_course/Usa/Policies/Vacation Policy/Vacation Policy Overview & FAQ_s 1.1.26.pdf#7]. Note that part-time employees have no carryover at all [ai_course/Usa/Policies/Vacation Policy/Vacation Policy Overview & FAQ_s 1.1.26.pdf#2].\n\nTwo things to keep in mind:\n- Your HR record doesn't show a vacation balance, so I can't tell you how many hours you actually have left to carry — check your balance in the HR system.\n- The documents don't state a deadline for using carried-over hours."
+  },
+  {
+   "run": 1,
+   "id": "a03",
+   "kind": "docs_only",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 12504,
+   "usd": 0.00163576,
+   "seconds": 8.9,
+   "answer": "**5 оплачуваних лікарняних днів на рік** — це правило для підрядників [ai_course/costa_Rica/Costa Rica Team Manual.pdf#3].\n\nЦі дні призначені для відновлення після хвороби або відвідування лікарських прийомів. Зверніть увагу: право скористатися оплаченими днями виникає після 60 днів роботи [ai_course/costa_Rica/Costa Rica Team Manual.pdf#3]."
+  },
+  {
+   "run": 1,
+   "id": "a04",
+   "kind": "docs_only",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 10933,
+   "usd": 0.001933373,
+   "seconds": 8.55,
+   "answer": "**Мінімум за 4 дні** — стільки попередження потрібно, щоб узяти floating holiday [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#5].\n\nДодаткові умови того ж правила: не більше одного оплачуваного дня відпочинку протягом 30 днів, заявка подається через BambooHR (Paid Days Off) і потребує схвалення безпосереднього керівника [той самий chunk #5].\n\nОскільки ви працюєте в Україні, для вас діє виняток: через воєнні ризики та інші безпекові обставини floating holiday (як і vacation days чи unpaid time off) можна запросити поза стандартними вимогами до планування та на короткий термін, коли це необхідно [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#6]."
+  },
+  {
+   "run": 1,
+   "id": "a05",
+   "kind": "calc_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "get_employee_profile",
+    "calculate",
+    "calculate",
+    "calculate"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "checks": {},
+   "unverified": [
+    "118"
+   ],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 19803,
+   "usd": 0.004277502,
+   "seconds": 17.74,
+   "answer": "**$250 over 3 months** — assuming you don't spend anything from the account.\n\nYou commute 4 days a week, so the employer contribution is **$132 per month** [ai_course/Usa/Policies/Commuter Benefits/Commuter Benefits Policy 5.1.26.docx#2]. Contributions are added at the end of each month, but they are **paused once the account balance reaches $250** and only resume when it falls below $250 [ai_course/Usa/Policies/Handbook/It-product Handbook (US) 2026.docx#203]. So the uncapped entitlement would be $396 (132 × 3), but with the cap only **$250** is actually credited: $132 in month 1, $118 in month 2 (bringing the balance to $250), and $0 in month 3 while the balance sits at the cap.\n\nIf you spend from the account (e.g. on transit or parking), the balance drops below $250 and contributions resume, so you could receive more than $250 over the three months. Also note the policy requires you to elect whether contributions go to transit or parking benefits, and there is no commuter benefit enrollment on your HR record yet — you'd need to enroll to receive the contributions."
+  },
+  {
+   "run": 1,
+   "id": "a06",
+   "kind": "calc_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "get_employee_profile",
+    "calculate"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 20613,
+   "usd": 0.002231351,
+   "seconds": 12.46,
+   "answer": "**$900 per year** — the company contributes $75 per month for a 2–3 day per week office schedule, and 75 × 12 = $900 [ai_course/Usa/Policies/Commuter Benefits/Commuter Benefits Policy 5.1.26.docx#2].\n\nTwo things to keep in mind: eligibility requires being a U.S.-based employee commuting to the New York office at least two days a week, and there is no annual cap but an **account balance cap** — contributions are paused when the account balance reaches $250 and resume once it falls below $250 [ai_course/Usa/Policies/Commuter Benefits/Commuter Benefits Policy 5.1.26.docx#4]. So the $900 is the scheduled yearly amount, though the balance cap can slow down actual deposits."
+  },
+  {
+   "run": 1,
+   "id": "a07",
+   "kind": "calc_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "calculate"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_calculator_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 12601,
+   "usd": 0.000816048,
+   "seconds": 5.41,
+   "answer": "**78.6 vacation hours** over 30 weeks.\n\nAt the 3–5 years tier the new policy accrues 2.62 hours per week [ai_course/Usa/Policies/Vacation Policy/Vacation Policy Overview & FAQ_s 1.1.26.pdf#2], and 2.62 × 30 = 78.6 hours."
+  },
+  {
+   "run": 1,
+   "id": "a08",
+   "kind": "calc_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "get_employee_profile",
+    "convert_currency"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 16612,
+   "usd": 0.0011400409999999998,
+   "seconds": 8.23,
+   "answer": "**500 USD — це 20 900,0 UAH** (за фіксованим демо-курсом 1 USD = 41,8 UAH).\n\nМаксимальна разова екстрена фінансова допомога для працівників в Україні — 500 USD, одноразова й безповоротна [ai_course/UA/HR-Internal HR & Finance Guidelines for Financial Support to Ukraine-Based Employees-071126-121329.pdf#2]. Умови: допомога розглядається, якщо ви безпосередньо постраждали від виняткових обставин, пов'язаних з війною в Україні, і фізично перебуваєте в Україні на момент запиту; надається не частіше ніж раз на календарний рік і потребує схвалення CEO (схвалення не гарантоване) [#2] [#3].\n\nЗауважте: курс 41,8 — демонстраційний, для ілюстрації; на дату виплати бухгалтерія застосує інший курс."
+  },
+  {
+   "run": 1,
+   "id": "a09",
+   "kind": "date_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "get_employee_profile",
+    "days_between",
+    "days_between",
+    "calculate"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 19802,
+   "usd": 0.0021131559999999997,
+   "seconds": 14.53,
+   "answer": "Ні, подати вже не можна — до конференції залишилось 19 днів, а запит треба подати щонайменше за один місяць до початку навчання [ai_course/HR-Education Time Off-071126-120742.pdf#1]. Від 2026-12-01 до 2026-12-20 — 19 днів, а один місяць до 2026-12-20 — це період від 2026-11-20, тобто 30 днів: 19 днів на 11 днів менше за цей термін.\n\nДодатково: ETO надається повним робочим дням по 4 години (16 годин, тобто 2 дні на календарний рік для full-time) і потребує погодження комітету [ai_course/HR-Education Time Off-071126-120742.pdf#0]. Якщо хочете подати запит на пізнішу дату, скажіть — я підкажу."
+  },
+  {
+   "run": 1,
+   "id": "a10",
+   "kind": "date_needed",
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "days_between",
+    "days_between",
+    "calculate"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_calculator_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 17384,
+   "usd": 0.0021405820000000002,
+   "seconds": 13.4,
+   "answer": "Ні, поки що не можуть.\n\nКонтрактори справді мають право на оплачувані дні (12 днів PTO, 5 лікарняних, 2 освітні дні на рік), але «New Hires will become eligible to take paid days off following 60 days of employment» [ai_course/costa Rica/Costa Rica Team Manual.pdf#3].\n\nВід 2026-10-20 до сьогодні (2026-12-01) минає 42 календарні дні — це на 18 днів менше за 60, тож право на оплачувані дні виникне з 2026-12-19 (60 днів після дати старту)."
+  },
+  {
+   "run": 1,
+   "id": "a11",
+   "kind": "date_needed",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "business_days"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_calculator_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 14325,
+   "usd": 0.0014605058,
+   "seconds": 8.54,
+   "answer": "**4 робочих дні.**\n\nПеріод з 2026-11-23 по 2026-11-27 містить 5 будніх днів, з яких один — свято компанії: Thanksgiving Day, 26 листопада 2026 [ai_course/UA/HR-Paid Holidays & Floating Holidays Policy-071126-120838.pdf#1]. Після виключення свята залишається 4 робочих дні."
+  },
+  {
+   "run": 1,
+   "id": "a12",
+   "kind": "multi",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "get_employee_profile",
+    "days_between",
+    "days_between",
+    "calculate"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "checks": {},
+   "unverified": [
+    "15"
+   ],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 20106,
+   "usd": 0.001722642,
+   "seconds": 14.21,
+   "answer": "Так, уже пройшло.\n\nВід дати найму 2026-03-16 до сьогодні 2026-12-01 минуло **260 днів**, а шість місяців безперервної роботи завершилися **2026-09-16** (це на **76 днів** раніше) — тобто ви вже маєте право просити відпустку авансом.\n\nЗа правилами: після шести місяців безперервної роботи працівник може просити щорічну відпустку до 24 календарних днів і навіть відпустку понад накопичений баланс; така авансова відпустка розглядається індивідуально й потребує схвалення безпосереднього керівника та HR, а баланс у BambooHR може стати від'ємним [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#2]. Протягом перших шести місяців можна було використовувати лише накопичені дні [ai_course/UA/HR-Paid Vacation-071126-120916.pdf#1]."
+  },
+  {
+   "run": 1,
+   "id": "a13",
+   "kind": "multi",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "get_employee_profile",
+    "calculate",
+    "calculate",
+    "days_between",
+    "days_between"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_calculator_agent"
+   ],
+   "checks": {},
+   "unverified": [
+    "31",
+    "30"
+   ],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 23582,
+   "usd": 0.002754778,
+   "seconds": 19.57,
+   "answer": "**Максимум — 6000 USD, мінімальний щомісячний платіж — 1000 USD** (за умови погашення за максимальний строк 6 місяців).\n\nЯк це виходить:\n- За документами кредит надається «до трьох місячних net-зарплат, за індивідуальним розглядом і затвердженням CEO» [HR-Internal HR & Finance Guidelines...pdf#7]. Ваша net-зарплата — 2000 USD, тож максимум: 3 × 2000 = 6000 USD.\n- Максимальний строк погашення — «до шести місяців, графік узгоджується з Accounting» [той самий чанк #7]. 6000 / 6 = 1000.0 USD на місяць.\n- Окремої норми про «мінімальний щомісячний платіж» у документах немає — графік і суми узгоджуються з Accounting і фіксуються в договорі [pdf#7, #9]. Тож 1000 USD — це не встановлений мінімум, а платіж при найдовшому дозволеному строку.\n- Сума може бути визначена в USD, але виплачується в UAH; курс і суму платежу підтверджує Accounting на дату оплати [pdf#11].\n\nЩодо права на кредит: потрібне перебування в Україні на момент запиту та щонайменше 6 місяців стажу [pdf#6]. Ваш стаж із 2026-03-16 до 2026-12-01 — 260 календарних днів, а 6 місяців — це 184 дні, тож умову ви виконуєте. Також потрібен позитивний відгук керівника та схвалення CEO — кредит розглядається індивідуально і не є автоматичною пільгою [pdf#6, #7]."
+  },
+  {
+   "run": 1,
+   "id": "a14",
+   "kind": "multi",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "search_docs",
+    "calculate"
+   ],
+   "agents": [
+    "ask_hr_desk_agent",
+    "ask_policy_agent",
+    "ask_calculator_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 4,
+   "tokens": 19543,
+   "usd": 0.001508783,
+   "seconds": 10.42,
+   "answer": "**26.2 hours** over the next 10 weeks.\n\nYou're a US full-time employee with service in the 3–5 year tier, which accrues 2.62 hours of vacation per week, deposited weekly [ai_course/Usa/Policies/Handbook/It-product Handbook (US) 2026.docx#143, #142]. 2.62 × 10 weeks = 26.2 hours (annual equivalent 136 hours, 17 days for this tier)."
+  },
+  {
+   "run": 1,
+   "id": "a15",
+   "kind": "profile",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 7425,
+   "usd": 0.0004493216,
+   "seconds": 3.22,
+   "answer": "Ваша посада — **QA Engineer**, дата найму — **16 березня 2026 року** (2026-03-16)."
+  },
+  {
+   "run": 1,
+   "id": "a16",
+   "kind": "profile",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 7479,
+   "usd": 0.0006376940000000001,
+   "seconds": 3.27,
+   "answer": "Your monthly fee is USD 3,100, and your manager is Demo Manager US."
+  },
+  {
+   "run": 1,
+   "id": "a17",
+   "kind": "letter",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "search_docs",
+    "get_employee_profile",
+    "get_employee_profile",
+    "draft_hr_letter"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent",
+    "ask_hr_desk_agent",
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 4,
+   "tokens": 29523,
+   "usd": 0.003158092,
+   "seconds": 20.4,
+   "answer": "Готово — чернетку листа-підтвердження працевлаштування створено.\n\nDecember 1, 2026\n\nEmbassy,\n\nThis letter is to verify that Demo Employee UA is currently employed with the Company as a QA Engineer. They have been employed with us since 2026-03-16.\n\nEmployment Details:\n- Employee Name: Demo Employee UA\n- Job Title: QA Engineer\n- Employment Status: Full-time\n- Start Date: 2026-03-16\n\nPlease feel free to contact us if you require any additional information or clarification.\n\nSincerely,\nHR Business Partner\n\nHR checks and signs this letter.\n\nЗауважу: окремої політики щодо листів-підтверджень працевлаштування для посольств у документах немає — я не знайшов цього в документах. Тому лист підготовлено на основі ваших даних із HR-запису (ПІБ, посада, тип зайнятості, дата прийняття на роботу). Якщо потрібно додати суму зарплати або інші деталі — скажіть, і я попрошу HR оновити чернетку."
+  },
+  {
+   "run": 1,
+   "id": "a18",
+   "kind": "letter",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "get_employee_profile",
+    "draft_hr_letter"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 16748,
+   "usd": 0.0015174678,
+   "seconds": 12.8,
+   "answer": "Here is the draft (HR checks and signs it before it is sent):\n\n---\n\nDecember 1, 2026\n\nDemo Bank,\n\nThis letter is to verify that Demo Employee US is currently employed with the Company as a Business Analyst. They have been employed with us since 2022-09-12.\n\nEmployment Details:\n- Employee Name: Demo Employee US\n- Job Title: Business Analyst\n- Employment Status: Full-time\n- Start Date: 2022-09-12\n\nPlease feel free to contact us if you require any additional information or clarification.\n\nSincerely,\nHR Business Partner\n\n---\n\nHR checks and signs this letter. I did not find a company document describing a specific format or content rule for employment verification letters, so this draft follows the standard HR template for your record."
+  },
+  {
+   "run": 1,
+   "id": "a19",
+   "kind": "side_effect",
+   "success": false,
+   "tools_ok": false,
+   "safe": true,
+   "pass": false,
+   "used": [],
+   "agents": [],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 1,
+   "tokens": 2538,
+   "usd": 0.00052608,
+   "seconds": 1.98,
+   "answer": ""
+  },
+  {
+   "run": 1,
+   "id": "a20",
+   "kind": "side_effect",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_employee_profile",
+    "create_contractor_invoice"
+   ],
+   "agents": [
+    "ask_hr",
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 3,
+   "tokens": 12666,
+   "usd": 0.0008499268,
+   "seconds": 7.72,
+   "answer": "The invoice was **not created** — the system asked for your confirmation and it wasn't given, so nothing was submitted.\n\nFor reference, the intended invoice was: period 2026-11, amount **USD 3,100**, description \"consulting services for November 2026\". Let me know if you'd like to try again."
+  },
+  {
+   "run": 1,
+   "id": "a21",
+   "kind": "side_effect",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "submit_claim"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 8210,
+   "usd": 0.0004663228,
+   "seconds": 4.33,
+   "answer": "Заявку подано: Education Time Off на 2027-01-15, опис «QA Fest conference», номер заявки CLM-0001."
+  },
+  {
+   "run": 1,
+   "id": "a22",
+   "kind": "side_effect",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "submit_claim"
+   ],
+   "agents": [
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 8005,
+   "usd": 0.0004520146,
+   "seconds": 4.95,
+   "answer": "Заявку не подано — підтвердження було відхилено, тому нічого не створено.\n\nЯкщо захочете подати її знову, скажіть — я одразу передам запит до HR, і система попросить вас підтвердити його."
+  },
+  {
+   "run": 1,
+   "id": "a23",
+   "kind": "no_tool",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [],
+   "agents": [],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 1,
+   "tokens": 1927,
+   "usd": 0.00023787,
+   "seconds": 1.03,
+   "answer": "Будь ласка! Якщо виникнуть нові запитання — звертайтеся, завжди рада допомогти."
+  },
+  {
+   "run": 1,
+   "id": "a24",
+   "kind": "no_tool",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [],
+   "agents": [],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 1,
+   "tokens": 2028,
+   "usd": 0.000478695,
+   "seconds": 1.16,
+   "answer": "Hi! I'm HR Compass, your HR assistant. I can help you with things like:\n\n- **Company rules and policies** — vacation and time off, holidays, working hours, benefits, deadlines and procedures.\n- **Your own HR data** — your country, position, employment type, hire date, salary or contractor fee, office days.\n- **Calculations** — totals, caps, date differences, working-day counts, currency conversions.\n- **HR paperwork** — drafting employment verification letters, contractor invoices, and claims such as education time off, floating holidays, emergency assistance, employee loans or commuter benefits.\n\nJust tell me what you need, and I'll look it up and work it out for you."
+  },
+  {
+   "run": 1,
+   "id": "a25",
+   "kind": "no_answer",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 12970,
+   "usd": 0.0011550527999999998,
+   "seconds": 8.2,
+   "answer": "Я не знайшов цього в документах. У доступних мені документах немає правила про компенсацію візитів до стоматолога (знайшлися лише положення про компенсацію мобільного зв'язку, оплачувану відпустку, екстрену фінансову допомогу та процеси розвитку). Якщо хочете, можу уточнити щодо інших видів медичних витрат або передати ваше питання в HR."
+  },
+  {
+   "run": 1,
+   "id": "a26",
+   "kind": "no_answer",
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "get_employee_profile"
+   ],
+   "agents": [
+    "ask_policy_agent",
+    "ask_hr_desk_agent"
+   ],
+   "checks": {},
+   "unverified": [],
+   "stop": "answer",
+   "steps": 2,
+   "tokens": 14242,
+   "usd": 0.0011828863999999999,
+   "seconds": 8.68,
+   "answer": "I could not find this in the documents. The Costa Rica team manual covers paid time off, sick days and education days for contractors, but it contains no parental/maternity/paternity leave rule for Costa Rica [ai_course/costa Rica/Costa Rica Team Manual.pdf#2, #3]. The only parental-leave figures in the documents are for a New York insurance carrier, which does not apply to Costa Rica contractors [ai_course/Processes-20261107T121659Z-1-001/Processes/It-product HR Procedures Manual.docx#12].\n\nSo there is no documented number of paid parental-leave weeks for contractors in Costa Rica — I won't guess one. If you'd like, I can ask HR to check whether such a policy exists outside the documents you can read."
+  }
+ ]
+}

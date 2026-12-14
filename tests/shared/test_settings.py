@@ -37,7 +37,7 @@ def test_the_shipped_fallback_chain_is_priced_and_has_no_retired_model():
     """Every model of the chain was looked up in /api/v1/models (its price is in [pricing]). A retired slug answers
     400, which is in skip_statuses, so it does not just fail: it ends the chain before the next model."""
     s = Settings.load(env={})
-    assert s.model_chain == ("deepseek/deepseek-v4.1-flash", "openai/gpt-4o-mini")
+    assert s.model_chain == ("deepseek/deepseek-v4.1-flash", "openai/gpt-6-luna")
     assert all(model in s.pricing for model in s.model_chain)
     assert len({m.split("/")[0] for m in s.model_chain}) == len(s.model_chain)   # each backup: another provider
     assert "google/gemini-2.5-flash" not in s.model_chain        # left the catalog by 2026-12-13
@@ -117,6 +117,15 @@ def test_fallback_disabled_uses_the_primary_model_only_and_aliases_resolve():
     s = Settings(fallback=FallbackConfig(enabled=False, models=("x",)), models={"mini": "openai/gpt-4o-mini"})
     assert s.model_chain == (s.model,)
     assert s.resolve_model("mini") == "openai/gpt-4o-mini" and s.resolve_model("a/b") == "a/b"
+
+
+def test_reasoning_effort_is_per_model_and_validated(tmp_path):
+    shipped = Settings.load(env=ENV).reasoning
+    assert shipped["openai/gpt-5-nano"] == "minimal"   # the default effort ate max_tokens; "none" is refused
+    assert shipped["openai/gpt-6-luna"] == "none"
+    assert Settings.load(write(tmp_path, '[reasoning]\n"a/b" = "low"\n'), ENV).reasoning == {"a/b": "low"}
+    with pytest.raises(ConfigError, match="reasoning"):
+        Settings.load(write(tmp_path, '[reasoning]\n"a/b" = "max"\n'), ENV)
 
 
 def test_pricing_is_validated(tmp_path):

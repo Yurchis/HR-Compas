@@ -144,6 +144,13 @@ class OpenRouterClient:
     ) -> None:
         await self._http.aclose()
 
+    def _add_reasoning(self, payload: dict[str, Any], model: str) -> None:
+        """A reasoning model spends max_tokens on thinking first: with the default effort it can use them all up and
+        return an empty answer. [reasoning] caps the effort per model; a model not listed gets no parameter."""
+        effort = self._s.reasoning.get(model)
+        if effort:
+            payload["reasoning"] = {"effort": effort}
+
     async def complete(
         self,
         messages: list[dict[str, str]],
@@ -162,6 +169,7 @@ class OpenRouterClient:
         }
         if response_format is not None:
             payload["response_format"] = response_format
+        self._add_reasoning(payload, model)
         logger.debug(
             "llm request model=%s messages=%d chars=%d structured=%s",
             model,
@@ -191,6 +199,7 @@ class OpenRouterClient:
         }
         if tools:
             payload["tools"] = tools
+        self._add_reasoning(payload, model)
         logger.debug("llm tools request model=%s messages=%d tools=%d", model, len(messages), len(tools))
         return await self._request("llm", "/chat/completions", payload, model=model, parse=_parse_tools)
 
@@ -223,6 +232,7 @@ class OpenRouterClient:
         }
         if tools:
             payload["tools"] = tools
+        self._add_reasoning(payload, model)
         logger.debug("llm stream request model=%s messages=%d tools=%d", model, len(messages), len(tools))
         retry = s.retry
         attempts = retry.max_retries + 1
