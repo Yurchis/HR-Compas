@@ -87,7 +87,7 @@ cooldown_s = 60.0                    # a model that gave up after its retries is
 # ---------------------------------------------------------------- the RAG pipeline
 # Relative paths are relative to the project root.
 
-# hr-compass ingest: documents -> normalised text -> chunk records (incremental, see README)
+# hr-compass ingest: documents -> normalised text -> chunk records (incremental, see docs/search.md)
 [ingest]
 source_dir = "data/data_dirty"       # PII: git-ignored
 output_dir = "data/data_clean"       # chunks.jsonl, manifest.json, audit.jsonl, <doc>.md; git-ignored
@@ -165,7 +165,7 @@ judge_prompts = "judge-v3"           # prompts/<version>/correct.txt, grounded.t
 [api]
 rate_per_minute = 10                 # ask, stream and batch per API key: a fixed window in Redis, then 429 + Retry-After
 daily_budget_usd = 0.50              # model cost per API key per UTC day (from the real usage.cost), then 429
-cache_ttl_s = 3600                   # first answers of a conversation, keyed by everything they depend on (README)
+cache_ttl_s = 3600                   # first answers of a conversation, keyed by everything they depend on (docs/api.md)
 conversation_ttl_s = 86400           # the history of a conversation after its last turn
 action_ttl_s = 86400                 # an invoice / claim waits this long for the employee's confirm
 job_ttl_s = 86400                    # batch jobs and their results
@@ -178,7 +178,7 @@ today = ""                           # YYYY-MM-DD for a demo; "" = the real date
 outbox_dir = "data/outbox"           # confirmed invoices and claims (a demo), git-ignored
 cors_origins = ["http://localhost:5173", "http://127.0.0.1:5173"]   # a browser client on another origin; the UI in ui/ is same-origin (proxy) and needs none
 
-# hr-compass metrics --alerts: rules over the last window of the JSON logs (README, Observability)
+# hr-compass metrics --alerts: rules over the last window of the JSON logs (docs/operations.md)
 [alerts]
 window_min = 15.0                    # the alerts look at the last 15 minutes
 min_turns = 5                        # no rate-based alert on fewer turns

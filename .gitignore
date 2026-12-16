@@ -34,13 +34,13 @@ htmlcov/
 logs/
 *.log
 *.log.*
-# the evidence of the alert drill (README, Observability): no question texts, no key
+# the evidence of the alert drill (docs/operations.md): no question texts, no key
 !evals/observability/alerts-service.log
 dump.rdb
 
 # Temporary
 evals/results/tmp/
-# Eval traces: only the runs REPORT.md and README cite are in git (the final run of each part, the first run of
+# Eval traces: only the runs REPORT.md and docs/ cite are in git (the final run of each part, the first run of
 # Part F, the runs of the tables); the traces of every other run, and the demo invoices / claims, stay local.
 # Agents (REPORT Part C):
 evals/agents/results/traces/*

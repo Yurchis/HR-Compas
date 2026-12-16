@@ -10,9 +10,13 @@ A case (evals/testset.json):
 
 - `relevant`: the chunks that answer it, as a quote (+ optionally the end of the source path) or a chunk_id;
   quotes survive re-chunking and are resolved against the chunk records;
+- `also_relevant` (optional): another current document with the same rule. Citing it is right too, but the retrieval
+  metrics count only `relevant`, so they stay comparable between runs;
 - `must`: facts the answer must contain: every group needs one of its options (after `norm`). Options in other
   languages are fine; at least one option of each group must be in the relevant chunks, or the fact is not
   from the documents;
+- `must_for` (optional): `must` for a demo employee the bot knows, {"US-001": [["two days", "2 days"]]}. The agent
+  reads the HR record and answers for that person's length of service, the RAG chat cannot and has to give every tier;
 - `kind`: paraphrase, exact, cross-lingual, access, stale (an archived copy says otherwise; asked as hr, the only
   group that can read the archive, so the search must skip the superseded version), no_answer (the documents do
   not say: the bot must abstain; no `must`, no `relevant`).
@@ -44,7 +48,9 @@ class EvalCase(TypedDict):
     question: str
     reference: str
     relevant: NotRequired[list[Any]]     # quotes {"quote", "source"?} or chunk_ids; chunk_ids after resolve_cases
+    also_relevant: NotRequired[list[Any]]               # the same format; counts for `cited`, not for retrieval
     must: NotRequired[list[list[str]]]
+    must_for: NotRequired[dict[str, list[list[str]]]]    # employee id -> `must` when the bot knows who asks
 
 
 def norm(text: str) -> str:
@@ -80,17 +86,24 @@ def resolve(spec: str | Mapping[str, str], chunks: Chunks, archive_marker: str =
             and quote in norm(_text(chunk))]
 
 
-def relevant_ids(case: Mapping[str, Any], chunks: Chunks, archive_marker: str = ARCHIVE_MARKER) -> list[str]:
+def relevant_ids(case: Mapping[str, Any], chunks: Chunks, archive_marker: str = ARCHIVE_MARKER,
+                 key: str = "relevant") -> list[str]:
     ids: list[str] = []
-    for spec in case.get("relevant", []):
+    for spec in case.get(key, []):
         ids += [cid for cid in resolve(spec, chunks, archive_marker) if cid not in ids]
     return ids
 
 
 def resolve_cases(cases: list[EvalCase], chunks: Chunks, archive_marker: str = ARCHIVE_MARKER) -> list[EvalCase]:
-    """Copies of the cases with `relevant` as chunk_ids (what scoring and retrieval metrics compare with).
-    Run `lint` first: an unresolvable quote silently becomes an empty list here."""
-    return [{**case, "relevant": relevant_ids(case, chunks, archive_marker)} for case in cases]
+    """Copies of the cases with `relevant` and `also_relevant` as chunk_ids (what scoring and retrieval metrics
+    compare with). Run `lint` first: an unresolvable quote silently becomes an empty list here."""
+    return [{**case, "relevant": relevant_ids(case, chunks, archive_marker),
+             "also_relevant": relevant_ids(case, chunks, archive_marker, "also_relevant")} for case in cases]
+
+
+def for_employee(case: EvalCase, employee_id: str) -> EvalCase:
+    """The case as this employee asks it: their own `must_for` facts instead of `must`, when the case has them."""
+    return {**case, "must": case.get("must_for", {}).get(employee_id, case.get("must", []))}
 
 
 def lint(cases: list[EvalCase], chunks: Chunks, *, kinds_min: int = KINDS_MIN, archive_marker: str = ARCHIVE_MARKER,
@@ -119,15 +132,17 @@ def lint(cases: list[EvalCase], chunks: Chunks, *, kinds_min: int = KINDS_MIN, a
 def _case_problems(cid: str, case: Mapping[str, Any], chunks: Chunks, archive_marker: str,
                    can_read: CanRead) -> list[str]:
     must, relevant = case.get("must") or [], case.get("relevant") or []
+    personal = [group for groups in (case.get("must_for") or {}).values() for group in groups]
     if case.get("kind") == "no_answer":
-        return [f"{cid}: a no_answer case must have no `must` and no `relevant`"] if must or relevant else []
+        return ([f"{cid}: a no_answer case must have no `must` and no `relevant`"]
+                if must or personal or relevant else [])
     problems = []
     if not relevant:
         problems.append(f"{cid}: no `relevant` chunks for an answerable case")
     if not must:
         problems.append(f"{cid}: no `must` facts for an answerable case")
     ids: list[str] = []
-    for spec in relevant:
+    for spec in [*relevant, *(case.get("also_relevant") or [])]:
         if isinstance(spec, str) and spec not in chunks:
             problems.append(f"{cid}: unknown chunk id {spec}")
             continue
@@ -146,7 +161,7 @@ def _case_problems(cid: str, case: Mapping[str, Any], chunks: Chunks, archive_ma
     if ids:
         evidence = norm(" ".join(_text(chunks[i]) for i in ids))
         problems += [f"{cid}: `must` fact {group} not found in the relevant chunks"
-                     for group in must if not any(norm(option) in evidence for option in group)]
+                     for group in [*must, *personal] if not any(norm(option) in evidence for option in group)]
     return problems
 
 

@@ -1,8 +1,8 @@
 # evals/
 
 Everything the project measures with: the testset, the scoring functions, and the results of every run. Numbers and
-conclusions are in [`REPORT.md`](../REPORT.md); how to run the evals is in the main [`README.md`](../README.md),
-section "Evaluation".
+conclusions are in [`REPORT.md`](../REPORT.md); how to run the evals is in
+[`docs/evaluation.md`](../docs/evaluation.md).
 
 ## Testset and labels
 
@@ -23,7 +23,10 @@ section "Evaluation".
 **Fields of a case:**
 - `question` and `groups` (who asks);
 - `relevant`: the source as a quote, resolved to chunk ids at load time, so the labels survive re-chunking;
+- `also_relevant` (optional): another current document with the same rule: citing it is right, the retrieval metrics do
+  not count it;
 - `must`: the key facts;
+- `must_for` (optional): the key facts for a demo employee the agent knows (their tier, not every tier);
 - `reference`: the expected answer, which the judge reads;
 - `trap` (optional): what an outdated or similar source would say. The judge does not read it.
 

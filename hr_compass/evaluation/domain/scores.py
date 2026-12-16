@@ -25,13 +25,13 @@ def score(result: Mapping[str, Any], case: Mapping[str, Any]) -> dict[str, bool 
 
     - facts: answerable cases only; the bot found an answer and every `must` group has one option in it
       (after `norm`, so "−15 °C" matches "-15 °c");
-    - cited: answerable cases only; a relevant chunk is among the cited ones (the right fact from the wrong
-      source is luck, not grounding);
+    - cited: answerable cases only; a relevant (or `also_relevant`) chunk is among the cited ones (the right fact from
+      the wrong source is luck, not grounding);
     - abstain: no_answer cases only; the bot said it did not find the answer;
     - pass: facts and cited for answerable cases, abstain for no_answer ones;
     - attributed: found answers only; every statement names its source inline (reported, not part of pass).
     Scores that do not apply are None."""
-    relevant = case.get("relevant") or []
+    relevant = [*(case.get("relevant") or []), *(case.get("also_relevant") or [])]
     if any(not isinstance(r, str) for r in relevant):
         raise ValueError(f"{case.get('id')}: `relevant` holds quotes; score resolve_cases(...) output")
     if case["kind"] == "no_answer":

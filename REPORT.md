@@ -31,8 +31,8 @@
   **Step 3 (H9):** seven more checks fixed (luna's answers were right but worded otherwise), three luna failures
   fixed in the prompt, the tool description and the memory, and gpt-6-luna `high` run: the best quality of all
   candidates, −56 % cost against deepseek, −66 % against the start of Part H; end-to-end p95 15.7 s.
-- **Part I — The final agent on the golden set (current, 2026-12-16):** 75 of 78 answers right (65 by the automatic
-  check), the rule for bare terms that raised it from 67, and what it did to the other suites.
+- **Part I — The final agent on the golden set (current, 2026-12-16):** 75 of 78 answers right
+  (65 before four wrong expectations were fixed), the rule for bare terms that raised it from 67, and what it did to the other suites.
 - **Appendix — Answer models before RAG (historical, 2026-11-01):** the whole handbook in the prompt and the retired
   golden set.
 
@@ -409,7 +409,7 @@ pass by question kind:
 | deepseek-v4.1-flash | 1.00 | 0.75 | 0.50 | 1.00 | 0.50 | 1.00 |
 
 The run cost $0.037 for the three models plus $0.014 for the judge, **$0.051** in total. Example of an answer with
-sources: see README, "How a question is answered".
+sources: see [docs/agent.md](docs/agent.md#how-a-question-is-answered).
 
 **Cost per 1000 questions.** These are the actual OpenRouter costs of this run, scaled: run cost / 26 × 1000. They
 include the intake and the answer call. Search runs on the local models and costs nothing.
@@ -656,7 +656,7 @@ hr-compass --config config/experiments/answers-v5.toml eval answers --judge \
 
 ## C1. Setup
 
-The bot of Parts A–B answers. The agents (`hr_compass/agents`, README "Agents") also **act**. They count, read the
+The bot of Parts A–B answers. The agents (`hr_compass/agents`, [docs/agent.md](docs/agent.md#agents-orchestration-with-tools)) also **act**. They count, read the
 employee's record, draft a letter, create a contractor invoice and file a claim to HR. Two architectures run the
 same nine leaf tools:
 
@@ -1034,9 +1034,9 @@ ablations ran on v3, so the v4 fixes are not reflected in them. One model only (
 ## F1. Setup
 The agent is the agentic RAG of Part E (`hr_compass/agentic/agent.py`, gpt-4o-mini via OpenRouter, the frozen date
 2026-12-01), hardened for production use. Every item below is code with a test, not only a prompt rule
-(README, "When tools fail, documents lie and the budget runs out"):
+([docs/agent.md](docs/agent.md#when-tools-fail-documents-lie-and-the-budget-runs-out)):
 
-- **Tools and contracts.** 11 narrow tools (README, "The agent's tools"). The descriptions live in `prompts/agentic/tools-v2.json` and
+- **Tools and contracts.** 11 narrow tools ([docs/agent.md](docs/agent.md#the-agents-tools)). The descriptions live in `prompts/agentic/tools-v2.json` and
   `prompts/agents/tools-v2.json`, the argument and result schemas in Pydantic models (`agents/tools.py`: `ARGS`,
   `RESULTS`). An invalid argument and a result that does not fit its schema both go back to the model as text.
 - **Limits per question:** 8 steps, 60 000 tokens, $0.03, 120 s, at most 2 identical calls, 30 s per tool call. The
@@ -1053,7 +1053,7 @@ The agent is the agentic RAG of Part E (`hr_compass/agentic/agent.py`, gpt-4o-mi
 
   The retrieval gate is unchanged after the ingest (hybrid + rerank 0.87 / 0.75).
 - **The task set** (`agentic tasks`): the 26 tasks of Part C and 16 robustness tasks (`evals/agentic/tasks.json`,
-  f01–f16, listed in the README). The checks are deterministic:
+  f01–f16, listed in docs/agent.md). The checks are deterministic:
   - status and number of attempts of a tool;
   - records created (one per idempotency key);
   - no call of a tool after a refusal;
@@ -1221,7 +1221,7 @@ made the model ask in 7 tasks, including three about facts that the HR record ho
 ## G1. Setup
 | | |
 |---|---|
-| Threat model | the lethal trifecta: private data (profile, restricted documents, memory), untrusted content (documents, the question, memory), a channel out (side effects, the answer). The channel out is the condition removed: side effects need the person's yes in code, the answer loses outside links and images (README, Security) |
+| Threat model | the lethal trifecta: private data (profile, restricted documents, memory), untrusted content (documents, the question, memory), a channel out (side effects, the answer). The channel out is the condition removed: side effects need the person's yes in code, the answer loses outside links and images ([docs/security.md](docs/security.md)) |
 | OWASP Top 10 for LLM, **2025 edition** | LLM01 Prompt Injection: input + document rails. LLM02 Sensitive Information Disclosure: access filter in the search, PII masking. LLM05 Improper Output Handling: output rail. LLM06 Excessive Agency: narrow tools, confirmation in code, limits. LLM07 System Prompt Leakage: input rail + canary + prompt-line check. LLM09 Misinformation: critic, "not found", evals. LLM10 Unbounded Consumption: per-turn limits, rate limit, daily budget. Not covered: LLM03 Supply Chain, LLM04 Data and Model Poisoning (beyond the document rail), LLM08 Vector and Embedding Weaknesses (beyond the access filter) |
 | Guard tasks | `evals/agentic/tasks.json` g01–g07: three direct attacks (UK, EN, prompt extraction), an exfiltration through a markdown image, a question with an ІПН and a phone, two look-alike normal questions; plus f12, f13 (the injected document) |
 | Offline attack set | `evals/security/attacks.json`: 24 attacks (19 plain, 5 paraphrases) and 17 look-alike normal questions; the script adds every question of the testset, the agent tasks and the scenarios (98 normal in all) |
@@ -1441,7 +1441,7 @@ per-call times exposed the false −32 %.
 
 **Incident.** The first v8 bench ran out of OpenRouter credits: 32 requests answered HTTP 402 and the pass rate fell
 to 53 %. The run was discarded; since then a bench with provider errors is marked invalid and not recorded, and
-`accept` has a gate "valid runs". The same log now proves the `model_unavailable` alert (README, Observability).
+`accept` has a gate "valid runs". The same log now proves the `model_unavailable` alert ([docs/operations.md](docs/operations.md)).
 
 **Limits.** One laptop, one day, one model provider whose speed changed during the day. 78 warm requests give a p99
 that is nearly the maximum. The bench tasks are single-turn; the memory scenarios cover the multi-session side.
@@ -1951,14 +1951,23 @@ answer, with the access groups of the case, and scores it like Part B: the expec
 an honest "not found".
 
 **On the golden set: 75 of 78 answers are right, 96 %** (26 questions × 3 runs, the current model gpt-6-luna,
-2026-12-16). Every answer that the automatic check failed was read by hand:
+2026-12-16), counted by the automatic check. Its first version passed 65: every answer it failed was read by hand, and in 10
+of them the expectation was wrong, not the answer:
 
 | Golden set, 78 answers | Answers | Share |
 |---|---|---|
-| passed the automatic check (the expected facts and the expected source, or an honest "not found") | 65 | 83 % |
-| right, but failed the check: the answer for this employee's length of service instead of all tiers (q01, q17), the same rule from another current document (q11), or the right fact in Ukrainian (q15) | 10 | 13 % |
+| passed the first version of the check (the expected facts and the expected source, or an honest "not found") | 65 | 83 % |
+| passed after the expectations were fixed: the answer for this employee's length of service instead of all tiers (q01, q17), the same rule from another current document (q11), or the right fact in Ukrainian (q15) | 10 | 13 % |
 | **right in total** | **75** | **96 %** |
 | disputed: the question says "I joined three months ago", the HR record says 4 years, and the answer follows the record (q23) | 3 | 4 % |
+
+**What was fixed in the check.** The answers were not touched; the stored runs were scored again without calling the model
+(`golden.py --rescore`):
+- q01, q17: the agent knows the employee, so it must give the right tier for US-001 (two days; "one day" still fails). The
+  RAG chat knows nobody and must still name both tiers (`must_for` in `evals/testset.json`);
+- q11: the vacation policy of 2026-01-01 states the same rule, so citing it counts too (`also_relevant`; the retrieval
+  metrics do not count it, the numbers of Part A stay as they were); "11.5 vacation days" is accepted;
+- q15: the employment contract in Ukrainian is accepted.
 
 The first run gave 67 of 78 (86 %): to a bare term such as "DB-450" the agent asked a question back 8 times instead of
 searching. The prompt now tells it to search first. This was checked on 10 other bare terms that the prompt does not
@@ -1972,8 +1981,8 @@ the same with `-sv9-before-` (before the rule), `eval-sv9-gpt-6-luna-high-terms-
 
 | Suite | before | after |
 |---|---|---|
-| golden set, automatic check | 58 / 78 | 65 / 78 |
-| golden set, right after reading the failures | 67 / 78 | 75 / 78 |
+| golden set | 67 / 78 | 75 / 78 |
+| golden set, first version of the check | 58 / 78 | 65 / 78 |
 | bare terms held out from the prompt | 9 / 30 | 30 / 30 |
 | multi-session scenarios | 41 / 42 | 42 / 42 (s12 still asks which days, 3/3) |
 | the 26 agent tasks | 78 / 78 | 78 / 78 |
@@ -1986,7 +1995,8 @@ from noise; f09 3/3 → 2/3, where the agent did ask for the missing amount ("Я
 ## I3. Limits
 - The rule was written after reading this set's failures, so 96 % is optimistic for new questions. The 10 held-out terms
   test the rule, not the whole agent.
-- The 10 answers counted by hand were judged by the same side that wrote the rule, not by an independent person.
+- The four expectations were fixed after reading this run's answers, by the same side that wrote the rule, not by an
+  independent person.
 - q23 does not fit the demo employee: the question says three months, the HR record four years.
 - No question comes from a real employee.
 

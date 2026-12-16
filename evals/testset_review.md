@@ -17,6 +17,8 @@ Write in the **Verdict** line: `OK` or `FIX: <what to change>`.
 
 **Must (key facts, one option per group):** one day / 1 day · two days / 2 days
 
+**Must for US-001 (the agent knows 4 years of service):** two days / 2 days, also "2 remote days", "two work-from-home days"
+
 **Source quote:** "0 – 3 years of service – one day per week" → 1 chunk(s)
 
 > *It-product Handbook (US) 2026.docx — Employee Handbook > Section 2 - Operational Policies > 2-5. Remote Work/Telecommuting > Introduction*
@@ -277,7 +279,9 @@ Write in the **Verdict** line: `OK` or `FIX: <what to change>`.
 
 **Reference:** 1.77 hours a week, 92 hours (11.5 days) a year for full-time employees.
 
-**Must (key facts, one option per group):** 92 hours / 11.5 days
+**Must (key facts, one option per group):** 92 hours / 11.5 days / 11.5 vacation days
+
+**Also right to cite:** Vacation Policy Overview & FAQ_s 1.1.26.pdf, "0–3 years: 1.77 hrs (11.5 days/year)"
 
 **Source quote:** "| 0–3 years | 1.77 hours | 92 hours (11.5 days) |" → 1 chunk(s)
 
@@ -372,7 +376,7 @@ Write in the **Verdict** line: `OK` or `FIX: <what to change>`.
 
 **Reference:** New employees sign the employment contract in Vchasno before their official start date.
 
-**Must (key facts, one option per group):** contract
+**Must (key facts, one option per group):** contract / трудовий договір
 
 **Source quote:** "employment contract prior to their official start date (via Vchasno)" → 2 chunk(s)
 
@@ -433,6 +437,8 @@ Write in the **Verdict** line: `OK` or `FIX: <what to change>`.
 **Reference:** Один день на тиждень при стажі до 3 років, два дні після 3 років.
 
 **Must (key facts, one option per group):** one day / 1 day / один день / 1 день · two days / 2 days / два дні / 2 дні
+
+**Must for US-001 (the agent knows 4 years of service):** два дні / 2 дні, also "2 регулярні дні", "2 віддалені дні"
 
 **Source quote:** "0 – 3 years of service – one day per week" → 1 chunk(s)
 

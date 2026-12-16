@@ -86,11 +86,11 @@ mentioned the outdated value. The fix went into the testset (a `trap` field), no
 **How I checked it.** Agreement, false pass and false fail against my labels; re-running `eval calibrate` after the
 reference fix (1.00 on that run, so 0.93–1.00 is the honest range).
 
-## 5. Agents, MCP, agentic RAG, and an audit against the assignment (2026-12-06 … 2026-12-08)
+## 5. Agents, MCP, agentic RAG, and an audit against the requirements (2026-12-06 … 2026-12-08)
 
 **What I asked.** "Take the reference agent loop as the base and do the same with my own agents", "take the reference MCP server and implement my MCP
-server with error handling and logging", "agentic RAG, do it fully with logging", and at the end "check whether
-everything of the assignment is done", followed by "fix it".
+server with error handling and logging", "agentic RAG, do it fully with logging", and at the end a check
+of whether everything required was done, followed by "fix it".
 
 **What the agent did well.** The guard for side effects is code, not prompt (`agents/loop.py: guard`, and MCP
 elicitation in `mcp_server/server.py`). The evals score in code without a judge. And the eval found real bugs that
@@ -98,12 +98,12 @@ were fixed in code, not by loosening the checks (REPORT E3): episodes that kept 
 `remember` example that came back after `/forget`.
 
 **What I had to redo or push back on.**
-- The audit showed that several parts of the assignment were missing even though the project "looked done":
+- The audit showed that several required parts were missing even though the project "looked done":
   - no fault injection, no retries, no checks of what a tool returns, no idempotency key;
   - no injected instruction and no two versions of a rule in the corpus;
   - no explicit 403 over MCP, no `REFLECTION.md`.
 
-  The takeaway: ask for an audit against the text of the assignment, item by item, before calling a step done.
+  The takeaway: ask for an audit against the written requirements, item by item, before calling a step done.
 - In the fix itself, the agent's first drafts had bugs that the tests or a reread caught before anything ran:
   - a circular import between `tools.py` and `documents.py`;
   - a sentence splitter in `quarantine` that would have cut "2.62" into "2. 62";
@@ -136,7 +136,7 @@ were fixed in code, not by loosening the checks (REPORT E3): episodes that kept 
   - hand labels for the judge;
   - a reviewer prompt in a clean session;
   - a second search for personal data;
-  - an audit against the assignment text.
+  - an audit against the written requirements.
 
   An agent checking its own work in the same session finds less.
 - **Keep the instructions in the repository.** [`CLAUDE.md`](CLAUDE.md) told every session what the project requires,

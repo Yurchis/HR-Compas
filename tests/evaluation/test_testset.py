@@ -6,7 +6,16 @@ import copy
 
 import pytest
 
-from hr_compass.evaluation.domain.testset import KINDS_MIN, lint, norm, reference_problems, relevant_ids, resolve_cases
+from hr_compass.evaluation.domain.scores import score
+from hr_compass.evaluation.domain.testset import (
+    KINDS_MIN,
+    for_employee,
+    lint,
+    norm,
+    reference_problems,
+    relevant_ids,
+    resolve_cases,
+)
 from hr_compass.evaluation.infrastructure.files import load_testset
 from hr_compass.knowledge.domain.access import AccessPolicy
 from hr_compass.knowledge.infrastructure.files import load_chunks
@@ -40,6 +49,32 @@ def test_every_problem_is_one_line_naming_its_case():
     problems = lint([*GOOD, case("e", relevant=("x#9",)), case("f", must=(("45",),))], CHUNKS)
 
     assert problems == ["e: unknown chunk id x#9", "f: `must` fact ['45'] not found in the relevant chunks"]
+
+
+def test_an_employee_the_bot_knows_has_their_own_facts():
+    tiers = {"x#1": "0-3 years: one day. 3+ years: two days."}
+    c = case("a", must=(("one day",), ("two days",)), must_for={"US-001": [["two days", "2 days"]]})
+
+    def passes(answer: str, employee: str) -> bool:
+        return score({"found": True, "answer": answer, "cited": ["x#1"]}, for_employee(c, employee))["pass"]
+
+    assert passes("You have 2 days.", "US-001") and not passes("You have one day.", "US-001")   # the wrong tier fails
+    assert not passes("You have two days.", "UA-001")          # nobody known: every tier is still required
+    assert lint([c], tiers, kinds_min=0) == []
+    assert lint([{**c, "must_for": {"US-001": [["five days"]]}}], tiers, kinds_min=0) == [
+        "a: `must` fact ['five days'] not found in the relevant chunks"]
+
+
+def test_another_current_source_may_be_cited_but_is_not_a_retrieval_label():
+    chunks = {**CHUNKS, "y#1": "Hotels: 120 EUR a night."}
+    c = case("a", also_relevant=[{"source": "y", "quote": "120 EUR"}])
+    [resolved] = resolve_cases([c], chunks)
+
+    assert resolved["relevant"] == ["x#1"] and resolved["also_relevant"] == ["y#1"]
+    assert [score({"found": True, "answer": "120 EUR", "cited": [i]}, resolved)["pass"] for i in chunks] == [
+        True, False, True]
+    assert lint([{**c, "also_relevant": [{"quote": "breakfast"}]}], chunks, kinds_min=0) == [
+        "a: quote 'breakfast' matches no chunk"]
 
 
 def test_a_must_group_needs_only_one_option_in_the_chunks():

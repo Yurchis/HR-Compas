@@ -26,7 +26,7 @@ def load_labels(path: Path) -> list[dict[str, Any]]:
     """Answers labelled by people: [{id, case, answer, found, cited, correct, note, ...}]. Every "correct" must be
     true or false: an unlabelled answer (null) would silently count as "incorrect" and skew the agreement."""
     if not path.is_file():
-        raise FileNotFoundError(f"no hand labels at {path}: label some bot answers first (see README, Evaluation)")
+        raise FileNotFoundError(f"no hand labels at {path}: label some bot answers first (see docs/evaluation.md)")
     items = json.loads(path.read_text(encoding="utf-8"))
     if missing := [it.get("id", "?") for it in items if not isinstance(it.get("correct"), bool)]:
         raise LabelError(f"{len(missing)} of {len(items)} answers in {path.name} have no verdict yet "

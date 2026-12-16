@@ -75,8 +75,8 @@ services:
         condition: service_started     # after the image is built
     restart: unless-stopped
 
-  # The alert rules over the last 15 minutes of the api and worker logs, every ALERT_EVERY_S seconds (README,
-  # Observability). A fired rule goes to ALERT_WEBHOOK_URL (.env; empty = only this service's log) and exits 1,
+  # The alert rules over the last 15 minutes of the api and worker logs, every ALERT_EVERY_S seconds
+  # (docs/operations.md). A fired rule goes to ALERT_WEBHOOK_URL (.env; empty = only this service's log) and exits 1,
   # which the loop ignores: the next run checks again. It reads the log files and, for the daily budget, the counters in
   # Redis (without them: the day's log). No model key.
   alerts:

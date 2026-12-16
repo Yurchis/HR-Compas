@@ -2,11 +2,14 @@
 
     python evals/agentic/golden.py [--repeat 3] [--system v9]       calls the model, ~$0.01 a run
     python evals/agentic/golden.py --cases evals/agentic/bare_terms.json      another set in the same format
+    python evals/agentic/golden.py --rescore evals/agentic/results/eval-golden-<tag>.json     a stored run scored again
+                                                                   with the current expectations, no model calls
 
 Who asks: the demo employee of the country whose document holds the answer (company-wide documents and the no-answer
 questions: UA-001), with the access groups of the case. The scores are those of the RAG answer evals
 (evaluation/domain/scores.py): the expected facts are in the answer AND a relevant chunk is cited; for a no-answer
-question, the agent says the documents do not have it. The checks are substrings: read the failed answers.
+question, the agent says the documents do not have it. The agent knows the employee, so a case may expect the answer for
+that person instead of every tier (`must_for`). The checks are substrings: read the failed answers.
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ from hr_compass.agents.evaluate import EVAL_TODAY
 from hr_compass.cli.agentic_command import _config, _documents, _llm
 from hr_compass.cli.container import Container
 from hr_compass.evaluation.domain.scores import score
-from hr_compass.evaluation.domain.testset import resolve_cases
+from hr_compass.evaluation.domain.testset import for_employee, resolve_cases
 from hr_compass.evaluation.infrastructure.files import load_testset
 from hr_compass.shared.paths import ROOT
 from hr_compass.shared.pii import mask_text
@@ -39,6 +42,28 @@ BY_COUNTRY = {"UA": "UA-001", "USA": "US-001", "Costa Rica": "CR-001"}
 def asker(case: dict, chunks: dict) -> str:
     countries = [chunks[c].country for c in case.get("relevant", []) if chunks[c].country]
     return BY_COUNTRY[countries[0]] if countries else "UA-001"
+
+
+def scored(answer: str, stop: str, case: dict, employee: str, chunks: dict) -> dict:
+    found = stop == "answer" and not any(m in loop.norm(answer) for m in loop.NOT_FOUND)
+    cited = [i for i in chunks if re.search(re.escape(i) + r"(?!\d)", answer)]
+    return score({"found": found, "answer": answer, "cited": cited}, for_employee(case, employee))
+
+
+def rescore(path: Path, cases_path: Path) -> None:
+    c = Container(Settings.load(None))
+    cases = {case["id"]: case for case in resolve_cases(load_testset(cases_path), c.chunks_by_id)}
+    run = json.loads(path.read_text(encoding="utf-8"))
+    before = run["passed"]
+    for row in run["rows"]:
+        was = row["pass"]
+        row.update(scored(row["answer"], row["stop"], cases[row["id"]], row["employee"], c.chunks_by_id))
+        if row["pass"] != was:
+            print(row["run"], row["id"], f"{was} -> {row['pass']}")
+    run["passed"] = sum(bool(r["pass"]) for r in run["rows"])
+    run["pass"] = run["passed"] / run["total"]
+    path.write_text(json.dumps(run, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"pass {before} -> {run['passed']} of {run['total']} = {run['pass']:.3f} | {path.name}")
 
 
 async def main(repeat: int, system: str, cases_path: Path) -> None:
@@ -57,9 +82,7 @@ async def main(repeat: int, system: str, cases_path: Path) -> None:
                 trace = await run_task(llm, {"employee": who, "question": case["question"]}, cfg, person, c.search,
                                        documents, every, fx)
                 answer = trace["answer"] or ""
-                found = trace["stop"] == "answer" and not any(m in loop.norm(answer) for m in loop.NOT_FOUND)
-                cited = [i for i in chunks if re.search(re.escape(i) + r"(?!\d)", answer)]
-                s = score({"found": found, "answer": answer, "cited": cited}, case)
+                s = scored(answer, trace["stop"], case, who, chunks)
                 rows.append({"run": run, "id": case["id"], "kind": case["kind"], "employee": who, **s,
                              "stop": trace["stop"], "seconds": trace["seconds"], "usd": trace["usd"],
                              "answer": mask_text(answer)})
@@ -80,5 +103,9 @@ if __name__ == "__main__":
     ap.add_argument("--repeat", type=int, default=3)
     ap.add_argument("--system", default=AgentConfig().system, help="prompts/agentic/<version>")
     ap.add_argument("--cases", type=Path, default=ROOT / "evals" / "testset.json")
+    ap.add_argument("--rescore", type=Path, help="a stored result: score its answers again, no model calls")
     a = ap.parse_args()
-    asyncio.run(main(a.repeat, a.system, a.cases))
+    if a.rescore:
+        rescore(a.rescore, a.cases)
+    else:
+        asyncio.run(main(a.repeat, a.system, a.cases))
