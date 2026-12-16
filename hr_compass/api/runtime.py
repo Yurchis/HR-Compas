@@ -27,7 +27,7 @@ from arq import create_pool
 from arq.connections import RedisSettings
 from redis.asyncio import Redis
 
-from hr_compass.agentic.agent import AgentConfig
+from hr_compass.agentic.agent import REPLY_TOKENS, AgentConfig
 from hr_compass.agentic.search import MIN_SCORE
 from hr_compass.agents import loop, tools
 from hr_compass.agents.documents import Document, all_documents, readable_documents
@@ -144,7 +144,7 @@ async def build_runtime(settings: Settings | None = None, env: ApiEnv | None = N
     arq = await create_pool(RedisSettings.from_dsn(env.redis_url)) if with_queue else None
     rt = Runtime(settings=settings, env=env, employees=employees, fx_rates=tools.load_fx_rates(),
                  chunks=chunks, search=container.search if chunks else None, expand_groups=container.policy.expand,
-                 redis=redis, llm=loop.AsyncToolLLM(settings, client, max_tokens=800),
+                 redis=redis, llm=loop.AsyncToolLLM(settings, client, max_tokens=REPLY_TOKENS),
                  agent_config=agent_config(settings), index_version=index_version(settings.ingest.output_dir),
                  client=client, arq=arq, tool_slots=asyncio.Semaphore(settings.api.tool_slots))
     logger.info("runtime ready", extra=kv(chunks=len(chunks), model=settings.model, index=rt.index_version,

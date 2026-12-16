@@ -31,8 +31,8 @@
   **Step 3 (H9):** seven more checks fixed (luna's answers were right but worded otherwise), three luna failures
   fixed in the prompt, the tool description and the memory, and gpt-6-luna `high` run: the best quality of all
   candidates, −56 % cost against deepseek, −66 % against the start of Part H; end-to-end p95 15.7 s.
-- **Part I — The final agent on the golden set (current, 2026-12-16):** 75 of 78 answers right
-  (65 before four wrong expectations were fixed), the rule for bare terms that raised it from 67, and what it did to the other suites.
+- **Part I — The final agent on the golden set (current, 2026-12-16):** 73 of 78 answers right in the
+  latest run, 75 in the one before (65 before four wrong expectations were fixed), the rule for bare terms that raised it from 67, and what it did to the other suites.
 - **Appendix — Answer models before RAG (historical, 2026-11-01):** the whole handbook in the prompt and the retired
   golden set.
 
@@ -1992,8 +1992,18 @@ The two runs lost in the robustness tasks: f08 (the same claim twice) 1/3 → 0/
 from noise; f09 3/3 → 2/3, where the agent did ask for the missing amount ("Який розмір допомоги в USD ви хочете вказати
 в заявці?") in words the check does not know.
 
-## I3. Limits
-- The rule was written after reading this set's failures, so 96 % is optimistic for new questions. The 10 held-out terms
+## I3. A second full run
+The check had been fixed on the answers of the run above, so the set was run again: **73 of 78, 94 %**
+(`eval-golden-sv9-gpt-6-luna-x3-run2.json`, $0.028). q11, q15 and q17 passed 9 of 9. Not passed: q23 three times, as before;
+q07 once, a right answer whose "doesn't specify" the check takes for "not found"; q01 once, a right answer in other words
+that also broke off in the middle of a sentence.
+
+The break was a defect of the service: the reasoning counts towards the output limit of 800 tokens, and 6 of 4,112 logged
+replies hit it. The limit is now 2,000. Details, and the three questions asked again with it:
+[docs/evaluation.md](docs/evaluation.md#the-final-agent-on-the-golden-set).
+
+## I4. Limits
+- The rule was written after reading this set's failures, so 94–96 % is optimistic for new questions. The 10 held-out terms
   test the rule, not the whole agent.
 - The four expectations were fixed after reading this run's answers, by the same side that wrote the rule, not by an
   independent person.

@@ -192,7 +192,7 @@ The final agent (`agentic chat`) has these guarantees, and each one is code, not
 
 | Situation | What the code does | Where |
 |---|---|---|
-| a run gets long | limits per question: 8 steps, 60 000 tokens, $0.03, 120 s, the same call at most twice; 30 s per tool call. The stop reason is in the trace (`stop: max_steps …`) and the employee gets **a partial answer**, saying what was checked and what was not | `agentic/agent.py` `LIMITS`, `agents/loop.py` `check_limits`, `partial_answer` |
+| a run gets long | limits per question: 8 steps, 60 000 tokens, $0.03, 120 s, the same call at most twice; 30 s per tool call; 2 000 output tokens per model reply, its reasoning included. The stop reason is in the trace (`stop: max_steps …`) and the employee gets **a partial answer**, saying what was checked and what was not | `agentic/agent.py` `LIMITS`, `agents/loop.py` `check_limits`, `partial_answer` |
 | invalid arguments | Pydantic validation; the error goes back to the model as text (`ERROR: …`), and the model fixes the call or asks | `agents/tools.py` `ARGS` |
 | a required value is missing | a claim without its dates or amount is refused by the schema, and an amount or date that neither the employee nor a tool gave is blocked **before** the person is asked (`NOT DONE: … ask the employee`) | `ClaimArgs` validator, `agentic/agent.py` `_grounded` |
 | timeout, 429, 503 | a safe (read-only) tool is retried 3 times with exponential backoff, jitter and `Retry-After`; then `UNAVAILABLE`, the tool is not called again in this run, and the answer must say so (the critic sends back one that does not). An invoice or a claim is **never** retried | `agents/loop.py` `Retry`, `run_call` |

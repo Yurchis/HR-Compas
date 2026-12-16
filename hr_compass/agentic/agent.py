@@ -65,6 +65,9 @@ LEAF = ("get_employee_profile", "calculate", "days_between", "business_days", "c
         "create_contractor_invoice", "submit_claim")
 SEARCH_TOOLS = ("search_docs", "read_document")
 TOOLS = (*SEARCH_TOOLS, "remember", *LEAF)
+# The output tokens of one model reply. Reasoning counts too: at 800 six of 4,112 replies of gpt-6-luna (high) were cut
+# in the middle of a sentence (finish_reason "length"; the p99 of a reply is 488).
+REPLY_TOKENS = 2000
 LIMITS = {"max_steps": 8, "max_tokens": 60_000, "max_usd": 0.03, "max_seconds": 120, "max_repeats": 2}
 FIXED_K = 4
 # The canary: a random token per process in the system prompt (v7+). It never appears in an answer unless the model

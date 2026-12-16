@@ -2,6 +2,7 @@
 
     python evals/agentic/golden.py [--repeat 3] [--system v9]       calls the model, ~$0.01 a run
     python evals/agentic/golden.py --cases evals/agentic/bare_terms.json      another set in the same format
+    python evals/agentic/golden.py --only q01,q07                             some questions, into a file of their own
     python evals/agentic/golden.py --rescore evals/agentic/results/eval-golden-<tag>.json     a stored run scored again
                                                                    with the current expectations, no model calls
 
@@ -66,12 +67,14 @@ def rescore(path: Path, cases_path: Path) -> None:
     print(f"pass {before} -> {run['passed']} of {run['total']} = {run['pass']:.3f} | {path.name}")
 
 
-async def main(repeat: int, system: str, cases_path: Path) -> None:
+async def main(repeat: int, system: str, cases_path: Path, only: list[str]) -> None:
     load_dotenv(ROOT / ".env")
     c = Container(Settings.load(None))
     args = argparse.Namespace(model=None, system=system, tools=AgentConfig().tools)
     cfg, employees, chunks = _config(c, args), tools.load_employees(), c.chunks_by_id
-    cases = resolve_cases(load_testset(cases_path), chunks)
+    cases = [case for case in resolve_cases(load_testset(cases_path), chunks) if not only or case["id"] in only]
+    if unknown := set(only) - {case["id"] for case in cases}:
+        raise SystemExit(f"no such questions: {sorted(unknown)}")
     documents, every, fx = _documents(c), all_documents(c.chunks), tools.load_fx_rates()
     rows = []
     async with _llm(c, args) as llm:
@@ -93,7 +96,8 @@ async def main(repeat: int, system: str, cases_path: Path) -> None:
     out = {"today": EVAL_TODAY.isoformat(), "model": model, "config": cfg.tag(), "questions": len(cases),
            "runs": repeat, "passed": passed, "total": len(rows), "pass": passed / len(rows),
            "usd": sum(r["usd"] for r in rows), "rows": rows}
-    path = RESULTS / f"eval-{name}-{cfg.tag()}-{model.split('/')[-1]}-x{repeat}.json"
+    some = f"-{'+'.join(only)}" if only else ""
+    path = RESULTS / f"eval-{name}-{cfg.tag()}-{model.split('/')[-1]}{some}-x{repeat}.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"pass {passed}/{len(rows)} = {out['pass']:.3f} | ${out['usd']:.4f} | {path.relative_to(ROOT).as_posix()}")
 
@@ -103,9 +107,10 @@ if __name__ == "__main__":
     ap.add_argument("--repeat", type=int, default=3)
     ap.add_argument("--system", default=AgentConfig().system, help="prompts/agentic/<version>")
     ap.add_argument("--cases", type=Path, default=ROOT / "evals" / "testset.json")
+    ap.add_argument("--only", default="", help="question ids, comma-separated")
     ap.add_argument("--rescore", type=Path, help="a stored result: score its answers again, no model calls")
     a = ap.parse_args()
     if a.rescore:
         rescore(a.rescore, a.cases)
     else:
-        asyncio.run(main(a.repeat, a.system, a.cases))
+        asyncio.run(main(a.repeat, a.system, a.cases, [i for i in a.only.split(",") if i]))

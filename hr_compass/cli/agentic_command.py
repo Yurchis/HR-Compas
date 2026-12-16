@@ -36,7 +36,7 @@ from pathlib import Path
 
 from hr_compass.agentic import acceptance, bench, evaluate
 from hr_compass.agentic import tasks as task_set
-from hr_compass.agentic.agent import Agent, AgentConfig
+from hr_compass.agentic.agent import REPLY_TOKENS, Agent, AgentConfig
 from hr_compass.agentic.memory import DEFAULT_PATH, MemoryStore
 from hr_compass.agentic.search import MIN_SCORE
 from hr_compass.agents import evaluate as agent_tasks
@@ -70,7 +70,7 @@ async def _llm(c: Container, args: argparse.Namespace) -> AsyncIterator[loop.Asy
     if args.model:
         settings = replace(settings, model=settings.resolve_model(args.model))
     async with OpenRouterClient(settings) as client:
-        yield loop.AsyncToolLLM(settings, client, max_tokens=800)
+        yield loop.AsyncToolLLM(settings, client, max_tokens=REPLY_TOKENS)
 
 
 def _documents(c: Container) -> Callable[[dict], list[Document]]:

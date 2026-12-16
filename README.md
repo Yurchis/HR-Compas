@@ -47,14 +47,14 @@ write to HR and wait for working hours.
 **The main metric: the share of questions answered correctly and with a source** (for a question the documents do not
 cover, the right answer is "I could not find this in the documents").
 
-**On the golden set: 75 of 78 answers are right, 96 %** (26 questions × 3 runs, gpt-6-luna, 2026-12-16); the other 3 are
-disputed ([REPORT, part I](REPORT.md#part-i-the-final-agent-on-the-golden-set)).
+**On the golden set: 73 of 78 answers pass the automatic check, 94 %** (26 questions × 3 runs, gpt-6-luna, the latest
+full run, 2026-12-16). What happened to the other 5: [docs/evaluation.md](docs/evaluation.md#the-final-agent-on-the-golden-set).
 
 **All the test questions:**
 
 | Set | Questions | Right runs (× 3) |
 |---|---|---|
-| golden set (`evals/testset.json`) | 26 | 75 / 78 (96 %) |
+| golden set (`evals/testset.json`) | 26 | 73 / 78 (94 %) |
 | bare terms (`evals/agentic/bare_terms.json`) | 10 | 30 / 30 (100 %) |
 | agent tasks: rules, calculations, dates, letters, invoices, claims | 26 | 78 / 78 (100 %) |
 | robustness: failing tools, attacks, conflicting rules | 23 | 65 / 69 (94 %) |
@@ -64,7 +64,7 @@ Time to answer: 4.3 s median, 15.7 s p95. Model cost: $0.40 per 1000 requests
 ([Final result](#final-result)).
 
 Reproduce: `python evals/agentic/golden.py` (~$0.03); the answers are in
-`evals/agentic/results/eval-golden-sv9-gpt-6-luna-x3.json`.
+`evals/agentic/results/eval-golden-sv9-gpt-6-luna-x3-run2.json`.
 
 ## Quick start: `docker compose up`
 
@@ -111,7 +111,7 @@ container starts in seconds. Behind a proxy that inspects TLS, put its root CA i
 | Embeddings and reranker | local (`paraphrase-multilingual-MiniLM-L12-v2`, `ms-marco-MiniLM-L-6-v2`) | free; indexing and search send no text out (the passages found do go to the answer model) |
 | Chunking | by headings, 120 tokens | the best recall, the smallest context |
 | Search | `hybrid+rerank` with access and country filters | recall@5 0.87, MRR 0.75, 0 access leaks |
-| Answers | agentic RAG, prompt v9 | 75 of 78 right on the golden set ([all sets](#how-we-will-know-it-is-useful)) |
+| Answers | agentic RAG, prompt v9 | 73 of 78 right on the golden set ([all sets](#how-we-will-know-it-is-useful)) |
 | Safety | confirmations and access in code, guardrails | 0 actions without the person's yes; none of the 24 test attacks reached its goal: the input rail blocked 19, the agent refused or did not act on the 5 paraphrased ones |
 | Time to answer ¹ | | 4.3 s median, 15.7 s p95 |
 | Cost ¹ | only the answer model is paid | **$0.40 per 1000 requests**, $11.9 a month at 1000 requests a day |
