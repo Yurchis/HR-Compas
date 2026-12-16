@@ -34,6 +34,8 @@ htmlcov/
 logs/
 *.log
 *.log.*
+# the evidence of the alert drill (README, Observability): no question texts, no key
+!evals/observability/alerts-service.log
 dump.rdb
 
 # Temporary

@@ -1,6 +1,6 @@
-# HR Compass: the API, the batch worker and Redis.
+# HR Compass: the web UI, the API, the batch worker and Redis.
 #   cp .env.example .env        (OPENROUTER_API_KEY: the only secret)
-#   docker compose up --build   -> http://127.0.0.1:8000/docs
+#   docker compose up --build   -> the UI at http://127.0.0.1:8080, the API at http://127.0.0.1:8000/docs
 name: hr-compass
 
 services:
@@ -39,6 +39,26 @@ services:
       start_period: 60s
     restart: unless-stopped
 
+  # The web UI: nginx serves the Angular app and proxies /v1 to the api service (one origin, no CORS; the SSE
+  # stream unbuffered). The api port above stays for /docs and scripts.
+  ui:
+    build:
+      context: ./ui
+      additional_contexts:
+        certs: ./docker/certs          # the root CA of a proxy that inspects TLS, for npm (see the Dockerfile)
+    image: hr-compass-ui:latest
+    ports:
+      - "127.0.0.1:8080:8080"        # the host only, like the api
+    depends_on:
+      api:
+        condition: service_started     # nginx resolves "api" when it starts
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
   worker:
     image: hr-compass:latest           # the image the api service builds
     command: ["arq", "hr_compass.api.worker.WorkerSettings"]
@@ -57,7 +77,8 @@ services:
 
   # The alert rules over the last 15 minutes of the api and worker logs, every ALERT_EVERY_S seconds (README,
   # Observability). A fired rule goes to ALERT_WEBHOOK_URL (.env; empty = only this service's log) and exits 1,
-  # which the loop ignores: the next run checks again. No model key, no Redis: it only reads the log files.
+  # which the loop ignores: the next run checks again. It reads the log files and, for the daily budget, the counters in
+  # Redis (without them: the day's log). No model key.
   alerts:
     image: hr-compass:latest
     command:
@@ -69,6 +90,7 @@ services:
         sleep "$${ALERT_EVERY_S:-300}";
         done
     environment:
+      REDIS_URL: redis://redis:6379/0
       ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
       ALERT_EVERY_S: ${ALERT_EVERY_S:-300}
     volumes:

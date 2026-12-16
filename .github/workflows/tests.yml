@@ -1,9 +1,11 @@
-# CI on every push and pull request: two jobs (the Docker image: docker.yml).
+# CI on every push and pull request: three jobs (the Docker images: docker.yml).
 #
 # tests  - ruff + pytest on Python 3.11 and 3.12. No models or API keys: the tests run on fakes and fixture corpora
 #          (plus the checks of the real testset against the committed chunks). Tests that need downloaded models or
 #          the live judge skip themselves. The API tests swap the model through dependency_overrides and Redis for
 #          fakeredis; a few run against a real Redis (the service container below).
+# ui     - the web UI: its API types are regenerated from the API's schemas and must match the committed ones, then
+#          the unit tests (Vitest; fetch is the faked boundary) and the production build.
 # evals  - the real evals on the committed chunks (data/data_clean/chunks.jsonl, anonymised), with thresholds:
 #          1. `eval lint`: every testset case still matches the chunks (quotes found, facts in the sources ...);
 #          2. `eval retrieval --gate`: recall@5 / MRR of vector, bm25, hybrid and hybrid+rerank against
@@ -56,6 +58,40 @@ jobs:
 
       - name: Tests (pytest)
         run: python -m pytest -q
+
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install -e .
+          npm ci --prefix ui --no-audit --no-fund
+
+      - name: The UI's API types match the API's schemas
+        run: |
+          make ui-types PYTHON=python
+          git diff --exit-code ui/src/app/core/api-schema.ts \
+            || { echo "::error::api-schema.ts is stale: run make ui-types and commit it"; exit 1; }
+
+      - name: Tests (Vitest)
+        run: npm test --prefix ui
+
+      - name: Production build
+        run: npm run build --prefix ui
 
   evals:
     runs-on: ubuntu-latest

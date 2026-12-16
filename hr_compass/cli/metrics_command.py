@@ -7,11 +7,14 @@
     docker compose logs --no-log-prefix --since 15m api worker | hr-compass metrics --log - --alerts
 
 The signals and the rules: hr_compass/shared/metrics.py; the thresholds: [alerts] in config/settings.toml.
+The day's spend per employee comes from the budget counters in Redis (REDIS_URL); when it is not set, does not answer
+or has no counter of the log's day (an old log replayed), from all the log lines of that day.
 """
 
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import logging
 import os
@@ -20,9 +23,13 @@ from contextlib import ExitStack
 from pathlib import Path
 
 import httpx
+from redis.asyncio import Redis
+from redis.asyncio.retry import Retry
+from redis.backoff import NoBackoff
+from redis.exceptions import RedisError
 
 from hr_compass.cli.container import Container
-from hr_compass.shared import metrics
+from hr_compass.shared import metrics, spend
 from hr_compass.shared.logging import kv
 
 logger = logging.getLogger(__name__)
@@ -42,6 +49,27 @@ def notify(text: str, url: str, client: httpx.Client | None = None) -> bool:
         return False
 
 
+def spent_in_redis(day: str) -> dict[str, float]:
+    """The budget counters of that day; {} when there are none or Redis cannot be read (the log is used instead)."""
+    url = os.environ.get("REDIS_URL", "").strip()
+    if not url:
+        return {}
+
+    async def read() -> dict[str, float]:
+        redis = Redis.from_url(url, decode_responses=True, socket_connect_timeout=2, socket_timeout=2,
+                               retry=Retry(NoBackoff(), 0))
+        try:
+            return await spend.spent_on(redis, day)
+        finally:
+            await redis.aclose()
+
+    try:
+        return asyncio.run(read())
+    except (RedisError, OSError) as exc:
+        logger.warning("the budget counters are not readable, using the log", extra=kv(error=type(exc).__name__))
+        return {}
+
+
 def metrics_command(c: Container, args: argparse.Namespace) -> int:
     paths = args.log or [c.settings.logging.dir / name for name in SOURCES]
     with ExitStack() as stack:
@@ -52,7 +80,8 @@ def metrics_command(c: Container, args: argparse.Namespace) -> int:
         print(f"no JSON log lines in {', '.join(map(str, paths))}", file=sys.stderr)
         return 2
     window = metrics.last(records, args.window or c.settings.alerts.window_min)
-    s = metrics.signals(window, c.settings.api.daily_budget_usd)
+    spent = spent_in_redis(metrics.day(records)) or metrics.spent_in_log(records)
+    s = metrics.signals(window, c.settings.api.daily_budget_usd, spent)
     fired = metrics.evaluate(s, c.settings.alerts) if args.alerts else []
     if args.json:
         print(json.dumps({"signals": s, "alerts": fired}, ensure_ascii=False, indent=2, default=str))

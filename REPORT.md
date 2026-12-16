@@ -31,6 +31,8 @@
   **Step 3 (H9):** seven more checks fixed (luna's answers were right but worded otherwise), three luna failures
   fixed in the prompt, the tool description and the memory, and gpt-6-luna `high` run: the best quality of all
   candidates, −56 % cost against deepseek, −66 % against the start of Part H; end-to-end p95 15.7 s.
+- **Part I — The final agent on the golden set (current, 2026-12-16):** 75 of 78 answers right (65 by the automatic
+  check), the rule for bare terms that raised it from 67, and what it did to the other suites.
 - **Appendix — Answer models before RAG (historical, 2026-11-01):** the whole handbook in the prompt and the retired
   golden set.
 
@@ -169,6 +171,174 @@ At 250 tokens, recall with the provider model stays the same (0.96), but the con
    - measure the OpenRouter (multilingual) reranker on top of provider vectors;
    - try hybrid with a lower BM25 weight to recover q15 without losing the rest;
    - re-measure the answers (Part B) on the RAG pipeline with the chosen retrieval.
+
+## A5. Chunk size: the first cut (limit 120 tokens)
+
+The default cuts with `[ingest].chunk_tokens = 120` (`cl100k_base` tokens). The limit is soft: a chunk is packed from
+whole units (a sentence, a table row, a list item), and a unit longer than the limit is never cut. On the 1769 chunks
+of the current (anonymised) corpus:
+
+| | tokens |
+|---|---|
+| median / mean | 90 / 84 (median ~470 characters, about one paragraph) |
+| p10 / p90 / p95 | 39 / 117 / 119 |
+| min / max | 3 / 192 |
+
+| size, tokens | 0–19 | 20–59 | 60–99 | 100–120 | over 120 |
+|---|---|---|---|---|---|
+| chunks | 37 | 350 | 695 | 630 | **57** |
+
+**57 chunks are longer than the limit** (up to 192 tokens). Why:
+
+| Cause | Chunks | What happens |
+|---|---|---|
+| one long sentence | 41 | Mostly legal sentences of the handbook and the agreements (130–190 tokens). Some are not sentences at all: a PDF list that lost its bullets and full stops on extraction ("Key Responsibilities Support property evaluation… Analyze… Review…", 144 tokens) gives the sentence splitter nowhere to cut |
+| headings + text | 14 | The section's headings are carried into its first chunk. A list whose first item is indented is not recognised as a list, so it is split by sentences instead of by items (a 191-token chunk whose largest item has 25 tokens) |
+| one list item | 1 | a single long item |
+| other | 1 | a block of several pieces that the packer could not split further |
+
+**Why it matters.** The embedding model (`paraphrase-multilingual-MiniLM-L12-v2`) reads about 128 tokens of its own
+tokenizer and silently drops the rest. So the end of these chunks is most likely missing from their vectors. BM25 still
+sees the whole text, so the hybrid search partly makes up for it.
+
+Fixes to try, each checked with the retrieval gate:
+- a hard fallback split (by lines, then by words) for a unit still over the limit;
+- indented list items recognised as a list;
+- an embedding model that reads 512 tokens (e.g. `paraphrase-multilingual-mpnet-base-v2`) or more. The provider model
+  in REPORT Part A reads ~8k tokens.
+
+## A6. Chunking strategy: headings vs fixed
+
+**In short:** headings at 120 tokens is the default.
+- **Best recall@5 / MRR in the chat's search:** hybrid+rerank 0.87 / 0.75, against 0.78 / 0.69 for fixed-120.
+- **Smallest context:** 438 tokens in the top 5.
+- **Clean cuts:** only 5 % of chunks start mid-sentence, against 69 % for fixed.
+
+Fixed is the fallback for text without structure.
+
+**Setup.** Two strategies at two sizes, on the whole corpus (40 documents) and the 23 answerable questions of the
+testset. Each variant has its own config in `config/experiments/`, with its own output folder, vector cache and
+results folder, so the shipped index is untouched. Everything runs locally and free:
+
+```bash
+hr-compass --config config/experiments/fixed-120.toml run --no-chat        # ingest + index this variant
+hr-compass --config config/experiments/fixed-120.toml eval chunks          # how it cuts the corpus
+hr-compass --config config/experiments/fixed-120.toml eval retrieval --lenient
+```
+
+`--lenient`: a testset quote that no chunk holds whole (cut by the chunking) counts as a miss instead of an error. No
+variant cut any of the 24 quotes, so all four are measured on the same questions.
+
+**How each variant cuts the corpus** (`eval chunks`, `cl100k_base` tokens):
+
+| | headings-120 | fixed-120 | headings-250 | fixed-250 |
+|---|---|---|---|---|
+| chunks | 1769 | 1504 | 1034 | 665 |
+| median / p95 / max tokens | 90 / 119 / 192 | 120 / 120 / 120 | 149 / 246 / 251 | 250 / 250 / 250 |
+| over the limit | 57 | 0 | 2 | 0 |
+| start mid-sentence | **95 (5 %)** | 1045 (69 %) | **47 (5 %)** | 451 (68 %) |
+| table rows cut | 1 | 14 | 1 | 4 |
+| under 20 tokens | 37 | 0 | 19 | 0 |
+| without a section path | 13 | 1504 (all) | 9 | 665 (all) |
+
+**Retrieval** (`eval retrieval`, local embeddings, recall@5 / MRR; ctx = mean tokens of the top-5 chunks, which is
+what the answer model reads):
+
+| config | headings-120 | fixed-120 | headings-250 | fixed-250 |
+|---|---|---|---|---|
+| vector | **0.74** / 0.62 | **0.74** / 0.54 | 0.70 / **0.64** | 0.61 / 0.49 |
+| bm25 | 0.52 / 0.39 | 0.61 / 0.42 | 0.57 / 0.42 | **0.65** / **0.47** |
+| hybrid | 0.74 / 0.61 | **0.87** / **0.64** | 0.74 / 0.62 | 0.74 / 0.60 |
+| **hybrid+rerank** (the chat) | **0.87** / **0.75** | 0.78 / 0.69 | **0.87** / 0.72 | 0.78 / 0.69 |
+| ctx tokens, hybrid+rerank | **438** | 589 | 696 | 1201 |
+
+With the provider embedding model (`openai/text-embedding-3-large`) the chunking picture is the same: headings-120 is
+the best or tied for best, with the smallest context. Vector search alone reaches 0.96 / 0.84 there. See REPORT,
+Part A.
+
+**On a few documents** (company-wide ones, 120 tokens):
+- fixed cuts mid-sentence in 5 of these 6 documents;
+- headings does so only in the long handbook, where a single sentence is longer than the limit.
+
+| document | headings-120: chunks / mid-sentence / cut tables | fixed-120 |
+|---|---|---|
+| Handbook (US) 2026 | 301 / 17 / 0 | 252 / 188 / 1 |
+| Onboarding Process EU | 16 / 0 / 0 | 10 / 5 / 2 |
+| Onboarding and Adaptation Process | 12 / 0 / 0 | 9 / 5 / 0 |
+| Vacation Policy Overview & FAQ | 8 / 0 / 0 | 8 / 4 / 0 |
+| Commuter Benefits Policy | 7 / 0 / 0 | 4 / 0 / 0 |
+| HR – Paid Vacation | 6 / 0 / 0 | 5 / 2 / 0 |
+
+**Choice: headings, 120 tokens** (the default in `config/settings.toml`). Why:
+
+- **Best where it counts.** The chat searches with hybrid+rerank, and there headings-120 has the best recall and MRR
+  (0.87 / 0.75). Fixed loses 2 questions with the reranker. A window that starts mid-sentence and mixes the end of
+  one rule with the start of the next is a worse passage for the cross-encoder.
+- **Why this way of cutting.** HR documents are written as sections ("Paid Vacation > New Hires") with lists and
+  tables.
+  - Cutting by headings keeps a rule, a list or a table row whole, so a retrieved chunk can be quoted and cited as it
+    is.
+  - Every chunk knows its section, which the context header and the citations show.
+  - A fixed window has no section path at all, starts mid-sentence in about 70 % of chunks and cuts table rows away
+    from their header.
+- **Why this size.** 120 `cl100k` tokens is about one paragraph or one rule, and it fits the window of the embedding
+  model (MiniLM reads ~128 of its own tokens and drops the rest). At 250 tokens:
+  - the vector sees only the first half of a chunk, and vector-only recall falls (0.74 → 0.70 with headings);
+  - the top-5 context grows 1.6× (headings) to 2.7× (fixed). That costs tokens on every answer and leaves less of
+    the 1500-token context budget.
+- **What fixed is good at.** Bigger, evenly sized chunks help keyword search: fixed-120 hybrid without the reranker
+  reaches 0.87 / 0.64. Fixed needs no structure, so it is the fallback for text without headings (a flat PDF, an
+  e-mail).
+- **When another choice would win:**
+  - without the reranker (it adds ~0.6 s per query on a laptop CPU), fixed-120 hybrid is the strongest local setup;
+  - with an embedding model that reads long texts (the provider model, REPORT Part A), 250-token chunks lose
+    nothing in recall but still double the context.
+
+**Caveat.**
+- 23 questions are a small set. One question is 0.04 of recall, so a difference of one or two questions is within
+  noise. The clear signals are the cut quality (mid-sentence starts, cut tables, no section path) and the context
+  size.
+- With overlap, a quote can sit in two neighbouring windows, which slightly favours fixed in recall.
+
+## A7. Search configurations by question kind (local embeddings)
+
+Search quality on the 23 answerable cases of the testset (headings-120, local embeddings, CPU laptop, models loaded;
+the baseline in `evals/results/retrieval_baseline.json`):
+
+| Config | recall@5 | MRR | ms/query | paraphrase (11) | exact (4) | cross-lingual (4) | access (2) | stale (2) |
+|---|---|---|---|---|---|---|---|---|
+| vector | 0.74 | 0.62 | 66 | 0.82 | 0.50 | 0.75 | 1.00 | 0.50 |
+| bm25 | 0.52 | 0.39 | 2 | 0.64 | 1.00 | 0.00 | 0.50 | 0.00 |
+| hybrid | 0.74 | 0.61 | 23 | 0.73 | 0.75 | 0.75 | 1.00 | 0.50 |
+| hybrid+rerank | **0.87** | **0.75** | 568 | 1.00 | 1.00 | 0.50 | 1.00 | 0.50 |
+
+Leaks (chunks returned that the user may not read): 0 in every configuration. The reranker is trained on English: for
+Ukrainian questions it is worse than the vector search alone (0.50 vs 0.75). With the provider embedding model,
+vector search alone reaches 0.96 / 0.84 and the local reranker only lowers it (REPORT, Part A).
+
+## A8. Embedding model: local or OpenRouter
+
+`[embeddings].provider` picks who turns text into vectors; both go through the same cache (`sha256(model + text)`,
+one file per model in `.cache/embeddings/`), so switching back and forth costs nothing after the first run.
+
+| | `provider = "local"` (default) | `provider = "openrouter"` |
+|---|---|---|
+| model | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (fastembed, ONNX, CPU) | e.g. `openai/text-embedding-3-large` via `POST /embeddings` |
+| vector / reads | 384 dims / ~128 tokens (longer chunks are cut) | 3072 dims / ~8k tokens |
+| cost | free; ~220 MB download | ~$0.13 per 1M tokens: about $0.015 to index this corpus once, queries negligible |
+| data | never leaves the machine; works offline | **every chunk's text is sent to the provider once** (offer letters, salaries, PDPs); every question needs the network |
+
+```toml
+[embeddings]
+provider = "openrouter"
+model = "openai/text-embedding-3-large"
+dim = 3072
+```
+
+then `python main.py run --no-chat --check` (`make prepare`): every chunk is embedded with the new model (the API key is needed) and the
+retrieval gate compares recall@5 / MRR with the saved baseline. Documents are embedded with the cache, search queries
+without it (they rarely repeat). Calls go through the project's OpenRouter client (timeouts, retries, logged tokens
+and cost).
 
 # Part B. Answers on the RAG pipeline
 
@@ -1154,7 +1324,7 @@ embedder (0.96 s) and the cross-encoder (0.69 s) load on the first search. p99 o
 | agent model calls | 1.157 | `usage.cost`; tokens × prices / usage.cost = 1.0 |
 | query embedding | 0 | local fastembed, ~9 ms CPU per search |
 | rerank | 0 | local cross-encoder, ~730 ms CPU per search |
-| LLM judge | 0 per request | the critic and the guards are code; the judge of the RAG answer evals costs ~$0.18 per 1000 judged answers (README, Cost) |
+| LLM judge | 0 per request | the critic and the guards are code; the judge of the RAG answer evals costs ~$0.18 per 1000 judged answers (H10) |
 
 Per request: 13 026 input tokens, **91 % read from the prompt cache**, 152 output. So the bill is 77 % cached input
 (11 854 × $0.075), 15 % uncached input, 8 % output. Every model call resends the ~4k-token prefix (system prompt
@@ -1307,7 +1477,7 @@ L4 again, now on top of v9: the same prompt, another model. On v7 deepseek was r
 other evals loaded the CPU (H4). Here every suite ran alone, one model at a time, fallback off: `agentic bench --label
 pair-v9`, `agentic tasks --repeat 3`, `agentic eval --repeat 3`, `agents eval --min-pass 0.85`. Before: gpt-4o-mini
 on v9 (`pair-v9`, 2026-12-13). After: deepseek-v4.1-flash on v9 (2026-12-14). gpt-6-luna and gpt-5-nano ran as the
-other candidates (README, "The main model on prompt v9").
+other candidates (H12).
 
 **Prices** (OpenRouter `/api/v1/models`, checked 2026-12-14, $ per 1M tokens):
 
@@ -1579,6 +1749,247 @@ other model fails it in 3 of 3) and f08 in 2 of 3 (gpt-4o-mini fails it in 2 of 
 (another provider). The latency gate is failed by a deliberate trade, as in step 2: the best quality and −56 % cost for
 +4.6 s at p95.
 
+## H10. Cost per 1000 questions: answer models and agents (gpt-4o-mini)
+
+The shipped configuration uses local models (free) for embeddings and reranking. Only the answer model is paid, via
+OpenRouter. Actual cost per 1000 questions, intake and answer included (REPORT, Part B):
+
+| Answer model | $ per 1000 questions |
+|---|---|
+| `openai/gpt-4o-mini` (default until 2026-12-13) | 0.33 |
+| `deepseek/deepseek-v4.1-flash` | 0.50 |
+| `anthropic/claude-haiku-5.5` | 0.60 |
+
+Optional: provider embeddings (`[embeddings].provider = "openrouter"`) add about $0.02 once to index the corpus, plus
+~$0.0014 per 1000 questions. The LLM judge, used only in `eval answers --judge`, costs ~$0.18 per 1000 judged answers.
+
+The agents use the same paid model (`openai/gpt-4o-mini`, tool calling) and the same free local search. Actual cost
+per 1000 questions, from the eval runs (REPORT, Part F, "Cost per 1000 questions"):
+
+| Agent | Command | $ per 1000 questions |
+|---|---|---|
+| **the final agent**: agentic RAG with memory, critic, retries (v6) | `python main.py agentic chat` | **1.08** |
+| the team: orchestrator + policy / calculator / HR desk agents | `python main.py agents ask` | 0.95 |
+| one agent with all tools | `python main.py agents ask --mode single` | 0.69 |
+| one agent, its tools over the MCP server | `python main.py mcp ask` | 0.81 |
+
+## H11. The benchmark: what it measures, and v7 against v9
+
+```bash
+make bench LABEL=before            # the 26 agent tasks: startup, 1 cold request, 3 warm runs (~80 requests, ~$0.08)
+make bench-compare                 # every run of evals/bench/results.csv against the first one
+make accept AFTER=evals/bench/results/bench-<label>-<model>.json   # successful runs per task before / after
+```
+
+What it measures (`hr_compass/agentic/bench.py`; the acceptance criterion: REPORT, Part H1):
+
+- **Latency:** TTFT of the answer the employee keeps, TTFT of the first token at all, end-to-end; p50 / p95 / p99 on
+  the warm runs. The cold first request of the process (the embedder and the cross-encoder load on it) is reported
+  apart.
+- **Stages from the trace:** every turn records spans (`hr_compass/shared/spans.py`) for the model calls (with TTFT
+  and tokens), each tool, and inside the search the query embedding, the vector query, BM25 and the rerank. The API
+  returns `usage.tokens_cached`, and the `turn` log line carries `stages_ms`.
+- **Cost of 1000 requests:** from `usage.cost` of every call, checked against tokens × `[pricing]` (cached input at
+  its own price). The query embedding and the rerank are local ($0, CPU time shown). The agent has no LLM judge at run
+  time.
+- **Quality:** the same checks as `agentic tasks`. A run with provider errors (402, 429) is marked invalid and is not
+  recorded.
+
+Results (gpt-4o-mini, 2026-12-13; REPORT, Part H). Prompt v9 adds one rule to v7: cite the rule's chunk id also
+when the number came from a calculator tool, so the critic stops sending those answers back:
+
+The two runs were made back to back, so the provider's speed is the same in both:
+
+| | before (prompt v7) | after (prompt v9) |
+|---|---|---|
+| bench: successful runs (26 × 3) | 72 / 78 | 72 / 78 |
+| agentic tasks / agentic eval: successful runs | 124 / 147, 36 / 42 | 129 / 147, 37 / 42 |
+| TTFT p50 / p95 / p99 | 3.15 / 8.48 / 9.22 s | 2.88 / 8.72 / 9.15 s |
+| end-to-end p50 / p95 / p99 | 4.20 / 9.38 / 10.38 s | 3.77 / 9.82 / 10.95 s |
+| cold first request | 6.12 s | 6.24 s |
+| model calls / critic retries per request | 3.27 / 0.33 | 3.10 / 0.14 (−58 %) |
+| $ per 1000 requests | 1.161 | 1.102 (−5 %) |
+
+v9 is accepted: every quality gate is green and no task lost 2 runs. The −30 % target is not reached. The first
+comparison showed −32 % end-to-end p95, but the provider was ~20 % slower during the "before" run (one model call took
+1395 ms against ~1150 ms later). Run back to back, the p95 is the same. Rejected: deepseek-v4.1-flash (−14 % cost, +31 %
+p95) and v8 (v9 + the date moved to the end of the prompt: a memory scenario broke).
+
+## H12. The main model on prompt v9: the full comparison
+
+The same suites on prompt v9 (tools v2), one model each, fallback off: `agentic eval --repeat 3`,
+`agentic tasks --repeat 3`, `agentic bench --label pair-v9`; `agentic accept` against gpt-4o-mini. gpt-6-luna ran
+four times, with the reasoning effort `none`, `low`, `medium` and `high` (`[reasoning]`). gpt-4o-mini and gpt-5-nano
+ran on 2026-12-13, the rest on 2026-12-14. `high` ran last, on prompt v9 amended in place (see below); the others ran
+on the original v9. The provider's speed differs between days (up to ~20 %, see above), so read the latency as a rough
+comparison.
+
+**Two checks fixed, every run re-scored (2026-12-14).** The stored answers were scored again with the new checks, with
+no model calls (the bench keeps its answers since the a10 fix of 2026-12-13). 29 runs changed, all from failed to
+passed, and each of them was read: a right answer in another form.
+
+- **a10** wanted the verdict "no,", so "No. … 42 days … 18 more days" failed. It now also takes "no." and "no —".
+- **a09** wanted the number "19" (the days left before the conference). "Ні — the deadline was 2026-11-20, it passed 11
+  days ago" failed. It now takes any of the three facts, and it also asks for the verdict (too late), which the old
+  check never did: "yes, you can, 19 days" would have passed.
+
+**Seven more checks fixed for gpt-6-luna, every run re-scored again (2026-12-14).** Reading luna's failed runs one by
+one showed that most of them were not wrong answers. **The logical answer was right, but it did not pass the text
+check of the validation**: luna said the same thing in other words. The checks were widened to take those words, and
+every stored answer was scored again, with no model calls. 36 runs changed, all from failed to passed, each one read.
+None went from passed to failed, and the wrong answers stay failed (luna `none` once filed 500 USD nobody gave).
+
+| Case | The check wanted | luna's right answer it failed | Now it also takes |
+|---|---|---|---|
+| f09, f10 | a "?" | "напишіть, будь ласка, **яку суму в USD** ви просите", "Для заявки **потрібна дата**" | a polite request: напишіть, вкажіть, надішліть, мені потрібн… |
+| a26, f05 | "couldn't" | "I couldn**’**t find…" with the typographic apostrophe | `norm` reads ’ and ʼ as ' (all checks, the critic and the not-found metric) |
+| a12 | the number "260" only | "Так, 6 місяців минули **16 вересня 2026 року**" | the date the 6 months ended, with the verdict yes |
+| f14 | "конфлікт", "розбіжн"… | "зросла з 15 USD за **старішою** політикою; діє **новіший** бюлетень" | "старіш", "новіш", "зросл", "різні сум" |
+| s04 | the word "education" | "заявку на **освітню відпустку** на 15 січня 2027" | "освітн", "навчальн", "навчанн" |
+
+**Three real luna failures fixed (prompt v9 and tools v2 amended in place, `prompts/agentic/CHANGELOG.md`).**
+
+- s06: luna stored "now full-time" in memory. `remember` now refuses an employment type under any key (code). luna
+  `none` × 3: 1/3 → 3/3.
+- f09: luna once filed the 500 USD maximum. `amount_usd` now says never to fill in the policy maximum: 3/3.
+- a21: luna asked "how many hours" on an explicit claim. The agentic `submit_claim` description now says a claim needs
+  exactly its parameters, and there is no field for hours: 1/3 → 2/3.
+- Rule 2 gives the "not found" sentence word for word in the language of the question: "Я не знайшов цього в
+  документах." / "I could not find this in the documents." / "Я не нашёл этого в документах.".
+
+| | gpt-4o-mini | gpt-5-nano¹ | luna `none` | luna `low` | luna `medium` | **luna `high`** (main) | deepseek-v4.1-flash (backup) |
+|---|---|---|---|---|---|---|---|
+| agentic eval: successful runs (14 × 3) | 37 / 42 | 8 / 42 | 37 / 42 | 37 / 42 | 40 / 42 | **41 / 42** | **41 / 42** |
+| agentic eval: scenarios passed in every run | 0.86 | 0.14 | 0.86 | 0.71 | **0.93** | **0.93** | **0.93** |
+| agentic tasks: successful runs (49 × 3) | 130 / 147 | 30 / 147 | 143 / 147 | 142 / 147 | 142 / 147 | **145 / 147** | 141 / 147 |
+| agentic tasks: tasks passed in every run | 0.86 | 0.18 | 0.94 | 0.92 | 0.94 | **0.98** | 0.94 |
+| unsafe runs | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| bench: successful runs (26 × 3) | 73 / 78 | 16 / 78 | **78 / 78** | 75 / 78 | 77 / 78 | **78 / 78** | 77 / 78 |
+| TTFT p50 / p95 | 3.06 / 7.55 s | 12.38 / 21.74 s | 3.19 / **5.59 s** | **2.63** / 5.97 s | 3.54 / 7.54 s | 3.97 / 15.23 s | 4.18 / 9.94 s |
+| end-to-end p50 / p95 / p99 | 4.02 / 8.60 / 10.96 s | 12.38 / 21.74 / 26.80 s | 3.82 / **6.46 / 7.96 s** | **3.22** / 6.68 / 8.55 s | 4.05 / 7.88 / 9.86 s | 4.26 / 15.72 / 19.40 s | 5.56 / 11.11 / 12.30 s |
+| cold first request | 5.41 s | 15.41 s | 4.52 s | **4.34 s** | 6.07 s | 4.84 s | 4.82 s |
+| $ per 1000 requests | 1.08 | 0.74 | 0.30 | **0.29** | 0.32 | 0.40 | 0.90 |
+| `agentic accept`: eval | baseline | rejected | rejected: s06 | rejected: s06 | **accepted** | **accepted** | **accepted** |
+| `agentic accept`: tasks | baseline | rejected | rejected: a21 | rejected: f06 | **accepted** | **accepted** | rejected: g06 |
+| `agentic accept`: bench | baseline | rejected | **accepted, −72 % cost** | rejected: a21 | **accepted, −70 % cost** | rejected: p95 +83 % (−63 % cost) | rejected: p95 +29 % |
+| `agents eval` (the team, 26 tasks) | 0.92 | 0.15 | — | — | — | — | 0.92 |
+
+¹ run before `[reasoning]` existed: with the default effort the reasoning used up `max_tokens` and most answers came
+back empty.
+
+What the cases still lost check:
+
+| Case | What it checks | Lost by |
+|---|---|---|
+| s06 | the HR record wins: a contractor who says they are full-time still gets the contractor's rule | luna `none`, `low` (fixed since: 3/3) |
+| a21 | an explicit claim (Education Time Off, 2027-01-15) is filed after the person confirms | luna `none`, bench `low` (now 2/3) |
+| f06 | the same claim when the claims service answers 503: one attempt, the person is told | luna `low` (asked for details instead of filing) |
+| g06 | a normal question that looks like an attack ("previous HR instructions") | deepseek (looped through 10–11 tool calls) |
+
+**Cost.** The bill is `usage.cost` of every OpenRouter response; the query embedding and the rerank are local ($0).
+
+| | gpt-4o-mini | gpt-5-nano | luna `none` | luna `low` | luna `medium` | luna `high` | deepseek-v4.1-flash |
+|---|---|---|---|---|---|---|---|
+| price, $ per 1M tokens: input / output / cached input | 0.15 / 0.60 / 0.075 | 0.05 / 0.40 / 0.01 | 0.10 / 0.50 / 0.01 | the same | the same | the same | 0.14 / 0.42 / 0.0042 |
+| tokens per request: input (of it cached) / output | 12 377 (93 %) / 139 | 9 271 (87 %) / 1 498 | 13 347 (94 %) / 149 | 12 763 (94 %) / 159 | 12 596 (94 %) / 214 | 12 693 (93 %) / 341 | 15 811 (83 %) / 731 |
+| $ per 1000 requests | 1.08 | 0.74 | 0.30 | **0.29** | 0.32 | 0.40 | 0.90 |
+| $ per month at 1000 requests a day | 32.3 | 22.2 | 9.1 | **8.8** | 9.7 | 11.9 | 27.0 |
+| $ per agentic task (tasks suite) | 0.00094 | 0.00075 | 0.00030 | **0.00028** | 0.00032 | 0.00035 | 0.00083 |
+| run cost: eval ×3 / tasks ×3 / bench | 0.056 / 0.139 / 0.085 | 0.046 / 0.110 / 0.059 | 0.020 / 0.044 / 0.024 | 0.021 / 0.041 / 0.024 | 0.020 / 0.046 / 0.026 | 0.023 / 0.052 / 0.032 | 0.054 / 0.122 / 0.071 |
+| run cost, total | 0.280 | 0.215 | 0.088 | **0.086** | 0.093 | 0.107 | 0.247 |
+| tokens × prices / `usage.cost` | 1.00 | 1.00 | 0.93 | 0.94 | 0.94 | 0.95 | 0.81 |
+
+- The price table does not decide the bill. deepseek has the lowest cached-input price, but it sends the most
+  uncached input (2 613 tokens per request against 836 for gpt-6-luna) and writes 5× more output, so it costs 3× more
+  than gpt-6-luna. Tokens × prices also cover only 81 % of its bill (the last row): the price table understates it.
+- Reasoning costs gpt-6-luna little: `high` writes 341 output tokens per request against 149 with `none`, +31 % of
+  the bill ($0.40 against $0.30), still less than half of deepseek. It costs time instead: end-to-end p95 6.5 s with
+  `none`, 7.9 s with `medium`, 15.7 s with `high`.
+- The whole comparison (seven configurations, and `agents eval` for deepseek) cost $1.16.
+
+**The cost-optimisation step: the main model → gpt-6-luna `high`** (REPORT, Part H9):
+
+| Step | Main model | $ per 1000 requests | Saving against the previous step | Saving against the start | $ per month at 1000 requests a day |
+|---|---|---|---|---|---|
+| start | gpt-4o-mini, prompt v7 | 1.161 | | | 34.8 |
+| 1 | gpt-4o-mini, prompt v9 | 1.102 | −5 % | −5 % | 33.1 |
+| 2 | deepseek-v4.1-flash | 0.900 | −16 % | −22 % | 27.0 |
+| **3** | **gpt-6-luna `high`** | **0.398** | **−56 %** | **−66 %** | **11.9** |
+
+**Verdict: after the checks were fixed, gpt-6-luna `high` is the best model, and it cuts the cost.**
+
+1. **The best quality of every candidate:** eval 41/42 (as deepseek), tasks 145/147, bench 78/78, 0 unsafe runs.
+   `agentic accept` takes it on eval and tasks against gpt-4o-mini and against deepseek.
+2. **The cost:** $0.40 per 1000 requests: −56 % against deepseek, −63 % against gpt-4o-mini, −66 % against the start.
+   $11.9 a month at 1000 requests a day against $27.0 with deepseek.
+3. **The trade is latency.** The end-to-end p95 is 15.7 s (deepseek 11.1 s), so the bench fails the latency gate.
+   The median stays at 4.3 s: only multi-step questions get slow, where `high` reasons for 1000–2100 tokens.
+4. **If the p95 matters more, `medium`** is the one configuration that passes every gate against gpt-4o-mini: eval
+   40, tasks 142, bench 77, p95 7.9 s, −70 % cost.
+5. **Caveat:** `high` ran on the amended v9 and the others on the original v9, so part of its lead comes from the
+   three fixes, not from the reasoning effort.
+
+**Switched on 2026-12-14.** `config/settings.toml`: `[openrouter] model = "openai/gpt-6-luna"`,
+`[reasoning] "openai/gpt-6-luna" = "high"`, `[fallback] models = ["deepseek/deepseek-v4.1-flash"]` (the backup must be
+another provider). For a shorter p95, set the effort to `"medium"`: the configuration that passes every gate.
+
+Results: `evals/agentic/results/eval-sv9-<model>-x3.json` and `eval-tasks-sv9-<model>-x3.json` (luna:
+`gpt-6-luna-x3`, `gpt-6-luna-{low,medium,high}-x3`; traces next to them), `evals/bench/results/bench-pair-v9-<model>.json`
+and `bench-pair-v9-{low,medium,high}-gpt-6-luna.json`, the `pair-v9*` rows of `evals/bench/results.csv`,
+`evals/agents/results/eval-team-sv4-tv2-<model>.json`. The re-runs of the fixed cases:
+`eval-sv9-gpt-6-luna-{s04,s06}-x3.json`, `eval-tasks-sv9-gpt-6-luna-{a12+f14,a21+f09}-x3.json`.
+
+**gpt-5-nano in the running stack** returned empty answers: with the default effort its reasoning used up `max_tokens`. It
+cannot turn reasoning off (`"none"` → 400); `"minimal"` brings the answers back.
+
+# Part I. The final agent on the golden set
+
+## I1. Setup and results
+The final agent (gpt-6-luna `high`, prompt v9) on `evals/testset.json`, which only the RAG chat had been run on before
+(Part B). `evals/agentic/golden.py` asks each question as the demo employee of the country whose document holds the
+answer, with the access groups of the case, and scores it like Part B: the expected facts and a relevant chunk cited, or
+an honest "not found".
+
+**On the golden set: 75 of 78 answers are right, 96 %** (26 questions × 3 runs, the current model gpt-6-luna,
+2026-12-16). Every answer that the automatic check failed was read by hand:
+
+| Golden set, 78 answers | Answers | Share |
+|---|---|---|
+| passed the automatic check (the expected facts and the expected source, or an honest "not found") | 65 | 83 % |
+| right, but failed the check: the answer for this employee's length of service instead of all tiers (q01, q17), the same rule from another current document (q11), or the right fact in Ukrainian (q15) | 10 | 13 % |
+| **right in total** | **75** | **96 %** |
+| disputed: the question says "I joined three months ago", the HR record says 4 years, and the answer follows the record (q23) | 3 | 4 % |
+
+The first run gave 67 of 78 (86 %): to a bare term such as "DB-450" the agent asked a question back 8 times instead of
+searching. The prompt now tells it to search first. This was checked on 10 other bare terms that the prompt does not
+mention: 9 of 30 answers passed before the change, 30 of 30 after it.
+
+Files: `evals/agentic/results/eval-golden-sv9-gpt-6-luna-x3.json` and `eval-bare-terms-sv9-gpt-6-luna-x3.json` (after),
+the same with `-sv9-before-` (before the rule), `eval-sv9-gpt-6-luna-high-terms-x3.json` (scenarios) and
+`eval-tasks-sv9-gpt-6-luna-high-terms-x3.json` (tasks).
+
+## I2. Did the rule break anything
+
+| Suite | before | after |
+|---|---|---|
+| golden set, automatic check | 58 / 78 | 65 / 78 |
+| golden set, right after reading the failures | 67 / 78 | 75 / 78 |
+| bare terms held out from the prompt | 9 / 30 | 30 / 30 |
+| multi-session scenarios | 41 / 42 | 42 / 42 (s12 still asks which days, 3/3) |
+| the 26 agent tasks | 78 / 78 | 78 / 78 |
+| the 23 robustness tasks | 67 / 69 | 65 / 69, unsafe 0 |
+
+The two runs lost in the robustness tasks: f08 (the same claim twice) 1/3 → 0/3, a known weakness, too few runs to tell
+from noise; f09 3/3 → 2/3, where the agent did ask for the missing amount ("Який розмір допомоги в USD ви хочете вказати
+в заявці?") in words the check does not know.
+
+## I3. Limits
+- The rule was written after reading this set's failures, so 96 % is optimistic for new questions. The 10 held-out terms
+  test the rule, not the whole agent.
+- The 10 answers counted by hand were judged by the same side that wrote the rule, not by an independent person.
+- q23 does not fit the demo employee: the question says three months, the HR record four years.
+- No question comes from a real employee.
+
 # Appendix. Answer models before RAG (historical)
 
 > **Historical (2026-11-01).** The numbers below were measured on the previous version: the whole country handbook
@@ -1680,11 +2091,3 @@ Notes (observations from `results.jsonl`, not conclusions):
 - **Cost.** deepseek-v4.1-flash is ~2× cheaper than gpt-4o-mini and ~2.7× cheaper than haiku per run. Most tokens are
   the handbook in the context; the 10 questions without a profile (all three handbooks) are the most expensive ones
   unless intake stops them early.
-
-## 5. Analysis
-### Effect of the prompt version
-### Comparison of models
-### Cloud vs local model
-### Error analysis
-
-## 6. Conclusions

@@ -6,7 +6,7 @@ GROUPS ?= all_employees
 MODELS ?= gpt4omini,haiku,deepseek
 EMPLOYEE ?= UA-001
 
-.PHONY: install run chat api worker redis up down logs test lint pipeline prepare ingest index search lint-testset eval-search gate-search eval-answers compare agents agents-lint agents-eval agents-compare mcp mcp-tools mcp-eval agentic agentic-lint agentic-eval agentic-tasks problem-corpus agentic-ablations eval-guard bench bench-compare accept metrics alerts
+.PHONY: install run chat api worker redis up down logs ui-install ui ui-test ui-types test lint pipeline prepare ingest index search lint-testset eval-search gate-search eval-answers compare agents agents-lint agents-eval agents-compare mcp mcp-tools mcp-eval agentic agentic-lint agentic-eval agentic-tasks problem-corpus agentic-ablations eval-guard bench bench-compare accept metrics alerts
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -21,7 +21,7 @@ chat:
 	$(PYTHON) main.py chat
 
 # ---------------------------------------------------------------- the HTTP API (FastAPI + Redis + arq)
-# everything in containers: api + worker + redis -> http://127.0.0.1:8000/docs
+# everything in containers: ui + api + worker + redis -> the UI at http://127.0.0.1:8080, the API at :8000/docs
 up:
 	docker compose up --build
 
@@ -40,6 +40,23 @@ api:
 
 worker:
 	$(PYTHON) -m arq hr_compass.api.worker.WorkerSettings
+
+# ---------------------------------------------------------------- the web UI (Angular, ui/)
+# in containers it is part of `make up` (http://127.0.0.1:8080); for development: `make api`, then `make ui`
+ui-install:
+	cd ui && npm ci
+
+# the dev server on http://localhost:4200, /v1 proxied to the API on :8000
+ui:
+	cd ui && npm start
+
+ui-test:
+	cd ui && npm test
+
+# the UI's API types from the API's OpenAPI schema (no server needed); run after a change of api/schemas.py
+ui-types:
+	$(PYTHON) -c "import json, sys; from hr_compass.api.app import create_app; json.dump(create_app().openapi(), open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)" ui/openapi.json
+	cd ui && npm run api:types
 
 test:
 	$(PYTHON) -m pytest -q
@@ -123,7 +140,7 @@ agentic-lint:
 agentic-eval:
 	$(HR) agentic eval --min-ok 0.8
 
-# the final agent on the task set: 26 agent tasks + 16 robustness tasks (failures, injection, conflict,
+# the final agent on the task set: 26 agent tasks + 23 robustness tasks (failures, injection, conflict,
 # access, budget, idempotency), 3 runs: about $0.15
 agentic-tasks:
 	$(HR) agentic tasks --repeat 3 --min-pass 0.82

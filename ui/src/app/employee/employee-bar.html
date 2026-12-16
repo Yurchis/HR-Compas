@@ -1,0 +1,27 @@
+@if (store.me(); as me) {
+  <div class="who">
+    <div class="name">
+      <strong>{{ me.profile.name || me.profile.employee_id }}</strong>
+      <span class="id">{{ me.profile.employee_id }}</span>
+    </div>
+    @if (details()) {
+      <div class="details">{{ details() }}</div>
+    }
+  </div>
+  <div class="budget" title="The model cost of today's questions, of the daily limit">
+    <span>Today: {{ spent() | percent: '1.0-0' }} of the daily limit</span>
+    <span class="meter"><span [style.width.%]="spent() * 100"></span></span>
+  </div>
+  <button type="button" class="secondary" (click)="store.signOut()">Change employee</button>
+} @else {
+  <form class="sign-in" (submit)="signIn($event, idInput.value)">
+    <label for="employee-id">Employee ID</label>
+    <input #idInput id="employee-id" name="employee-id" autocomplete="off" spellcheck="false" maxlength="32"
+           placeholder="e.g. UA-001" [disabled]="store.loading()" [attr.aria-invalid]="!!store.error()"
+           aria-describedby="employee-error" />
+    <button type="submit" [disabled]="store.loading()">{{ store.loading() ? 'Checking…' : 'Start' }}</button>
+  </form>
+  @if (store.error(); as error) {
+    <p id="employee-error" class="error" role="alert">{{ error }}</p>
+  }
+}

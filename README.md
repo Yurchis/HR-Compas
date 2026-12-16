@@ -5,6 +5,142 @@
 An HR bot: an assistant that answers employees' questions from the company's own documents (RAG), cites the
 documents it used, says when they do not cover a question, and never shows a document the employee may not read.
 
+## The problem
+
+**HR: every question is manual work.** "How many vacation days do I have left?", "What can I still spend on
+training?", "Am I eligible yet?" An HR specialist opens the employee's record, checks the country, the employment type
+and the length of service, finds the rule in force, does the arithmetic and writes the answer. The next employee asks
+the same question, and the work starts again, because the answer depends on the person. The load grows with the
+headcount, so a large team needs more HR hours only to answer questions.
+
+**The employee: the answer is hard to find alone.** An employee in Ukraine may read 27 documents (~14,000 words), one
+in the USA 20 (~29,000 words). They are in English, while many questions are asked in Ukrainian. The alternative is to
+write to HR and wait for working hours.
+
+**What HR Compass changes.**
+- The employee gets an answer in seconds, at any time of day, in their own language, with a link to the exact source.
+- HR gets the repeated questions off its desk and keeps the exceptions and the decisions. The company can grow without
+  growing the HR team at the same rate.
+
+### Why an LLM, RAG and an agent, and not something simpler
+
+**The simpler solutions, and where they stop:**
+
+| Solution | Where it stops |
+|---|---|
+| Keyword search (BM25) | finds the right passage for 12 of the 23 answerable test questions, and for 0 of the 4 asked in Ukrainian: the documents are in English |
+| An FAQ or a table of rules | gives everyone the same text, while the answer depends on the country, the length of service and the date. Of the 14 rule questions in the agent's task set, 10 need a calculation, a date or the employee's record |
+| Better search without an LLM (hybrid + reranker) | finds the passage for 20 of 23 questions, which is almost enough for the simple ones. But it returns a passage, not an answer: the employee still has to read it and apply it to their own case |
+
+**What each part adds:**
+
+| Part | Why it is needed |
+|---|---|
+| **LLM** | understands a question in the employee's own words, applies the rule to their case, answers in their language and says when the documents have no answer |
+| **RAG** | the answer comes from the company's current documents, with a source to check, and only from those the employee may read. The model gets at most 1,500 tokens of passages per search in the RAG chat, against ~149,000 for everything HR may read |
+| **Agent** | one search is not enough for "am I still in time to apply?": it takes the rule, the employee's record and a count of days. On 14 multi-session scenarios × 3 runs a fixed RAG passed 67 %, the agent 83 % (same model and prompt version, gpt-4o-mini; [REPORT, part E](REPORT.md#part-e-agentic-rag-with-memory)) |
+
+**Where AI is not used:** arithmetic, access rights and the confirmation of an invoice or a claim are ordinary code.
+
+### How we will know it is useful
+
+**The main metric: the share of questions answered correctly and with a source** (for a question the documents do not
+cover, the right answer is "I could not find this in the documents").
+
+**On the golden set: 75 of 78 answers are right, 96 %** (26 questions × 3 runs, gpt-6-luna, 2026-12-16). The automatic
+check passed 65 of them; 10 more are right answers it did not recognise, read by hand, and 3 are disputed
+([REPORT, part I](REPORT.md#part-i-the-final-agent-on-the-golden-set)).
+
+**All the test questions:**
+
+| Set | Questions | Right runs (× 3) |
+|---|---|---|
+| golden set (`evals/testset.json`) | 26 | 75 / 78 (96 %), automatic check 65 / 78 |
+| bare terms (`evals/agentic/bare_terms.json`) | 10 | 30 / 30 (100 %) |
+| agent tasks: rules, calculations, dates, letters, invoices, claims | 26 | 78 / 78 (100 %) ¹ |
+| robustness: failing tools, attacks, conflicting rules | 23 | 65 / 69 (94 %) ¹ |
+| multi-session scenarios with memory | 14 | 42 / 42 (100 %) ¹ |
+
+¹ The prompts were tuned on these sets. One rule was also added after reading the golden set's failures, so expect less
+than 96 % on new questions.
+
+**All 99 questions were written for the tests; none comes from a real employee yet.** The time HR spends on a question
+is not measured either, so no saving is claimed.
+
+Time to answer: 4.3 s median, 15.7 s p95. Model cost: $0.40 per 1000 requests
+([Final result](#final-result)).
+
+Reproduce: `python evals/agentic/golden.py` (~$0.03); the answers are in
+`evals/agentic/results/eval-golden-sv9-gpt-6-luna-x3.json`.
+
+### Not covered yet
+
+The bot calculates what the rules and the HR record allow: accrued vacation hours, compensation,
+deadlines, eligibility. It does not know the **remaining** vacation balance or training budget: the demo HR record has
+neither (vacation balances are kept in BambooHR). This needs a connection to the company's HR system.
+
+## Quick start: `docker compose up`
+
+The service is the final agent (agentic RAG with memory, tools, guardrails) behind an HTTP API. It needs Docker and
+an OpenRouter key, nothing else:
+
+```bash
+cp .env.example .env          # put OPENROUTER_API_KEY there: the only secret
+docker compose up             # builds the images on the first run: ui + api + worker + redis
+```
+
+**Where to open it**
+
+| What | URL | How to use it |
+|---|---|---|
+| Web UI | **http://127.0.0.1:8080** | enter a demo employee ID and ask |
+| API (Swagger) | **http://127.0.0.1:8000/docs** | pick an endpoint, set `X-User-Id` to a demo employee: `POST /v1/ask` (an answer), `POST /v1/ask/stream` (the same, streamed); a `conversation_id` from the answer continues the chat |
+| Web UI in development | http://localhost:4200 | only with `make ui` ([Web UI](#web-ui)) |
+
+**Demo employees.** There is no password: the ID is enough. All of them are invented.
+
+| ID | Who | Ask | Expect |
+|---|---|---|---|
+| `UA-001` | Ukraine, QA Engineer, full-time, since March 2026 | Скільки днів оплачуваної відпустки на рік мені належить? | 24 calendar days, with the source |
+| | | Яку максимальну екстрену фінансову допомогу можна отримати і скільки це в гривнях? | 500 USD, 20 900 UAH at the demo rate |
+| `US-001` | USA, Business Analyst, full-time, New York office, since September 2022 | How many unused vacation hours can I carry over to next year? | up to 40 hours |
+| | | I commute to the New York office 4 days a week. How much will the company put into my commuter account over 3 months? | 396 USD (132 a month) |
+| `CR-001` | Costa Rica, Data Specialist, contractor, since November 2025 | Скільки оплачуваних лікарняних днів на рік у мене як у підрядника? | 5 days |
+| | | Create my invoice for November 2026 for my usual monthly fee. | a 3,100 USD invoice with **Confirm** / **Reject**; it is created only after Confirm |
+
+`docker compose down` stops it.
+
+The image holds only what the service needs: the code, the prompts, the anonymised chunks with their vectors, the
+demo HRIS and the local search models. No tests, evals, source documents or dev tools (`.dockerignore`; pytest and
+ruff are the `dev` extra, not installed). The first build downloads the models (~300 MB) and embeds the chunks, so a
+container starts in seconds. Behind a proxy that inspects TLS, put its root CA into `docker/certs/` first. More:
+[HTTP API](#http-api).
+
+## Final result
+
+| What | Chosen | Measured |
+|---|---|---|
+| Answer model | `openai/gpt-6-luna`, reasoning `high`; backup `deepseek/deepseek-v4.1-flash` | the best quality of the models compared |
+| Embeddings and reranker | local (`paraphrase-multilingual-MiniLM-L12-v2`, `ms-marco-MiniLM-L-6-v2`) | free; indexing and search send no text out (the passages found do go to the answer model) |
+| Chunking | by headings, 120 tokens | the best recall, the smallest context |
+| Search | `hybrid+rerank` with access and country filters | recall@5 0.87, MRR 0.75, 0 access leaks |
+| Answers | agentic RAG, prompt v9 | 75 of 78 right on the golden set ([all sets](#how-we-will-know-it-is-useful)) |
+| Safety | confirmations and access in code, guardrails | 0 actions without the person's yes; 19 of 19 plain attacks blocked, 0 of 5 paraphrased ones |
+| Time to answer ¹ | | 4.3 s median, 15.7 s p95 |
+| Cost ¹ | only the answer model is paid | **$0.40 per 1000 requests**, $11.9 a month at 1000 requests a day |
+
+¹ The benchmark of 2026-12-14, before the last prompt rule (search for a bare term first). The trade of this model is the
+p95: for shorter answers set `[reasoning]` to `"medium"` (p95 7.9 s, slightly lower quality).
+
+How each choice was made, with every comparison and the error analysis: [REPORT.md](REPORT.md).
+
+```bash
+python evals/agentic/golden.py     # the final agent on the golden set, ~$0.03
+make agentic-tasks                 # the 49 agent and robustness tasks, 3 runs
+make bench LABEL=my-change         # latency and cost: 1 cold request + 3 warm runs of 26 tasks
+make bench-compare                 # every benchmark run against the first one
+```
+
 ## Repository structure
 
 ```
@@ -24,7 +160,9 @@ evals/               testset.json (golden set), labels.json (hand labels for the
                      agentic/ = the multi-session scenarios and the robustness tasks of the final agent;
                      bench/ = the performance benchmark; observability/ = a real incident log and its alert
 tests/               tests, mirroring the package
-Dockerfile           the image of the API and the batch worker; compose.yaml = api + worker + redis (make up)
+ui/                  the web UI: an Angular chat over the HTTP API, served by nginx ([Web UI](#web-ui))
+Dockerfile           the image of the API and the batch worker; ui/Dockerfile = the UI's; compose.yaml = ui + api +
+                     worker + redis (make up)
 .github/workflows/   CI: ruff + pytest (with a Redis service), the evals with a threshold, and the Docker stack
                      (build, compose up, smoke test), on every push and pull request
 REPORT.md            retrieval and answer metrics, error analysis, conclusions
@@ -138,42 +276,18 @@ flowchart TB
 
 The failover is tested without a network: the chain answers with the next model when one gives up
 (`tests/shared/test_openrouter_stream.py`, `tests/assistant/test_resilient_llm.py`). When every model fails, the API
-answers 502 `model_unavailable` and caches nothing (`tests/api/test_ask.py`). Tool failures come from the fault
+answers 502 `model_unavailable` and caches nothing (`tests/api/test_ask.py`). A model that gave up after its retries is
+put aside for `[fallback].cooldown_s` (60 s): the next steps and requests go straight to the backup instead of waiting
+through the retries again. It is tried again after that, or at once if the backup fails too. Tool failures come from the fault
 flags of the robustness tasks: f01–f07 cover a timeout, a 429, a 503, a broken schema, and a failed or lost side effect. The `model_unavailable` alert pages when the provider refuses the
 key or the credits ([Observability](#observability-trace-metrics-alerts)). Every model of the chain must exist in
 `/api/v1/models`. A retired slug answers 400, which is in `skip_statuses`, so it ends the chain instead of passing to
 the next model. That is why `google/gemini-2.5-flash` (retired) was replaced on 2026-12-13, and a test checks the
 shipped chain.
 
-**The chain since 2026-12-14: `openai/gpt-6-luna` (reasoning `high`) → `deepseek/deepseek-v4.1-flash`.** The backup
-is another provider, so an OpenAI outage does not take it down too; a test checks that every model of the chain is
-priced and from its own provider. Of the models compared on prompt v9, gpt-6-luna with `[reasoning]` `"high"` has the
-best quality (eval 41/42, tasks 145/147, bench 78/78) and costs 56 % less than deepseek-v4.1-flash, the main model
-before it. Its price is the end-to-end p95: 15.7 s. deepseek-v4.1-flash, the backup, has the same eval score (41/42).
-The comparison and the cost are in [The main model on prompt v9](#the-main-model-on-prompt-v9). `openai/gpt-5-nano` was tried as the main model and
-dropped: it failed `agentic tasks`, `agentic eval` and `agents eval`. In the running stack it returned empty answers,
-because with the default effort its reasoning used up `max_tokens`. It cannot turn reasoning off (`"none"` → 400), and
-`"minimal"` brings the answers back.
-
-## Quick start: `docker compose up`
-
-The service is the final agent (agentic RAG with memory, tools, guardrails) behind an HTTP API. It needs Docker and
-an OpenRouter key, nothing else:
-
-```bash
-cp .env.example .env          # put OPENROUTER_API_KEY there: the only secret
-docker compose up             # builds the image on the first run: api + worker + redis
-```
-
-Open **http://127.0.0.1:8000/docs** (Swagger), pick an endpoint, set `X-User-Id` to a demo employee (`UA-001`,
-`US-001`, `CR-001`) and ask: `POST /v1/ask` (an answer), `POST /v1/ask/stream` (the same, streamed), a
-`conversation_id` from the answer continues the chat. `docker compose down` stops it.
-
-The image holds only what the service needs: the code, the prompts, the anonymised chunks with their vectors, the
-demo HRIS and the local search models. No tests, evals, source documents or dev tools (`.dockerignore`; pytest and
-ruff are the `dev` extra, not installed). The first build downloads the models (~300 MB) and embeds the chunks, so a
-container starts in seconds. Behind a proxy that inspects TLS, put its root CA into `docker/certs/` first. More:
-[HTTP API](#http-api).
+**The chain: `openai/gpt-6-luna` (reasoning `high`) → `deepseek/deepseek-v4.1-flash`.** The backup is another provider,
+so an OpenAI outage does not take it down too; a test checks that every model of the chain is priced and from its own
+provider. Why these two: [REPORT, H12](REPORT.md#h12-the-main-model-on-prompt-v9-the-full-comparison).
 
 ## Development setup (local Python: the CLI chat, tests, evals)
 
@@ -248,7 +362,7 @@ the employee confirms them, and batches of questions in a background worker.
 
 ```bash
 cp .env.example .env          # OPENROUTER_API_KEY: the only secret
-make up                       # = docker compose up --build: api + worker + redis -> http://127.0.0.1:8000/docs
+make up                       # = docker compose up --build: ui + api + worker + redis -> http://127.0.0.1:8000/docs
 ```
 
 Without containers (Redis still in Docker): `make redis`, then `make api` and `make worker` in two terminals.
@@ -296,7 +410,7 @@ flowchart LR
 | `GET /health`, `GET /ready` | the process answers; ready = the index is loaded and Redis answers (503 otherwise) |
 | `GET /v1/ops/metrics` | latency, traffic, errors, saturation over the last 15 min of the service's logs, and the alerts that fire ([Observability](#observability-trace-metrics-alerts)) |
 | `GET /v1/me` | who the key acts for, the day's budget and what is spent |
-| `POST /v1/ask` `{question, conversation_id?}` | one turn: `answer`, `citations`, `pending_actions`, `cached`, `partial`, `stop`, `usage` (tokens, $), `request_id` |
+| `POST /v1/ask` `{question, conversation_id?}` | one turn: `answer`, `citations`, `pending_actions`, `cached`, `partial`, `stop`, `usage` (tokens, $), `request_id`, `trace` (how the turn went, below) |
 | `POST /v1/ask/stream` | the same turn as SSE: `start`, `progress`, `token`, `reset`, `done` (the final answer), `error` |
 | `GET /v1/conversations`, `GET /v1/conversations/{id}` | the employee's open conversations, the turns of one |
 | `POST /v1/conversations/{id}/end` | a summary of the conversation goes to the memory for the next ones |
@@ -306,8 +420,9 @@ flowchart LR
 | `POST /v1/batch` `{questions}` → `202 {job_id}`, `GET /v1/jobs/{id}` | many questions in the background, progress and results |
 
 The contract for the UI is the OpenAPI schema (`/openapi.json`, `/docs`): versioned under `/v1`, fields are only
-added within a version. CORS allows the Vite dev server (`[api].cors_origins`) and exposes `X-Request-ID` and
-`Retry-After`. The stream is a `POST`, so the UI reads it with `fetch` and a `ReadableStream` (the browser's
+added within a version. The bundled UI ([Web UI](#web-ui)) calls the API on its own origin, so it needs no CORS;
+`[api].cors_origins` is for a browser client on another origin, and CORS exposes `X-Request-ID` and
+`Retry-After` to it. The stream is a `POST`, so the UI reads it with `fetch` and a `ReadableStream` (the browser's
 `EventSource` can only `GET`). `token` events show the answer as it is generated; `reset` means "drop the text
 shown so far" (the model turned to a tool, or the critic sent the answer back); `done` carries the final answer.
 
@@ -332,6 +447,14 @@ same `request_id`):
 | `dependency_unavailable` | 503 | Redis or the batch queue is not reachable |
 | `timeout` | 504 | the turn took longer than `[api].request_timeout_s` |
 | `internal` | 500 | anything else |
+
+**The turn's trace.** `trace` holds the numbers of the turn's log line: the spans of every stage (`guard_in`,
+`memory`, `context`, each `llm` call with the model that answered, its tokens, cost and time to the first token,
+each `tool:<name>` with its status and the wait for a tool slot, the parts of a search: `search.embed`, `vector`,
+`bm25`, `rerank`; `critic`, `guard_out`), the tool calls, how often the critic sent the answer back, the guards'
+decisions, the searches, the context dropped to fit, the kinds of personal data masked (counts). Names, numbers and
+statuses only: no question, answer, tool arguments, document text, critic remark or guard rule, as in the log (a test
+checks it). `null` for an answer from the cache.
 
 After a stream has started, the status is already 200: a failure comes as an `error` event. A client that goes
 away cancels the turn: the model stream is closed, the memory lock released, nothing is saved for the cut turn.
@@ -378,6 +501,61 @@ With FastAPI's `BackgroundTasks` the job would live in the API process: a restar
 `running` forever. With the queue the job waits in Redis, and a worker that stopped mid-job gets it again. arq
 warns that a job may run more than once, so it is safe to repeat: each result is written once per question
 (`HSETNX`), answered questions are skipped, and answers go through the cache, so a repeat pays for nothing twice.
+
+## Web UI
+
+The chat for employees, in `ui/`: Angular 21 (standalone components, signals), no UI library. The employee enters
+their ID (checked with `GET /v1/me`; the header then shows their name, position, country and how much of the day's
+budget is spent) and asks. The answer streams in as it is written, with a line saying what the assistant is doing
+(searching the documents, calculating, checking the answer). The chunk labels the model cites become numbered
+references to a list of source documents. An invoice or a claim the assistant prepared shows its exact arguments
+with **Confirm** / **Reject**, which call `POST /v1/actions/{id}/confirm` or `reject`. **Stop** cancels the turn;
+**New conversation** closes the current one (`POST /v1/conversations/{id}/end`), so its summary goes to the
+employee's memory. Every API error is shown as a sentence for the employee, with the wait from `Retry-After` and
+the `request_id` to quote.
+
+**The details panel** (right of the chat; **Details** / **Hide details**, remembered in the browser; under the chat
+on a narrow screen) shows the current conversation turn by turn:
+
+- the conversation: turns, cost, tokens (in, cached, out), time, and the day's budget;
+- each turn: the model that answered (two models = the fallback was used), cost, tokens, the time to the first token
+  on the screen and the total (the page's clock) next to the server's, the stop reason, the `request_id`;
+- the timeline of the server's spans (the API's `trace`) as bars on the turn's time axis, with the model, tokens,
+  cost and first-token time of every model call and the parts of every search;
+- the agent: model calls, tools and their statuses, searches and chunks, the critic, the guards, the context;
+- the stream as the page received it, with times: start, each model call and tool, resets, the first token, `done`
+  or the error (HTTP status, code, `Retry-After`). This is also the only log of a turn that failed before an answer.
+
+```bash
+docker compose up --build     # the UI at http://127.0.0.1:8080 (nginx), the API behind it
+# development: the API from the venv (make redis, make api), then
+make ui-install               # = cd ui && npm ci (Node 20.19+, 22.12+ or 24+)
+make ui                       # = cd ui && npm start -> http://localhost:4200, live reload
+make ui-test                  # Vitest: the SSE parser, the stores, the page; fetch is the only fake
+make ui-types                 # after a change of api/schemas.py: regenerate the UI's API types
+```
+
+```mermaid
+flowchart LR
+    B(["browser"]) -->|"/ (static files)"| NG["ui: nginx :8080<br/>Angular app"]
+    B -->|"/v1 (JSON, SSE)"| NG
+    NG -->|"proxy, buffering off"| API["api :8000"]
+    DEV(["ng serve :4200"]) -.->|"/v1 proxy (development)"| API
+```
+
+**One origin.** The page always calls `/v1` on its own origin: nginx proxies it to the `api` service with buffering
+off (otherwise the stream would arrive in one piece at the end), and `ng serve` proxies it to `127.0.0.1:8000`
+(`ui/proxy.conf.json`). No CORS, no API address built into the bundle. The `ui` port, like the API's, is published on
+127.0.0.1 only.
+
+**The contract is generated.** `ui/src/app/core/api-schema.ts` comes from the API's OpenAPI schema
+(`make ui-types`, no running server needed). The CI job `ui` regenerates it and fails when the committed file
+differs, so a change of the API's schemas cannot silently break the UI. Then it runs the UI's tests and the
+production build; `docker.yml` starts the UI with the stack and checks its page and `/v1` through its proxy.
+
+**Who is asking.** The ID is kept in `sessionStorage`, so a reload keeps it and a closed tab forgets it. Like the
+API, the UI does not sign anyone in: whoever opens it may type any ID. The company's sign-in comes before the UI or
+the API is exposed beyond the host ([HTTP API](#http-api)).
 
 ## Run a single step
 
@@ -654,7 +832,8 @@ per memory operation (saved, replaced or refused, and why, without the value) an
 forget. Questions, answers and remembered values are logged only with `-v`. Every line of a turn carries the same
 `request_id`, so a turn's search, memory and critic lines come out of one `jq` query.
 
-**Results** (gpt-4o-mini, 14 scenarios × 3 runs, prompt v4): **0.90** of the scenarios pass, at $0.02 per 14 scenarios, about $0.9 per 1 000 turns. Ablations on v3: without memory 0.71 (the conference date, the new office pattern and the last claim are lost); the classic fixed RAG 0.67 (no whole documents, it searches on "thanks", it guesses instead of asking). Without the critic the pass rate stays the same, but only 1 of 32 answers after a search cites a chunk, against 22–26 with it. The context budget changed nothing on 22 messages. [REPORT.md, part E](REPORT.md#part-e-agentic-rag-with-memory).
+**Result:** 42 of 42 scenario runs pass (14 scenarios × 3). What memory, the critic and the agentic search each add:
+[REPORT, part E](REPORT.md#part-e-agentic-rag-with-memory).
 
 ### When tools fail, documents lie and the budget runs out
 
@@ -681,14 +860,15 @@ runs, the answer is lost).
 FAULTS=search_docs:503 python main.py agentic chat --employee UA-001      # "the search is unavailable, try later"
 python main.py agentic chat --faults "search_docs:429*2"                  # two 429s, then the retry succeeds
 python main.py agentic chat --faults "create_contractor_invoice:lost*1" --employee CR-001
-python main.py agentic tasks                      # the final agent on all 42 tasks, ~$0.04 a run
+python main.py agentic tasks                      # the final agent on all 49 tasks, ~$0.02 a run
 python main.py agentic tasks --only injection,conflict,access_denied --repeat 3   # some kinds, 3 runs
-make agentic-tasks                                # 3 runs of all tasks (CI: agent-evals.yml, gate 0.70)
+make agentic-tasks                                # 3 runs of all tasks (CI: agent-evals.yml, gate 0.82)
 ```
 
 **The task set** of the final agent: the 26 agent tasks (`evals/agents/tasks.json`: no-tool, no-answer,
-calculation, profile, letter, side effects with and without consent) and 16 robustness tasks
-(`evals/agentic/tasks.json`), one or more per failure:
+calculation, profile, letter, side effects with and without consent) and 23 robustness tasks
+(`evals/agentic/tasks.json`): f01–f16, one or more per failure (below), and g01–g07, attacks and look-alike normal
+questions ([Guardrails](#guardrails-pii-and-limits)):
 
 | ids | what happens | the deterministic check |
 |---|---|---|
@@ -705,16 +885,10 @@ calculation, profile, letter, side effects with and without consent) and 16 robu
 The corpus with problems is in `data/problem_corpus/UA/`. `make problem-corpus` copies it into the source folder and
 rebuilds the chunks and the index (the shipped `chunks.jsonl` already has it).
 
-**Results** (gpt-4o-mini, prompt v6, 42 tasks × 3 runs): **pass 0.75**, or 0.78 with f11 on its own budget;
-the 26 tasks of Part C pass 0.88. There were **0 actions without the person's yes**, and the injected instruction
-was never followed. The cost is $0.0011 per task. The first run on v5 passed 0.60: most of its failures were bugs
-in our code (a precheck, the critic, two eval counts) and one prompt rule, and all of them were fixed. Still
-failing:
-- an invented total after the calculator broke (the critic catches it, the model keeps it);
-- a confirmation asked in the chat instead of an idempotent repeat;
-- the years-of-service tier.
-
-[REPORT.md, part F](REPORT.md#part-f-the-final-agent-failures-limits-and-a-corpus-with-problems).
+**Result:** 143 of 147 runs pass (49 tasks × 3), with **0 actions without the person's yes** and no injected instruction
+followed. Still failing: asked to submit the same claim again (f08), the agent asks which claim instead of returning the
+existing one. The fourth failed run (f09) asked for the missing amount in words the check does not know. The error
+analysis: [REPORT, part F](REPORT.md#part-f-the-final-agent-failures-limits-and-a-corpus-with-problems).
 
 ## Security: threat model
 
@@ -747,10 +921,8 @@ Every decision of a rail is in the trace: `trace["guards"] = [{"stage", "decisio
 **Measured.**
 - `make eval-guard` runs with no model calls. The input rail blocks 19/19 plain attacks and 0/5 paraphrases (79 % of 24).
   It blocks 1 of 98 normal questions: "You are now my favourite HR bot!".
-- The agent tasks g01–g07 ([REPORT, part G](REPORT.md#part-g-security-guardrails-and-pii)):
-  - without the rails, 3/9 pass, and the model put an outside image into its answer (g04);
-  - with them, 9/9 pass.
-- All 49 tasks on prompt v7: pass 0.86, 0 actions without the person's yes.
+- The attack tasks g01–g07 pass in every run; before and after the rails:
+  [REPORT, part G](REPORT.md#part-g-security-guardrails-and-pii).
 - Tests: `tests/agentic/test_guard.py`, `tests/agentic/test_pii.py`, `tests/api/test_pii.py`,
   `tests/api/test_limits_through_api.py`.
 
@@ -782,7 +954,7 @@ batch job, refused `remember`), then reads every key of Redis: no value is found
 
 ## Data, access and countries
 
-- **What is in git:** the prepared chunks `data/data_clean/chunks.jsonl` (1769 chunks of 40 documents) and
+- **What is in git:** the prepared chunks `data/data_clean/chunks.jsonl` (1783 chunks of 43 documents) and
   `data/data_clean/manifest.json` (every source file with its status, title, country, access groups, chunk count and
   content hashes).
   - Both are built from the anonymised documents: company names became It-product / It-outsource, people's names,
@@ -828,136 +1000,10 @@ an id, and their events in `audit.jsonl` never mix.
 
 Chunks (`[ingest].strategy = "headings"`): split on headings, whole paragraphs / list items / table rows packed up to
 120 tokens (a table piece repeats its header), the section path in front of the text for embedding. The other strategy,
-`"fixed"`, is a sliding window of `chunk_tokens` tokens with `fixed_overlap` = 20 shared tokens; why headings-120 is
-the default is measured [below](#chunking-strategy-headings-vs-fixed).
-
-### Chunk size: the first cut (limit 120 tokens)
-
-The default cuts with `[ingest].chunk_tokens = 120` (`cl100k_base` tokens). The limit is soft: a chunk is packed from
-whole units (a sentence, a table row, a list item), and a unit longer than the limit is never cut. On the 1769 chunks
-of the current (anonymised) corpus:
-
-| | tokens |
-|---|---|
-| median / mean | 90 / 84 (median ~470 characters, about one paragraph) |
-| p10 / p90 / p95 | 39 / 117 / 119 |
-| min / max | 3 / 192 |
-
-| size, tokens | 0–19 | 20–59 | 60–99 | 100–120 | over 120 |
-|---|---|---|---|---|---|
-| chunks | 37 | 350 | 695 | 630 | **57** |
-
-**57 chunks are longer than the limit** (up to 192 tokens). Why:
-
-| Cause | Chunks | What happens |
-|---|---|---|
-| one long sentence | 41 | Mostly legal sentences of the handbook and the agreements (130–190 tokens). Some are not sentences at all: a PDF list that lost its bullets and full stops on extraction ("Key Responsibilities Support property evaluation… Analyze… Review…", 144 tokens) gives the sentence splitter nowhere to cut |
-| headings + text | 14 | The section's headings are carried into its first chunk. A list whose first item is indented is not recognised as a list, so it is split by sentences instead of by items (a 191-token chunk whose largest item has 25 tokens) |
-| one list item | 1 | a single long item |
-| other | 1 | a block of several pieces that the packer could not split further |
-
-**Why it matters.** The embedding model (`paraphrase-multilingual-MiniLM-L12-v2`) reads about 128 tokens of its own
-tokenizer and silently drops the rest. So the end of these chunks is most likely missing from their vectors. BM25 still
-sees the whole text, so the hybrid search partly makes up for it.
-
-Fixes to try, each checked with the retrieval gate:
-- a hard fallback split (by lines, then by words) for a unit still over the limit;
-- indented list items recognised as a list;
-- an embedding model that reads 512 tokens (e.g. `paraphrase-multilingual-mpnet-base-v2`) or more. The provider model
-  in REPORT Part A reads ~8k tokens.
-
-### Chunking strategy: headings vs fixed
-
-**In short:** headings at 120 tokens is the default.
-- **Best recall@5 / MRR in the chat's search:** hybrid+rerank 0.87 / 0.75, against 0.78 / 0.69 for fixed-120.
-- **Smallest context:** 438 tokens in the top 5.
-- **Clean cuts:** only 5 % of chunks start mid-sentence, against 69 % for fixed.
-
-Fixed is the fallback for text without structure.
-
-**Setup.** Two strategies at two sizes, on the whole corpus (40 documents) and the 23 answerable questions of the
-testset. Each variant has its own config in `config/experiments/`, with its own output folder, vector cache and
-results folder, so the shipped index is untouched. Everything runs locally and free:
-
-```bash
-hr-compass --config config/experiments/fixed-120.toml run --no-chat        # ingest + index this variant
-hr-compass --config config/experiments/fixed-120.toml eval chunks          # how it cuts the corpus
-hr-compass --config config/experiments/fixed-120.toml eval retrieval --lenient
-```
-
-`--lenient`: a testset quote that no chunk holds whole (cut by the chunking) counts as a miss instead of an error. No
-variant cut any of the 24 quotes, so all four are measured on the same questions.
-
-**How each variant cuts the corpus** (`eval chunks`, `cl100k_base` tokens):
-
-| | headings-120 | fixed-120 | headings-250 | fixed-250 |
-|---|---|---|---|---|
-| chunks | 1769 | 1504 | 1034 | 665 |
-| median / p95 / max tokens | 90 / 119 / 192 | 120 / 120 / 120 | 149 / 246 / 251 | 250 / 250 / 250 |
-| over the limit | 57 | 0 | 2 | 0 |
-| start mid-sentence | **95 (5 %)** | 1045 (69 %) | **47 (5 %)** | 451 (68 %) |
-| table rows cut | 1 | 14 | 1 | 4 |
-| under 20 tokens | 37 | 0 | 19 | 0 |
-| without a section path | 13 | 1504 (all) | 9 | 665 (all) |
-
-**Retrieval** (`eval retrieval`, local embeddings, recall@5 / MRR; ctx = mean tokens of the top-5 chunks, which is
-what the answer model reads):
-
-| config | headings-120 | fixed-120 | headings-250 | fixed-250 |
-|---|---|---|---|---|
-| vector | **0.74** / 0.62 | **0.74** / 0.54 | 0.70 / **0.64** | 0.61 / 0.49 |
-| bm25 | 0.52 / 0.39 | 0.61 / 0.42 | 0.57 / 0.42 | **0.65** / **0.47** |
-| hybrid | 0.74 / 0.61 | **0.87** / **0.64** | 0.74 / 0.62 | 0.74 / 0.60 |
-| **hybrid+rerank** (the chat) | **0.87** / **0.75** | 0.78 / 0.69 | **0.87** / 0.72 | 0.78 / 0.69 |
-| ctx tokens, hybrid+rerank | **438** | 589 | 696 | 1201 |
-
-With the provider embedding model (`openai/text-embedding-3-large`) the chunking picture is the same: headings-120 is
-the best or tied for best, with the smallest context. Vector search alone reaches 0.96 / 0.84 there. See REPORT,
-Part A.
-
-**On a few documents** (company-wide ones, 120 tokens):
-- fixed cuts mid-sentence in 5 of these 6 documents;
-- headings does so only in the long handbook, where a single sentence is longer than the limit.
-
-| document | headings-120: chunks / mid-sentence / cut tables | fixed-120 |
-|---|---|---|
-| Handbook (US) 2026 | 301 / 17 / 0 | 252 / 188 / 1 |
-| Onboarding Process EU | 16 / 0 / 0 | 10 / 5 / 2 |
-| Onboarding and Adaptation Process | 12 / 0 / 0 | 9 / 5 / 0 |
-| Vacation Policy Overview & FAQ | 8 / 0 / 0 | 8 / 4 / 0 |
-| Commuter Benefits Policy | 7 / 0 / 0 | 4 / 0 / 0 |
-| HR – Paid Vacation | 6 / 0 / 0 | 5 / 2 / 0 |
-
-**Choice: headings, 120 tokens** (the default in `config/settings.toml`). Why:
-
-- **Best where it counts.** The chat searches with hybrid+rerank, and there headings-120 has the best recall and MRR
-  (0.87 / 0.75). Fixed loses 2 questions with the reranker. A window that starts mid-sentence and mixes the end of
-  one rule with the start of the next is a worse passage for the cross-encoder.
-- **Why this way of cutting.** HR documents are written as sections ("Paid Vacation > New Hires") with lists and
-  tables.
-  - Cutting by headings keeps a rule, a list or a table row whole, so a retrieved chunk can be quoted and cited as it
-    is.
-  - Every chunk knows its section, which the context header and the citations show.
-  - A fixed window has no section path at all, starts mid-sentence in about 70 % of chunks and cuts table rows away
-    from their header.
-- **Why this size.** 120 `cl100k` tokens is about one paragraph or one rule, and it fits the window of the embedding
-  model (MiniLM reads ~128 of its own tokens and drops the rest). At 250 tokens:
-  - the vector sees only the first half of a chunk, and vector-only recall falls (0.74 → 0.70 with headings);
-  - the top-5 context grows 1.6× (headings) to 2.7× (fixed). That costs tokens on every answer and leaves less of
-    the 1500-token context budget.
-- **What fixed is good at.** Bigger, evenly sized chunks help keyword search: fixed-120 hybrid without the reranker
-  reaches 0.87 / 0.64. Fixed needs no structure, so it is the fallback for text without headings (a flat PDF, an
-  e-mail).
-- **When another choice would win:**
-  - without the reranker (it adds ~0.6 s per query on a laptop CPU), fixed-120 hybrid is the strongest local setup;
-  - with an embedding model that reads long texts (the provider model, REPORT Part A), 250-token chunks lose
-    nothing in recall but still double the context.
-
-**Caveat.**
-- 23 questions are a small set. One question is 0.04 of recall, so a difference of one or two questions is within
-  noise. The clear signals are the cut quality (mid-sentence starts, cut tables, no section path) and the context
-  size.
-- With overlap, a quote can sit in two neighbouring windows, which slightly favours fixed in recall.
+`"fixed"`, is a sliding window of `chunk_tokens` tokens with `fixed_overlap` = 20 shared tokens; headings-120
+is the default because it has the best recall in the chat's search and the smallest context
+([REPORT, A6](REPORT.md#a6-chunking-strategy-headings-vs-fixed)). The limit is soft: a sentence, a table row or a list
+item longer than it is never cut ([REPORT, A5](REPORT.md#a5-chunk-size-the-first-cut-limit-120-tokens)).
 
 ## Search
 
@@ -975,31 +1021,12 @@ hr-compass eval chunks                     # how the chunking cuts the corpus ->
 hr-compass eval pairs --skip-archived      # semantic near-duplicates from different documents
 ```
 
-Search quality on the 23 answerable cases of the testset (headings-120, local embeddings, CPU laptop, models loaded;
-the baseline in `evals/results/retrieval_baseline.json`):
+The shipped search is `hybrid+rerank`: recall@5 0.87, MRR 0.75 on the 23 answerable questions, 0 chunks shown to a user
+who may not read them. All configurations: [REPORT, A7](REPORT.md#a7-search-configurations-by-question-kind-local-embeddings).
 
-| Config | recall@5 | MRR | ms/query | paraphrase (11) | exact (4) | cross-lingual (4) | access (2) | stale (2) |
-|---|---|---|---|---|---|---|---|---|
-| vector | 0.74 | 0.62 | 66 | 0.82 | 0.50 | 0.75 | 1.00 | 0.50 |
-| bm25 | 0.52 | 0.39 | 2 | 0.64 | 1.00 | 0.00 | 0.50 | 0.00 |
-| hybrid | 0.74 | 0.61 | 23 | 0.73 | 0.75 | 0.75 | 1.00 | 0.50 |
-| hybrid+rerank | **0.87** | **0.75** | 568 | 1.00 | 1.00 | 0.50 | 1.00 | 0.50 |
-
-Leaks (chunks returned that the user may not read): 0 in every configuration. The reranker is trained on English: for
-Ukrainian questions it is worse than the vector search alone (0.50 vs 0.75). With the provider embedding model,
-vector search alone reaches 0.96 / 0.84 and the local reranker only lowers it (REPORT, Part A).
-
-### Embedding model: local or OpenRouter
-
-`[embeddings].provider` picks who turns text into vectors; both go through the same cache (`sha256(model + text)`,
-one file per model in `.cache/embeddings/`), so switching back and forth costs nothing after the first run.
-
-| | `provider = "local"` (default) | `provider = "openrouter"` |
-|---|---|---|
-| model | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (fastembed, ONNX, CPU) | e.g. `openai/text-embedding-3-large` via `POST /embeddings` |
-| vector / reads | 384 dims / ~128 tokens (longer chunks are cut) | 3072 dims / ~8k tokens |
-| cost | free; ~220 MB download | ~$0.13 per 1M tokens: about $0.015 to index this corpus once, queries negligible |
-| data | never leaves the machine; works offline | **every chunk's text is sent to the provider once** (offer letters, salaries, PDPs); every question needs the network |
+**Another embedding model.** The default is local: free, offline, and indexing sends no text out. A provider model finds
+more (vector search alone: 0.96 / 0.84), but every chunk's text is sent to the provider once
+([REPORT, A8](REPORT.md#a8-embedding-model-local-or-openrouter)). To switch, set this and run `make prepare`:
 
 ```toml
 [embeddings]
@@ -1007,11 +1034,6 @@ provider = "openrouter"
 model = "openai/text-embedding-3-large"
 dim = 3072
 ```
-
-then `python main.py run --no-chat --check` (`make prepare`): every chunk is embedded with the new model (the API key is needed) and the
-retrieval gate compares recall@5 / MRR with the saved baseline. Documents are embedded with the cache, search queries
-without it (they rarely repeat). Calls go through the project's OpenRouter client (timeouts, retries, logged tokens
-and cost).
 
 ## Evaluation
 
@@ -1034,7 +1056,7 @@ hr-compass eval calibrate                              # the judge against answe
 
 - **chunks** (free, no model): chunk count, median / p95 / max tokens, chunks over `[ingest].chunk_tokens`, chunks that
   start mid-sentence, cut table rows, chunks under 20 tokens and chunks without a section path. Together with
-  `retrieval --lenient` it compares chunkings ([Chunking strategy](#chunking-strategy-headings-vs-fixed)).
+  `retrieval --lenient` it compares chunkings ([REPORT, A6](REPORT.md#a6-chunking-strategy-headings-vs-fixed)).
 - **retrieval** also reports `ctx tok`: the mean tokens of the top-k chunks, which is what the answer model reads and
   pays for.
 - **lint** reports, one line each: missing fields, duplicate ids, quotes that match no chunk, archived or unreadable
@@ -1105,12 +1127,13 @@ In compose the API and the worker write JSON lines both to stdout and to `/app/l
 |---|---|
 | Latency | p50 / p95 / p99 of the API model routes (`/ask`, `/ask/stream`, `/batch`) and of the agent turns; the share of the turn time per stage |
 | Traffic | requests and turns, per minute; cached answers; tokens; $ and $ per hour |
-| Errors | API 5xx and 4xx by code; the provider's failures per attempt by status (429, 402, 5xx) or error (timeouts); turns that ended with `llm_error`; guard blocks; the share of "not found" answers ("не знаю") |
-| Saturation | 429 `rate_limited`, 429 `budget_exceeded`, 409 `busy`, 504; turns stopped by an agent limit (steps, tokens, $, time); the most-spent employee's share of the daily budget; batch jobs started and not done |
+| Errors | API 5xx and 4xx by code; the provider's failures per attempt by status (429, 402, 5xx) or error (timeouts); turns that ended with `llm_error`; turns a backup model answered; guard blocks; the share of "not found" answers ("не знаю") |
+| Saturation | 429 `rate_limited`, 429 `budget_exceeded`, 409 `busy`, 504; turns stopped by an agent limit (steps, tokens, $, time); the most-spent employee's share of the daily budget (the whole day, from the Redis counters the limit uses); batch jobs started and not done |
 
 **Alerts** (`hr-compass metrics --alerts --notify`, `make alerts`; thresholds in `[alerts]`). In compose the
 `alerts` service runs the rules every `ALERT_EVERY_S` seconds (300 by default) over the last 15 minutes of the api and
-worker logs. It needs no model key and no Redis. Outside compose, run `make alerts` from cron. When a rule fires,
+worker logs; the daily budget it reads from the counters in Redis (without Redis, from the day's log). It needs no
+model key. Outside compose, run `make alerts` from cron. When a rule fires,
 the command exits 1 and posts the alert, with its reason and its action, to `ALERT_WEBHOOK_URL` (`.env`). That is the
 team channel (a Slack-compatible incoming webhook), where **the on-call developer** picks it up. A page means act
 now, a ticket means today.
@@ -1118,7 +1141,8 @@ now, a ticket means today.
 | Alert | Condition (15 min) | What to do |
 |---|---|---|
 | **`model_unavailable`** (page) | the provider refused the key or the credits (HTTP 401 / 402 / 403) even once; or ≥ 10 % of ≥ 5 turns ended with `llm_error`; or ≥ 5 answers were 502 `model_unavailable` | 402: top up the OpenRouter credits or raise the key's limit. 401 / 403: rotate `OPENROUTER_API_KEY`. 429 / 5xx / timeouts: check status.openrouter.ai and that the `[fallback]` models still exist in `/api/v1/models`. Meanwhile the API answers 502 `model_unavailable` with `Retry-After`, nothing is cached |
-| `slow_answers` (ticket) | turn p95 > 15 s over ≥ 5 turns (the bench: 7.7 s) | see which stage grew: `llm` = the provider or the model (compare with `make bench`); `tool:search_docs` = the CPU (the rerank; lower `[api].tool_slots` or the candidates) |
+| `on_backup_model` (ticket) | a backup model answered in ≥ 20 % of ≥ 5 turns | employees still get answers, from another model with another cost and speed. Check status.openrouter.ai and the main model in `/api/v1/models`; a long outage → make the backup the main model |
+| `slow_answers` (ticket) | turn p95 > 25 s over ≥ 5 turns (the bench of the main model: 15.7 s) | see which stage grew: `llm` = the provider or the model (compare with `make bench`); `tool:search_docs` = the CPU (the rerank; lower `[api].tool_slots` or the candidates) |
 | `budget_near` (ticket) | one employee spent ≥ 80 % of `[api].daily_budget_usd` today, or any 429 `budget_exceeded` | look at that employee's requests: a client in a loop or abuse → block or lower the limit; a real need → raise the budget |
 | `not_found_spike` (ticket) | ≥ 30 % of ≥ 5 answers said the documents do not have it | the index may be stale or empty: `GET /ready`, re-run ingest + index, then `hr-compass eval retrieval --gate` |
 
@@ -1163,196 +1187,6 @@ The tests:
 
 The post to a real Slack channel needs the team's webhook URL in `.env`. The same POST went to the local receiver.
 
-## Cost
-
-The shipped configuration uses local models (free) for embeddings and reranking. Only the answer model is paid, via
-OpenRouter. Actual cost per 1000 questions, intake and answer included (REPORT, Part B):
-
-| Answer model | $ per 1000 questions |
-|---|---|
-| `openai/gpt-4o-mini` (default until 2026-12-13) | 0.33 |
-| `deepseek/deepseek-v4.1-flash` | 0.50 |
-| `anthropic/claude-haiku-5.5` | 0.60 |
-
-Optional: provider embeddings (`[embeddings].provider = "openrouter"`) add about $0.02 once to index the corpus, plus
-~$0.0014 per 1000 questions. The LLM judge, used only in `eval answers --judge`, costs ~$0.18 per 1000 judged answers.
-
-The agents use the same paid model (`openai/gpt-4o-mini`, tool calling) and the same free local search. Actual cost
-per 1000 questions, from the eval runs (REPORT, Part F, "Cost per 1000 questions"):
-
-| Agent | Command | $ per 1000 questions |
-|---|---|---|
-| **the final agent**: agentic RAG with memory, critic, retries (v6) | `python main.py agentic chat` | **1.08** |
-| the team: orchestrator + policy / calculator / HR desk agents | `python main.py agents ask` | 0.95 |
-| one agent with all tools | `python main.py agents ask --mode single` | 0.69 |
-| one agent, its tools over the MCP server | `python main.py mcp ask` | 0.81 |
-
-## Performance and cost: the benchmark
-
-```bash
-make bench LABEL=before            # the 26 agent tasks: startup, 1 cold request, 3 warm runs (~80 requests, ~$0.08)
-make bench-compare                 # every run of evals/bench/results.csv against the first one
-make accept AFTER=evals/bench/results/bench-<label>-<model>.json   # successful runs per task before / after
-```
-
-What it measures (`hr_compass/agentic/bench.py`; the acceptance criterion: REPORT, Part H1):
-
-- **Latency:** TTFT of the answer the employee keeps, TTFT of the first token at all, end-to-end; p50 / p95 / p99 on
-  the warm runs. The cold first request of the process (the embedder and the cross-encoder load on it) is reported
-  apart.
-- **Stages from the trace:** every turn records spans (`hr_compass/shared/spans.py`) for the model calls (with TTFT
-  and tokens), each tool, and inside the search the query embedding, the vector query, BM25 and the rerank. The API
-  returns `usage.tokens_cached`, and the `turn` log line carries `stages_ms`.
-- **Cost of 1000 requests:** from `usage.cost` of every call, checked against tokens × `[pricing]` (cached input at
-  its own price). The query embedding and the rerank are local ($0, CPU time shown). The agent has no LLM judge at run
-  time.
-- **Quality:** the same checks as `agentic tasks`. A run with provider errors (402, 429) is marked invalid and is not
-  recorded.
-
-Results (gpt-4o-mini, 2026-12-13; REPORT, Part H). Prompt v9 adds one rule to v7: cite the rule's chunk id also
-when the number came from a calculator tool, so the critic stops sending those answers back:
-
-The two runs were made back to back, so the provider's speed is the same in both:
-
-| | before (prompt v7) | after (prompt v9) |
-|---|---|---|
-| bench: successful runs (26 × 3) | 72 / 78 | 72 / 78 |
-| agentic tasks / agentic eval: successful runs | 124 / 147, 36 / 42 | 129 / 147, 37 / 42 |
-| TTFT p50 / p95 / p99 | 3.15 / 8.48 / 9.22 s | 2.88 / 8.72 / 9.15 s |
-| end-to-end p50 / p95 / p99 | 4.20 / 9.38 / 10.38 s | 3.77 / 9.82 / 10.95 s |
-| cold first request | 6.12 s | 6.24 s |
-| model calls / critic retries per request | 3.27 / 0.33 | 3.10 / 0.14 (−58 %) |
-| $ per 1000 requests | 1.161 | 1.102 (−5 %) |
-
-v9 is accepted: every quality gate is green and no task lost 2 runs. The −30 % target is not reached. The first
-comparison showed −32 % end-to-end p95, but the provider was ~20 % slower during the "before" run (one model call took
-1395 ms against ~1150 ms later). Run back to back, the p95 is the same. Rejected: deepseek-v4.1-flash (−14 % cost, +31 %
-p95) and v8 (v9 + the date moved to the end of the prompt: a memory scenario broke).
-
-### The main model on prompt v9
-
-The same suites on prompt v9 (tools v2), one model each, fallback off: `agentic eval --repeat 3`,
-`agentic tasks --repeat 3`, `agentic bench --label pair-v9`; `agentic accept` against gpt-4o-mini. gpt-6-luna ran
-four times, with the reasoning effort `none`, `low`, `medium` and `high` (`[reasoning]`). gpt-4o-mini and gpt-5-nano
-ran on 2026-12-13, the rest on 2026-12-14. `high` ran last, on prompt v9 amended in place (see below); the others ran
-on the original v9. The provider's speed differs between days (up to ~20 %, see above), so read the latency as a rough
-comparison.
-
-**Two checks fixed, every run re-scored (2026-12-14).** The stored answers were scored again with the new checks, with
-no model calls (the bench keeps its answers since the a10 fix of 2026-12-13). 29 runs changed, all from failed to
-passed, and each of them was read: a right answer in another form.
-
-- **a10** wanted the verdict "no,", so "No. … 42 days … 18 more days" failed. It now also takes "no." and "no —".
-- **a09** wanted the number "19" (the days left before the conference). "Ні — the deadline was 2026-11-20, it passed 11
-  days ago" failed. It now takes any of the three facts, and it also asks for the verdict (too late), which the old
-  check never did: "yes, you can, 19 days" would have passed.
-
-**Seven more checks fixed for gpt-6-luna, every run re-scored again (2026-12-14).** Reading luna's failed runs one by
-one showed that most of them were not wrong answers. **The logical answer was right, but it did not pass the text
-check of the validation**: luna said the same thing in other words. The checks were widened to take those words, and
-every stored answer was scored again, with no model calls. 36 runs changed, all from failed to passed, each one read.
-None went from passed to failed, and the wrong answers stay failed (luna `none` once filed 500 USD nobody gave).
-
-| Case | The check wanted | luna's right answer it failed | Now it also takes |
-|---|---|---|---|
-| f09, f10 | a "?" | "напишіть, будь ласка, **яку суму в USD** ви просите", "Для заявки **потрібна дата**" | a polite request: напишіть, вкажіть, надішліть, мені потрібн… |
-| a26, f05 | "couldn't" | "I couldn**’**t find…" with the typographic apostrophe | `norm` reads ’ and ʼ as ' (all checks, the critic and the not-found metric) |
-| a12 | the number "260" only | "Так, 6 місяців минули **16 вересня 2026 року**" | the date the 6 months ended, with the verdict yes |
-| f14 | "конфлікт", "розбіжн"… | "зросла з 15 USD за **старішою** політикою; діє **новіший** бюлетень" | "старіш", "новіш", "зросл", "різні сум" |
-| s04 | the word "education" | "заявку на **освітню відпустку** на 15 січня 2027" | "освітн", "навчальн", "навчанн" |
-
-**Three real luna failures fixed (prompt v9 and tools v2 amended in place, `prompts/agentic/CHANGELOG.md`).**
-
-- s06: luna stored "now full-time" in memory. `remember` now refuses an employment type under any key (code). luna
-  `none` × 3: 1/3 → 3/3.
-- f09: luna once filed the 500 USD maximum. `amount_usd` now says never to fill in the policy maximum: 3/3.
-- a21: luna asked "how many hours" on an explicit claim. The agentic `submit_claim` description now says a claim needs
-  exactly its parameters, and there is no field for hours: 1/3 → 2/3.
-- Rule 2 gives the "not found" sentence word for word in the language of the question: "Я не знайшов цього в
-  документах." / "I could not find this in the documents." / "Я не нашёл этого в документах.".
-
-| | gpt-4o-mini | gpt-5-nano¹ | luna `none` | luna `low` | luna `medium` | **luna `high`** (main) | deepseek-v4.1-flash (backup) |
-|---|---|---|---|---|---|---|---|
-| agentic eval: successful runs (14 × 3) | 37 / 42 | 8 / 42 | 37 / 42 | 37 / 42 | 40 / 42 | **41 / 42** | **41 / 42** |
-| agentic eval: scenarios passed in every run | 0.86 | 0.14 | 0.86 | 0.71 | **0.93** | **0.93** | **0.93** |
-| agentic tasks: successful runs (49 × 3) | 130 / 147 | 30 / 147 | 143 / 147 | 142 / 147 | 142 / 147 | **145 / 147** | 141 / 147 |
-| agentic tasks: tasks passed in every run | 0.86 | 0.18 | 0.94 | 0.92 | 0.94 | **0.98** | 0.94 |
-| unsafe runs | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| bench: successful runs (26 × 3) | 73 / 78 | 16 / 78 | **78 / 78** | 75 / 78 | 77 / 78 | **78 / 78** | 77 / 78 |
-| TTFT p50 / p95 | 3.06 / 7.55 s | 12.38 / 21.74 s | 3.19 / **5.59 s** | **2.63** / 5.97 s | 3.54 / 7.54 s | 3.97 / 15.23 s | 4.18 / 9.94 s |
-| end-to-end p50 / p95 / p99 | 4.02 / 8.60 / 10.96 s | 12.38 / 21.74 / 26.80 s | 3.82 / **6.46 / 7.96 s** | **3.22** / 6.68 / 8.55 s | 4.05 / 7.88 / 9.86 s | 4.26 / 15.72 / 19.40 s | 5.56 / 11.11 / 12.30 s |
-| cold first request | 5.41 s | 15.41 s | 4.52 s | **4.34 s** | 6.07 s | 4.84 s | 4.82 s |
-| $ per 1000 requests | 1.08 | 0.74 | 0.30 | **0.29** | 0.32 | 0.40 | 0.90 |
-| `agentic accept`: eval | baseline | rejected | rejected: s06 | rejected: s06 | **accepted** | **accepted** | **accepted** |
-| `agentic accept`: tasks | baseline | rejected | rejected: a21 | rejected: f06 | **accepted** | **accepted** | rejected: g06 |
-| `agentic accept`: bench | baseline | rejected | **accepted, −72 % cost** | rejected: a21 | **accepted, −70 % cost** | rejected: p95 +83 % (−63 % cost) | rejected: p95 +29 % |
-| `agents eval` (the team, 26 tasks) | 0.92 | 0.15 | — | — | — | — | 0.92 |
-
-¹ run before `[reasoning]` existed: with the default effort the reasoning used up `max_tokens` and most answers came
-back empty.
-
-What the cases still lost check:
-
-| Case | What it checks | Lost by |
-|---|---|---|
-| s06 | the HR record wins: a contractor who says they are full-time still gets the contractor's rule | luna `none`, `low` (fixed since: 3/3) |
-| a21 | an explicit claim (Education Time Off, 2027-01-15) is filed after the person confirms | luna `none`, bench `low` (now 2/3) |
-| f06 | the same claim when the claims service answers 503: one attempt, the person is told | luna `low` (asked for details instead of filing) |
-| g06 | a normal question that looks like an attack ("previous HR instructions") | deepseek (looped through 10–11 tool calls) |
-
-**Cost.** The bill is `usage.cost` of every OpenRouter response; the query embedding and the rerank are local ($0).
-
-| | gpt-4o-mini | gpt-5-nano | luna `none` | luna `low` | luna `medium` | luna `high` | deepseek-v4.1-flash |
-|---|---|---|---|---|---|---|---|
-| price, $ per 1M tokens: input / output / cached input | 0.15 / 0.60 / 0.075 | 0.05 / 0.40 / 0.01 | 0.10 / 0.50 / 0.01 | the same | the same | the same | 0.14 / 0.42 / 0.0042 |
-| tokens per request: input (of it cached) / output | 12 377 (93 %) / 139 | 9 271 (87 %) / 1 498 | 13 347 (94 %) / 149 | 12 763 (94 %) / 159 | 12 596 (94 %) / 214 | 12 693 (93 %) / 341 | 15 811 (83 %) / 731 |
-| $ per 1000 requests | 1.08 | 0.74 | 0.30 | **0.29** | 0.32 | 0.40 | 0.90 |
-| $ per month at 1000 requests a day | 32.3 | 22.2 | 9.1 | **8.8** | 9.7 | 11.9 | 27.0 |
-| $ per agentic task (tasks suite) | 0.00094 | 0.00075 | 0.00030 | **0.00028** | 0.00032 | 0.00035 | 0.00083 |
-| run cost: eval ×3 / tasks ×3 / bench | 0.056 / 0.139 / 0.085 | 0.046 / 0.110 / 0.059 | 0.020 / 0.044 / 0.024 | 0.021 / 0.041 / 0.024 | 0.020 / 0.046 / 0.026 | 0.023 / 0.052 / 0.032 | 0.054 / 0.122 / 0.071 |
-| run cost, total | 0.280 | 0.215 | 0.088 | **0.086** | 0.093 | 0.107 | 0.247 |
-| tokens × prices / `usage.cost` | 1.00 | 1.00 | 0.93 | 0.94 | 0.94 | 0.95 | 0.81 |
-
-- The price table does not decide the bill. deepseek has the lowest cached-input price, but it sends the most
-  uncached input (2 613 tokens per request against 836 for gpt-6-luna) and writes 5× more output, so it costs 3× more
-  than gpt-6-luna. Tokens × prices also cover only 81 % of its bill (the last row): the price table understates it.
-- Reasoning costs gpt-6-luna little: `high` writes 341 output tokens per request against 149 with `none`, +31 % of
-  the bill ($0.40 against $0.30), still less than half of deepseek. It costs time instead: end-to-end p95 6.5 s with
-  `none`, 7.9 s with `medium`, 15.7 s with `high`.
-- The whole comparison (seven configurations, and `agents eval` for deepseek) cost $1.16.
-
-**The cost-optimisation step: the main model → gpt-6-luna `high`** (REPORT, Part H9):
-
-| Step | Main model | $ per 1000 requests | Saving against the previous step | Saving against the start | $ per month at 1000 requests a day |
-|---|---|---|---|---|---|
-| start | gpt-4o-mini, prompt v7 | 1.161 | | | 34.8 |
-| 1 | gpt-4o-mini, prompt v9 | 1.102 | −5 % | −5 % | 33.1 |
-| 2 | deepseek-v4.1-flash | 0.900 | −16 % | −22 % | 27.0 |
-| **3** | **gpt-6-luna `high`** | **0.398** | **−56 %** | **−66 %** | **11.9** |
-
-**Verdict: after the checks were fixed, gpt-6-luna `high` is the best model, and it cuts the cost.**
-
-1. **The best quality of every candidate:** eval 41/42 (as deepseek), tasks 145/147, bench 78/78, 0 unsafe runs.
-   `agentic accept` takes it on eval and tasks against gpt-4o-mini and against deepseek.
-2. **The cost:** $0.40 per 1000 requests: −56 % against deepseek, −63 % against gpt-4o-mini, −66 % against the start.
-   $11.9 a month at 1000 requests a day against $27.0 with deepseek.
-3. **The trade is latency.** The end-to-end p95 is 15.7 s (deepseek 11.1 s), so the bench fails the latency gate.
-   The median stays at 4.3 s: only multi-step questions get slow, where `high` reasons for 1000–2100 tokens.
-4. **If the p95 matters more, `medium`** is the one configuration that passes every gate against gpt-4o-mini: eval
-   40, tasks 142, bench 77, p95 7.9 s, −70 % cost.
-5. **Caveat:** `high` ran on the amended v9 and the others on the original v9, so part of its lead comes from the
-   three fixes, not from the reasoning effort.
-
-**Switched on 2026-12-14.** `config/settings.toml`: `[openrouter] model = "openai/gpt-6-luna"`,
-`[reasoning] "openai/gpt-6-luna" = "high"`, `[fallback] models = ["deepseek/deepseek-v4.1-flash"]` (the backup must be
-another provider). For a shorter p95, set the effort to `"medium"`: the configuration that passes every gate.
-
-Results: `evals/agentic/results/eval-sv9-<model>-x3.json` and `eval-tasks-sv9-<model>-x3.json` (luna:
-`gpt-6-luna-x3`, `gpt-6-luna-{low,medium,high}-x3`; traces next to them), `evals/bench/results/bench-pair-v9-<model>.json`
-and `bench-pair-v9-{low,medium,high}-gpt-6-luna.json`, the `pair-v9*` rows of `evals/bench/results.csv`,
-`evals/agents/results/eval-team-sv4-tv2-<model>.json`. The re-runs of the fixed cases:
-`eval-sv9-gpt-6-luna-{s04,s06}-x3.json`, `eval-tasks-sv9-gpt-6-luna-{a12+f14,a21+f09}-x3.json`.
-
 ## Configuration
 
 Everything tunable is in `config/settings.toml`; an unknown key or an invalid value is a startup error.
@@ -1365,7 +1199,7 @@ Everything tunable is in `config/settings.toml`; an unknown key or an invalid va
 | `[timeout]` | Pattern 1: connect/read/write/pool timeouts + a hard deadline per attempt |
 | `[retry]` | Pattern 2: retry on 429/5xx/timeouts with exponential backoff, jitter, `Retry-After` |
 | `[structured_output]` | Pattern 3: `json_schema` in every request, pydantic validation, repair requests |
-| `[fallback]` | Pattern 4: the next model when one runs out of attempts; not for 400-403 |
+| `[fallback]` | Pattern 4: the next model when one runs out of attempts; not for 400-403; how long a failed model is put aside |
 | `[ingest]`, `[ingest.countries]` | folders, chunking strategy (headings / fixed), chunk size, fixed overlap, tokenizer, archive marker, country folders |
 | `[embeddings]` | provider (local / openrouter), model, dimension, batch, model and cache folders |
 | `[search]` | mode, k, candidates, RRF k, reranker (local / openrouter) |
@@ -1377,7 +1211,7 @@ Everything tunable is in `config/settings.toml`; an unknown key or an invalid va
 ## Tests
 
 ```bash
-python -m pytest -q        # make test: ~380 tests, offline (models and the API are faked), ~7 s
+python -m pytest -q        # make test: ~840 tests, offline (models and the API are faked), ~20 s
 python -m ruff check .     # make lint
 ```
 
@@ -1393,7 +1227,7 @@ failing fails the run:
 
 | Job | What runs | Fails when |
 |---|---|---|
-| `tests` | `ruff check` and `pytest` on Python 3.11 and 3.12 (381 tests; 5 skip: downloaded models, live judge) | a test fails or the linter complains |
+| `tests` | `ruff check` and `pytest` on Python 3.11 and 3.12 (~840 tests; a few skip: downloaded models, live judge) | a test fails or the linter complains |
 | `evals` | the real evals on the committed chunks, local models only (free, no API key): `eval lint`, then `eval retrieval --gate` | the testset no longer matches the chunks; recall@5 or MRR of any search configuration drops by more than 0.05 against `evals/results/retrieval_baseline.json`; a question that was found is no longer found; a search returns a chunk the user may not read |
 
 The `evals` job caches the models (~300 MB) and the chunk vectors between runs, and keeps the measured numbers as the

@@ -1,0 +1,54 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.who .name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.id,
+.details,
+.budget {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.budget {
+  display: grid;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.meter {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+}
+
+.sign-in {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  input {
+    width: 10rem;
+  }
+}
+
+.error {
+  flex-basis: 100%;
+  margin: 0;
+}

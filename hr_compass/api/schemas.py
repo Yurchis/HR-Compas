@@ -47,6 +47,58 @@ class ActionOut(BaseModel):
     expires_at: str
 
 
+class TraceSpan(BaseModel):
+    """One timed stage of the turn (shared/spans.py): names, numbers and statuses, never texts."""
+
+    stage: str = Field(description="guard_in | memory | context | llm | tool:<name> | critic | guard_out; a dotted "
+                       "name (search.embed, search.rerank) is a part of the stage it runs in")
+    at_ms: float = Field(description="when it started, from the start of the turn")
+    ms: float
+    step: int | None = Field(None, description="llm: the model call's number in the turn")
+    model: str | None = Field(None, description="llm: the model that answered (a fallback shows here)")
+    tokens_in: int | None = None
+    tokens_cached: int | None = None
+    tokens_out: int | None = None
+    usd: float | None = Field(None, description="llm: the provider's cost of the call")
+    ttft_ms: float | None = Field(None, description="llm: time to the first streamed token")
+    tool_calls: int | None = Field(None, description="llm: the tools the model asked for")
+    status: str | None = Field(None, description="tool: ok | error | blocked | ...")
+    waited_ms: float | None = Field(None, description="tool: the wait for a tool slot, included in ms")
+    candidates: int | None = Field(None, description="search.rerank: the chunks reranked")
+    model_load: bool | None = Field(None, description="a local model was loaded during the stage")
+    error: str | None = Field(None, description="llm: the error type when the call failed")
+
+
+class TraceTool(BaseModel):
+    name: str
+    status: str
+    step: int | None = Field(None, description="the model call that asked for it")
+
+
+class TraceGuard(BaseModel):
+    stage: str = Field(description="input | retrieval | output")
+    decision: str = Field(description="allow | redact | block")
+    ms: float | None = None
+
+
+class TurnTrace(BaseModel):
+    """How the turn went: the numbers of the turn's log line, for the UI's details panel. No question, answer,
+    arguments or document texts: they may hold personal data, and the employee already sees what is theirs."""
+
+    seconds: float = Field(description="the agent's turn, start to end, on the server")
+    model_calls: int
+    tool_calls: list[TraceTool] = []
+    critic_returns: int = Field(0, description="times the critic sent the answer back for a fix")
+    critic_unresolved: bool = Field(False, description="the answer went out with a critic remark")
+    guards: list[TraceGuard] = []
+    searches: int = 0
+    retrieved: int = Field(0, description="the chunks the searches returned")
+    dropped_turns: int = Field(0, description="old messages left out of the context to fit its budget")
+    memory_chars: int = Field(0, description="the size of what the memory added to the context")
+    pii: dict[str, int] = Field(default={}, description="personal data masked before the model, per kind (counts)")
+    spans: list[TraceSpan] = []
+
+
 class AskOut(BaseModel):
     answer: str
     conversation_id: str
@@ -59,6 +111,8 @@ class AskOut(BaseModel):
     pending_actions: list[ActionOut] = Field(default=[], description="Confirm or reject each one: "
                                              "POST /v1/actions/{id}/confirm or /reject")
     usage: Usage = Usage()
+    trace: TurnTrace | None = Field(None, description="How the turn went (timings, model calls, tools, checks); "
+                                    "None for an answer from the cache")
 
 
 class Turn(BaseModel):

@@ -173,6 +173,87 @@ def test_the_next_model_answers_when_the_main_one_gives_up():
     assert (reply.content, reply.model, reply.usd) == ("ok", "backup", 0.0001) and seen == ["main", "backup"]
 
 
+OK = {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}]}
+
+
+class Clock:
+    now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def chats(s: Settings, handler, clock: Clock, pauses: list[float]) -> None:
+    """One chat per pause (seconds before it), on one AsyncToolLLM, as the steps and the requests of one process."""
+    async def go():
+        async with OpenRouterClient(s, transport=httpx.MockTransport(handler)) as client:
+            llm = AsyncToolLLM(s, client, clock=clock)
+            for pause in pauses:
+                clock.now += pause
+                assert (await llm.chat([{"role": "user", "content": "hi"}], [])).content == "ok"
+    asyncio.run(go())
+
+
+def test_a_model_that_gave_up_is_not_asked_again_until_its_cooldown_ends():
+    s = settings(model="main", fallback=FallbackConfig(models=("backup",), cooldown_s=60))
+    answers = {"main": httpx.Response(503, json={"error": {"message": "down"}}),
+               "backup": httpx.Response(200, json=OK)}
+    handler, seen = by_model(answers)
+
+    chats(s, handler, Clock(), [0, 5, 5])
+    assert seen == ["main"] * 3 + ["backup"] * 3         # the retries of the main model are paid once, not per step
+
+    seen.clear()
+    chats(s, handler, Clock(), [0, 61])
+    assert seen == (["main"] * 3 + ["backup"]) * 2       # after the cooldown it gets another chance
+
+
+def test_the_main_model_is_back_after_it_recovers():
+    s = settings(model="main", retry=RetryConfig(max_retries=0), fallback=FallbackConfig(models=("backup",)))
+    replies = [httpx.Response(503, json={"error": {"message": "down"}}), httpx.Response(200, json=OK),
+               httpx.Response(200, json=OK)]
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content)["model"])
+        return replies.pop(0) if seen[-1] == "main" else httpx.Response(200, json=OK)
+
+    chats(s, handler, Clock(), [0, 61, 1])
+    assert seen == ["main", "backup", "main", "main"]
+
+
+def test_a_paused_model_is_the_last_resort_when_the_backup_fails_too():
+    s = settings(model="main", retry=RetryConfig(max_retries=0), fallback=FallbackConfig(models=("backup",)))
+    down = httpx.Response(503, json={"error": {"message": "down"}})
+    replies = {"main": [down, httpx.Response(200, json=OK)], "backup": [httpx.Response(200, json=OK), down]}
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content)["model"])
+        return replies[seen[-1]].pop(0)
+
+    chats(s, handler, Clock(), [0, 1])
+    assert seen == ["main", "backup", "backup", "main"]
+
+
+def test_a_request_the_model_cannot_take_does_not_put_it_aside():
+    s = settings(model="main", fallback=FallbackConfig(models=("backup",)))
+    handler, seen = by_model({"main": httpx.Response(413, json={"error": {"message": "too long"}}),
+                              "backup": httpx.Response(200, json=OK)})
+
+    chats(s, handler, Clock(), [0, 1])
+    assert seen == ["main", "backup"] * 2
+
+
+def test_every_answer_of_a_backup_is_logged_for_the_alert(caplog):
+    s = settings(model="main", retry=RetryConfig(max_retries=0), fallback=FallbackConfig(models=("backup",)))
+    handler, _ = by_model({"main": httpx.Response(503, json={"error": {"message": "down"}}),
+                           "backup": httpx.Response(200, json=OK)})
+    with caplog.at_level("WARNING"):
+        chats(s, handler, Clock(), [0, 1, 1])
+    assert [r.getMessage() for r in caplog.records].count("fallback model answered") == 3
+
+
 def test_a_key_or_payment_error_is_not_fallen_back_on():
     s = settings(model="main", fallback=FallbackConfig(models=("backup",)))
     handler, seen = by_model({"main": httpx.Response(402, json={"error": {"message": "no credits"}})})

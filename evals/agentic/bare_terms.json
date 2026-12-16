@@ -1,0 +1,227 @@
+{
+ "_comment": "Bare terms held out from prompt v10: messages that are only a term, none of them in evals/testset.json or in a prompt. The same format as evals/testset.json. Run: python evals/agentic/golden.py --cases evals/agentic/bare_terms.json",
+ "cases": [
+  {
+   "id": "b01",
+   "kind": "exact",
+   "groups": [
+    "all_employees"
+   ],
+   "question": "PFL-1",
+   "relevant": [
+    {
+     "source": "Handbook (US) 2026.docx",
+     "quote": "completed Request for Paid Family Leave or PFL-1 form"
+    },
+    {
+     "source": "Handbook (US) 2026.docx",
+     "quote": "insurance carrier's PFL-1 Form"
+    }
+   ],
+   "must": [
+    [
+     "family leave",
+     "pfl"
+    ]
+   ],
+   "reference": "The request form for Paid Family Leave: the employee fills in their part and gives it to HR."
+  },
+  {
+   "id": "b02",
+   "kind": "exact",
+   "groups": [
+    "all_employees"
+   ],
+   "question": "NYSIF",
+   "relevant": [
+    {
+     "quote": "NYSIF"
+    }
+   ],
+   "must": [
+    [
+     "insurance",
+     "carrier",
+     "disability"
+    ]
+   ],
+   "reference": "The company's insurance carrier for short-term disability and Paid Family Leave."
+  },
+  {
+   "id": "b03",
+   "kind": "exact",
+   "groups": [
+    "all_employees"
+   ],
+   "question": "Jury duty",
+   "relevant": [
+    {
+     "source": "Handbook (US) 2026.docx",
+     "quote": "3-10. Jury Duty Leave"
+    },
+    {
+     "source": "Handbook (US) 2026.docx",
+     "quote": "expected length of jury duty service"
+    }
+   ],
+   "must": [
+    [
+     "time off",
+     "leave",
+     "summon"
+    ]
+   ],
+   "reference": "Employees get time off for jury duty as required by law and keep management informed."
+  },
+  {
+   "id": "b04",
+   "kind": "exact",
+   "groups": [
+    "all_employees"
+   ],
+   "question": "Bereavement",
+   "relevant": [
+    {
+     "source": "Handbook (US) 2026.docx",
+     "quote": "3-12. Bereavement Leave"
+    },
+    {
+     "source": "Handbook (US) 2026.docx",
+     "quote": "prior to commencing bereavement leave"
+    }
+   ],
+   "must": [
+    [
+     "family"
+    ],
+    [
+     "paid"
+    ]
+   ],
+   "reference": "Full-time employees get paid time off after the death of an immediate family member."
+  },
+  {
+   "id": "b05",
+   "kind": "exact",
+   "groups": [
+    "all_employees"
+   ],
+   "question": "Lactation room",
+   "relevant": [
+    {
+     "source": "Handbook (US) 2026.docx",
+     "quote": "3-7. New York City Lactation Room"
+    },
+    {
+     "source": "Handbook (US) 2026.docx",
+     "quote": "the term “lactation room” means"
+    },
+    {
+     "source": "Handbook (US) 2026.docx",
+     "quote": "designated to serve as a lactation room"
+    }
+   ],
+   "must": [
+    [
+     "breast milk",
+     "express milk",
+     "pump"
+    ]
+   ],
+   "reference": "A sanitary private place, not a restroom, to express breast milk; employees may request access."
+  },
+  {
+   "id": "b06",
+   "kind": "exact",
+   "groups": [
+    "all_employees"
+   ],
+   "question": "IDP",
+   "relevant": [
+    {
+     "quote": "Individual Development Plan (IDP) Process"
+    },
+    {
+     "quote": "IDPs are created and maintained in Teamflect"
+    },
+    {
+     "quote": "The IDP process can be initiated by"
+    },
+    {
+     "quote": "Individual Development Plans (IDPs) are created"
+    }
+   ],
+   "must": [
+    [
+     "development plan"
+    ]
+   ],
+   "reference": "Individual Development Plan, kept in Teamflect."
+  },
+  {
+   "id": "b07",
+   "kind": "cross-lingual",
+   "groups": [
+    "all_employees"
+   ],
+   "question": "Ротація",
+   "relevant": [
+    {
+     "quote": "Rotation Eligibility"
+    },
+    {
+     "quote": "If the rotation moves the employee"
+    },
+    {
+     "quote": "Rotation Confirmation Letter"
+    }
+   ],
+   "must": [
+    [
+     "відділ",
+     "рол",
+     "посад",
+     "департамент"
+    ]
+   ],
+   "reference": "Перехід до іншого відділу чи ролі."
+  },
+  {
+   "id": "b08",
+   "kind": "cross-lingual",
+   "groups": [
+    "all_employees"
+   ],
+   "question": "Мобільний зв'язок",
+   "relevant": [
+    {
+     "quote": "mobile communication compensation is 25 USD per month"
+    }
+   ],
+   "must": [
+    [
+     "25"
+    ]
+   ],
+   "reference": "Компенсація 25 USD на місяць."
+  },
+  {
+   "id": "b09",
+   "kind": "no_answer",
+   "groups": [
+    "all_employees"
+   ],
+   "question": "XZ-900",
+   "reference": "Not in the documents."
+  },
+  {
+   "id": "b10",
+   "kind": "no_answer",
+   "groups": [
+    "all_employees"
+   ],
+   "question": "Sabbatical",
+   "reference": "Not in the documents."
+  }
+ ]
+}

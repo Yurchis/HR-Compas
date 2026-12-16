@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from contextlib import ExitStack
 from pathlib import Path
 from typing import Any
@@ -14,7 +15,7 @@ from redis.exceptions import RedisError
 from hr_compass.api import limits
 from hr_compass.api.deps import RuntimeDep, Who
 from hr_compass.api.schemas import BudgetOut, Health, MeOut, Profile, Ready
-from hr_compass.shared import metrics
+from hr_compass.shared import metrics, spend
 from hr_compass.shared.settings import Settings
 
 router = APIRouter()
@@ -22,7 +23,7 @@ router = APIRouter()
 LOGS = ("api.log", "worker.log")      # the files of the API and the batch worker in [logging].dir (compose: a volume)
 
 
-def live_metrics(settings: Settings, window_min: float | None) -> dict[str, Any]:
+def live_metrics(settings: Settings, window_min: float | None, spent: dict[str, float]) -> dict[str, Any]:
     paths: list[Path] = [settings.logging.dir / name for name in LOGS]
     with ExitStack() as stack:
         records = metrics.read([stack.enter_context(p.open(encoding="utf-8")) for p in paths if p.is_file()])
@@ -30,7 +31,7 @@ def live_metrics(settings: Settings, window_min: float | None) -> dict[str, Any]
         return {"sources": [str(p) for p in paths], "signals": None, "alerts": [],
                 "note": "no JSON log lines yet: the logs go to a file only with HR_COMPASS_LOG_FILE (compose sets it)"}
     s = metrics.signals(metrics.last(records, window_min or settings.alerts.window_min),
-                        settings.api.daily_budget_usd)
+                        settings.api.daily_budget_usd, spent or metrics.spent_in_log(records))
     return {"sources": [str(p) for p in paths if p.is_file()], "signals": s,
             "alerts": metrics.evaluate(s, settings.alerts)}
 
@@ -40,7 +41,11 @@ async def live(rt: RuntimeDep, window_min: float | None = Query(None, gt=0, le=1
     """The four signals (latency, traffic, errors, saturation) over the last window of this service's JSON logs, and
     the alert rules on them, as `hr-compass metrics --alerts --json` computes them. Read-only: nothing is sent; the
     `alerts` service of compose is the one that notifies."""
-    return JSONResponse(await asyncio.to_thread(live_metrics, rt.settings, window_min))
+    try:
+        spent = await spend.spent_on(rt.redis, spend.utc_day(time.time()))
+    except (RedisError, OSError):
+        spent = {}                                 # the metrics matter most when something is down: use the log
+    return JSONResponse(await asyncio.to_thread(live_metrics, rt.settings, window_min, spent))
 
 
 @router.get("/health", response_model=Health, tags=["system"])

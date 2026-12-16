@@ -1,0 +1,104 @@
+<div class="log" #log role="log" aria-live="polite">
+  @for (message of store.messages(); track message.id) {
+    @if (message.role === 'user') {
+      <div class="message user">{{ message.text }}</div>
+    } @else {
+      <div class="message assistant" [class.error]="message.state === 'error'">
+        @let answer = cited(message);
+        @if (message.text) {
+          <div class="answer" [innerHTML]="answer.text | markdown"></div>
+        }
+        @if (message.state === 'pending' || message.state === 'streaming') {
+          @if (!message.text) {
+            <div class="activity"><span class="dots" aria-hidden="true"></span>{{ message.activity }}</div>
+          }
+        }
+        @if (message.state === 'stopped') {
+          <p class="note">Stopped.</p>
+        }
+        @if (message.partial) {
+          <p class="note">The answer may be incomplete: the assistant reached its limit for one question.</p>
+        }
+        @if (message.error) {
+          <p class="error-text" role="alert">{{ message.error }}</p>
+        }
+        @if (answer.sources.length) {
+          <div class="sources">
+            <span>Sources:</span>
+            <ol>
+              @for (title of answer.sources; track title) {
+                <li>{{ title }}</li>
+              }
+            </ol>
+          </div>
+        }
+        @for (view of message.actions; track view.action.action_id) {
+          <section class="action" [attr.aria-label]="actionTitle(view.action.tool)">
+            <h3>{{ actionTitle(view.action.tool) }}</h3>
+            <dl>
+              @for (arg of view.action.args | keyvalue; track arg.key) {
+                <dt>{{ label(arg.key) }}</dt>
+                <dd>{{ value(arg.value) }}</dd>
+              }
+            </dl>
+            @switch (view.action.status) {
+              @case ('pending') {
+                <div class="buttons">
+                  <button type="button" [disabled]="view.busy"
+                          (click)="store.decide(message.id, view.action.action_id, 'confirm')">Confirm</button>
+                  <button type="button" class="secondary" [disabled]="view.busy"
+                          (click)="store.decide(message.id, view.action.action_id, 'reject')">Reject</button>
+                </div>
+              }
+              @case ('done') {
+                <p class="status done">Done.</p>
+                @if (view.action.result; as result) {
+                  <dl>
+                    @for (field of result | keyvalue; track field.key) {
+                      <dt>{{ label(field.key) }}</dt>
+                      <dd>{{ value(field.value) }}</dd>
+                    }
+                  </dl>
+                }
+              }
+              @case ('rejected') {
+                <p class="status">Rejected: nothing was sent.</p>
+              }
+            }
+            @if (view.error) {
+              <p class="error-text" role="alert">{{ view.error }}</p>
+            }
+          </section>
+        }
+        @if (message.state === 'error' && message.requestId) {
+          <p class="reference">Reference: {{ message.requestId }}</p>
+        }
+      </div>
+    }
+  } @empty {
+    <div class="welcome">
+      <p>Ask about vacations, sick leave, benefits, remote work or any other company rule.
+        Answers come from the company's HR documents and name their sources.</p>
+      <div class="examples">
+        @for (example of examples; track example) {
+          <button type="button" class="secondary" (click)="ask(example)">{{ example }}</button>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+<form class="composer" (submit)="submit($event)">
+  <textarea #question rows="2" [attr.maxlength]="maxChars" placeholder="Ask a question… (Enter to send, Shift+Enter for a new line)"
+            aria-label="Your question" (keydown)="onKeydown($event)"></textarea>
+  <div class="buttons">
+    @if (store.busy()) {
+      <button type="button" class="secondary" (click)="store.stop()">Stop</button>
+    } @else {
+      <button type="submit">Send</button>
+    }
+    <button type="button" class="secondary" [disabled]="!store.messages().length" (click)="newConversation()">
+      New conversation
+    </button>
+  </div>
+</form>

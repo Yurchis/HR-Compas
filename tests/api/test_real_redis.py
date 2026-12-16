@@ -15,6 +15,7 @@ from redis.exceptions import RedisError
 from hr_compass.api import limits
 from hr_compass.api.errors import ApiError
 from hr_compass.api.state import RedisLock
+from hr_compass.shared.spend import budget_key, utc_day
 
 URL = os.environ.get("HR_COMPASS_TEST_REDIS_URL", "")
 pytestmark = [pytest.mark.asyncio,
@@ -65,4 +66,4 @@ async def test_the_budget_adds_floats(redis):
         await limits.spend(redis, key_id, 0.0008, now)
         assert await limits.spent(redis, key_id, now) == pytest.approx(0.002)
     finally:
-        await redis.delete(f"hrc:budget:{key_id}:{limits._day(now)}")
+        await redis.delete(budget_key(key_id, utc_day(now)))

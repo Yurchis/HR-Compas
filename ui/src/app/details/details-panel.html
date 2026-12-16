@@ -1,0 +1,131 @@
+<header>
+  <h2>Details</h2>
+  <button type="button" class="secondary icon" aria-label="Hide details" title="Hide details" (click)="closed.emit()">
+    ✕
+  </button>
+</header>
+
+<section class="summary" aria-label="This conversation">
+  <dl>
+    <dt>Conversation</dt>
+    <dd>{{ chat.conversationId()?.slice(0, 8) ?? 'not started' }}</dd>
+    <dt>Turns</dt>
+    <dd>{{ totals().turns }}@if (totals().cached) { ({{ totals().cached }} from the cache) }</dd>
+    <dt>Cost</dt>
+    <dd>{{ usd(totals().usd) }}</dd>
+    <dt>Tokens</dt>
+    <dd>{{ count(totals().tokensIn) }} in · {{ count(totals().tokensCached) }} cached · {{ count(totals().tokensOut) }} out</dd>
+    <dt>Time</dt>
+    <dd>{{ ms(totals().ms) }}</dd>
+    @if (budget(); as b) {
+      <dt>Today</dt>
+      <dd>{{ usd(b.spent_usd) }} of {{ usd(b.daily_usd) }}
+        ({{ (b.daily_usd ? b.spent_usd / b.daily_usd : 0) | percent: '1.0-0' }}) · {{ b.rate_per_minute }} questions a minute</dd>
+    }
+  </dl>
+</section>
+
+<div class="turns" #list>
+  @for (view of turns(); track view.message.id) {
+    @let result = view.turn.result;
+    @let trace = result?.trace;
+    <article class="turn">
+      <h3>
+        <span class="number">#{{ view.number }}</span>
+        <span class="question" [title]="view.turn.question">{{ view.turn.question }}</span>
+        <span class="badge" [attr.data-state]="state(view)">{{ state(view) }}</span>
+      </h3>
+
+      <dl class="metrics">
+        <dt>Model</dt>
+        <dd>
+          @if (models(trace); as used) {
+            @if (used.length > 1) {
+              {{ used.join(' → ') }} <span class="flag">fallback</span>
+            } @else {
+              {{ result?.model ?? '–' }}
+            }
+          }
+        </dd>
+        <dt>Cost</dt>
+        <dd>{{ result ? usd(result.usage.usd) : '–' }}</dd>
+        <dt>Tokens</dt>
+        <dd>
+          @if (result?.usage; as u) {
+            {{ count(u.tokens_in) }} in · {{ count(u.tokens_cached) }} cached · {{ count(u.tokens_out) }} out
+          } @else { – }
+        </dd>
+        <dt>First token</dt>
+        <dd>{{ ms(view.turn.firstTokenMs) }}</dd>
+        <dt>Total</dt>
+        <dd>{{ ms(view.turn.totalMs) }}@if (trace) { · server {{ ms(trace.seconds * 1000) }} }</dd>
+        <dt>Stop</dt>
+        <dd>{{ result?.stop ?? view.turn.errorCode ?? '–' }}</dd>
+        <dt>Request</dt>
+        <dd class="mono">{{ result?.request_id ?? view.message.requestId ?? '–' }}</dd>
+      </dl>
+
+      @if (result?.cached) {
+        <p class="note">From the cache: no model was called, nothing was spent.</p>
+      }
+
+      @if (trace) {
+        <h4>Timeline</h4>
+        <ol class="timeline">
+          @for (bar of timeline(trace); track $index) {
+            <li [class.part]="bar.part" [attr.data-kind]="bar.kind">
+              <span class="stage">{{ bar.stage }}</span>
+              <span class="track"><span class="bar" [style.left.%]="bar.left" [style.width.%]="bar.width"></span></span>
+              <span class="ms">{{ ms(bar.ms) }}</span>
+              @if (bar.note) {
+                <span class="span-note">{{ bar.note }}</span>
+              }
+            </li>
+          }
+        </ol>
+
+        <h4>Agent</h4>
+        <dl class="metrics">
+          <dt>Model calls</dt>
+          <dd>{{ trace.model_calls }}</dd>
+          <dt>Tools</dt>
+          <dd>
+            @for (tool of trace.tool_calls; track $index) {
+              <span class="chip" [attr.data-status]="tool.status">{{ tool.name }}: {{ tool.status }}</span>
+            } @empty { none }
+          </dd>
+          <dt>Search</dt>
+          <dd>{{ trace.searches }} searches · {{ trace.retrieved }} chunks</dd>
+          <dt>Critic</dt>
+          <dd>{{ trace.critic_returns ? trace.critic_returns + ' sent back' : 'accepted' }}@if (trace.critic_unresolved) { · <span class="flag">a remark left</span> }</dd>
+          <dt>Guards</dt>
+          <dd>
+            @for (guard of trace.guards; track $index) {
+              <span class="chip" [attr.data-status]="guard.decision">{{ guard.stage }}: {{ guard.decision }}</span>
+            } @empty { off }
+          </dd>
+          <dt>Context</dt>
+          <dd>memory {{ count(trace.memory_chars) }} chars@if (trace.dropped_turns) { · {{ trace.dropped_turns }} old messages dropped }</dd>
+          @if (pii(trace); as kinds) {
+            @if (kinds.length) {
+              <dt>Personal data</dt>
+              <dd>masked before the model: {{ kinds.join(', ') }}</dd>
+            }
+          }
+        </dl>
+      }
+
+      <h4>Stream</h4>
+      <ol class="log">
+        @for (line of view.turn.log; track $index) {
+          <li [attr.data-kind]="line.kind"><span class="at">+{{ ms(line.atMs) }}</span>{{ line.text }}</li>
+        }
+        @if (view.turn.tokenEvents) {
+          <li data-kind="answer"><span class="at"></span>{{ view.turn.tokenEvents }} token events in all</li>
+        }
+      </ol>
+    </article>
+  } @empty {
+    <p class="empty">Ask a question: each turn shows here with its model, cost, timings and log.</p>
+  }
+</div>

@@ -34,7 +34,7 @@ from hr_compass.api import cache, limits
 from hr_compass.api.errors import ApiError
 from hr_compass.api.middleware import note
 from hr_compass.api.runtime import Runtime
-from hr_compass.api.schemas import ActionOut, AskOut, Citation, Usage
+from hr_compass.api.schemas import ActionOut, AskOut, Citation, TraceGuard, TraceSpan, TraceTool, TurnTrace, Usage
 from hr_compass.api.state import Action, Conversation, compact
 from hr_compass.shared.logging import current, kv
 
@@ -65,6 +65,21 @@ class StreamEvents(TurnEvents):
 def action_out(a: Action) -> ActionOut:
     return ActionOut(action_id=a.id, tool=a.tool, args=a.args, status=a.status, result=a.result,  # type: ignore[arg-type]
                      conversation_id=a.conversation_id, created=a.created, expires_at=a.expires_at)
+
+
+def turn_trace(trace: dict) -> TurnTrace:
+    """The agent's trace without its texts (messages, step contents, tool arguments and results, critic remarks,
+    guard rules): what the turn's log line holds, for the UI."""
+    return TurnTrace(
+        seconds=trace.get("seconds", 0.0), model_calls=len(trace.get("steps", [])),
+        tool_calls=[TraceTool(name=c["name"], status=c["status"], step=c.get("step"))
+                    for c in trace.get("tool_calls", [])],
+        critic_returns=len(trace.get("critic", [])), critic_unresolved=bool(trace.get("critic_unresolved")),
+        guards=[TraceGuard(stage=g["stage"], decision=g["decision"], ms=g.get("ms")) for g in trace.get("guards", [])],
+        searches=trace.get("searches", 0), retrieved=len(trace.get("retrieved", [])),
+        dropped_turns=trace.get("dropped", 0), memory_chars=trace.get("memory_chars", 0),
+        pii=dict(trace.get("pii") or {}),
+        spans=[TraceSpan.model_validate(s) for s in trace.get("spans", [])])
 
 
 def _unique(proposals: list[tuple[str, dict]]) -> list[tuple[str, dict]]:
@@ -160,7 +175,8 @@ class AgentService:
                       pending_actions=[action_out(a) for a in actions],
                       usage=Usage(tokens_in=trace["tokens_in"], tokens_cached=trace.get("tokens_cached", 0),
                                   tokens_out=trace["tokens_out"],
-                                  usd=round(trace["usd"], 6)))
+                                  usd=round(trace["usd"], 6)),
+                      trace=turn_trace(trace))
 
     async def _from_cache(self, conv: Conversation, question: str, hit: dict, events: TurnEvents) -> AskOut:
         if events.streaming:

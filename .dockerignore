@@ -25,3 +25,5 @@ data/memory
 data/outbox
 data/problem_corpus
 data/*.pdf
+# the web UI has its own image (ui/Dockerfile)
+ui

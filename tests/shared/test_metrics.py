@@ -16,6 +16,12 @@ from hr_compass.shared import metrics
 from hr_compass.shared.paths import ROOT
 from hr_compass.shared.settings import AlertConfig, Settings
 
+
+@pytest.fixture(autouse=True)
+def no_redis(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("REDIS_URL", raising=False)      # a developer's .env must not lead the tests to a real Redis
+
+
 INCIDENT = ROOT / "evals" / "observability" / "incident-402.jsonl"
 T0 = datetime(2026, 12, 13, 10, 0, tzinfo=UTC)
 
@@ -87,10 +93,60 @@ def test_the_window_ends_at_the_newest_line():
     ([line(11, "request", route="/v1/ask", status=200, employee="UA-002", usd=0.45)], "budget_near"),
     ([line(11, "request failed", code="budget_exceeded")], "budget_near"),
     ([turn(11, not_found=True)] * 6, "not_found_spike"),
+    ([line(11, "fallback model answered", model="backup", request_id=f"r{i}") for i in range(3)]
+     + [turn(11, request_id=f"r{i}") for i in range(3)], "on_backup_model"),            # 3 of 13 turns
 ])
 def test_each_alert_fires_on_its_condition(extra, alert):
     fired = metrics.evaluate(signals_of(healthy() + extra), AlertConfig())
     assert [f["alert"] for f in fired] == [alert] and fired[0]["action"] and fired[0]["why"]
+
+
+def test_a_turn_with_many_calls_on_the_backup_counts_once():
+    calls = [line(11, "fallback model answered", model="backup", request_id="r1")] * 4
+    s = signals_of([*healthy(), *calls, turn(11, request_id="r1")])
+    assert s["errors"]["backup_turns"] == 1 and metrics.evaluate(s, AlertConfig()) == []      # 1 of 11: a blip
+
+
+def test_the_shipped_latency_threshold_is_above_the_normal_p95_of_the_main_model():
+    """The bench of gpt-6-luna (reasoning high): p95 15.7 s. A threshold near it opens a ticket on a normal day."""
+    bench = json.loads((ROOT / "evals/bench/results/bench-pair-v9-high-gpt-6-luna.json").read_text(encoding="utf-8"))
+    p95 = metrics.percentile([r["e2e"] for r in bench["rows"] if not r["cold"]], 0.95)
+    assert Settings.load().alerts.p95_seconds > 1.5 * p95
+
+
+def spread_over_the_day() -> list[str]:
+    """$0.45 of the $0.50 budget, evenly over five hours: the last 15 minutes hold 5 % of it."""
+    return [line(m, "request", route="/v1/ask", status=200, ms=4000, employee="UA-001", usd=0.0015)
+            for m in range(300)]
+
+
+def test_the_budget_alert_sees_the_whole_day_not_the_window(tmp_path, capsys):
+    log = tmp_path / "api.log"
+    log.write_text("\n".join(spread_over_the_day()), encoding="utf-8")
+    assert metrics_command.metrics_command(Container(Settings()), args(log=[str(log)], json=True)) == 1
+    out = json.loads(capsys.readouterr().out)
+    assert [a["alert"] for a in out["alerts"]] == ["budget_near"] and "UA-001 spent 90%" in out["alerts"][0]["why"]
+
+
+def test_yesterdays_spend_is_not_todays():
+    yesterday = line(-11 * 60, "request", route="/v1/ask", status=200, employee="UA-001", usd=0.45)
+    today = line(0, "request", route="/v1/ask", status=200, employee="UA-001", usd=0.01)
+    records = metrics.read([io.StringIO(f"{yesterday}\n{today}")])
+    assert metrics.spent_in_log(records) == {"UA-001": pytest.approx(0.01)}
+
+
+def test_the_redis_counters_win_over_the_log_and_the_log_stands_in_for_them(tmp_path, monkeypatch, capsys):
+    """The counters hold what the access log does not: the batch worker's turns."""
+    calm, seen = tmp_path / "calm.log", []
+    calm.write_text("\n".join(healthy()), encoding="utf-8")
+    monkeypatch.setattr(metrics_command, "spent_in_redis", lambda day: seen.append(day) or {"US-001": 0.41})
+    assert metrics_command.metrics_command(Container(Settings()), args(log=[str(calm)])) == 1
+    assert "employee US-001 spent 82% of the daily budget" in capsys.readouterr().out and seen == ["2026-12-13"]
+
+
+def test_an_unreachable_redis_does_not_stop_the_alerts(monkeypatch):
+    monkeypatch.setenv("REDIS_URL", "redis://127.0.0.1:1/0")
+    assert metrics_command.spent_in_redis("2026-12-13") == {}
 
 
 def test_a_rate_alert_needs_enough_turns():

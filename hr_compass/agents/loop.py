@@ -109,21 +109,35 @@ class AsyncToolLLM:
     in its lifespan, the CLI once per command). Timeouts and retries are the client's; on top of them the fallback
     chain of [fallback]: when a model gave up before it streamed anything, the next model answers. A request error,
     the key or payment (fallback.skip_statuses) is not fallen back on, and neither is a stream that broke after the
-    user saw its first words."""
+    user saw its first words.
+
+    A model that gave up is put aside for fallback.cooldown_s: without that every step of every turn would wait through
+    its retries again before the backup answers. It is still tried last, if the others fail too. One object serves the
+    whole process, so the pause holds for all requests."""
 
     def __init__(self, settings: Settings, client: OpenRouterClient, model: str | None = None,
-                 max_tokens: int = 700) -> None:
+                 max_tokens: int = 700, clock: Callable[[], float] = time.monotonic) -> None:
         self.model = model or settings.model
         fallbacks = settings.fallback.models if settings.fallback.enabled else ()
         self.chain = tuple(dict.fromkeys((self.model, *fallbacks)))
         self._skip = set(settings.fallback.skip_statuses)
         self._pricing = settings.pricing
         self._client, self._max_tokens = client, max_tokens
+        self._cooldown, self._clock = settings.fallback.cooldown_s, clock
+        # an outage: a timeout or a broken connection (no status), or a status worth a retry. A request the model cannot
+        # take (404, 413 ...) says nothing about the next one.
+        self._outage = {None, *settings.retry.retry_statuses}
+        self._down_until: dict[str, float] = {}
+
+    def _order(self) -> list[str]:
+        """The chain, with the models put aside at its end."""
+        now = self._clock()
+        return sorted(self.chain, key=lambda m: self._down_until.get(m, now) > now)
 
     async def chat(self, messages: list[dict], specs: list[dict] | None = None,
                    on_token: OnToken | None = None) -> Reply:
         failures: list[str] = []
-        for model in self.chain:
+        for model in self._order():
             streamed = False
 
             async def emit(text: str) -> None:
@@ -142,9 +156,12 @@ class AsyncToolLLM:
                 failures.append(f"{model}: {e}")
                 if streamed or e.status_code in self._skip:
                     raise LLMError(failures) from e
+                if e.status_code in self._outage:
+                    self._down_until[model] = self._clock() + self._cooldown
                 logger.warning("model failed, trying the next one", extra=kv(model=model, status=e.status_code))
                 continue
-            if failures:
+            self._down_until.pop(model, None)
+            if model != self.chain[0]:
                 logger.warning("fallback model answered", extra=kv(model=model, failed=len(failures)))
             return _reply(c, model, self._pricing.get(model))
         raise LLMError(failures)

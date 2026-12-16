@@ -44,6 +44,33 @@ async def test_an_answer_with_citations_usage_and_a_conversation(api):
     assert conv["turns"] == [{"question": "Скільки днів відпустки?", "answer": CITED}] and conv["session"] == 1
 
 
+async def test_the_answer_says_how_the_turn_went_without_any_text(api):
+    api.script(*vacation_turn())
+    question = "Скільки днів відпустки?"
+
+    body = (await api.client.post("/v1/ask", json={"question": question}, headers=UA)).json()
+
+    trace = body["trace"]
+    assert trace["model_calls"] == 2 and trace["searches"] == 1 and trace["retrieved"] >= 1
+    assert trace["tool_calls"] == [{"name": "search_docs", "status": "ok", "step": 1}]
+    llm = [s for s in trace["spans"] if s["stage"] == "llm"]
+    assert [(s["step"], s["model"], s["tokens_in"], s["tokens_out"]) for s in llm] == [
+        (1, "fake/model", 100, 10), (2, "fake/model", 100, 10)]
+    assert {"guard_in", "context", "tool:search_docs", "critic"} <= {s["stage"] for s in trace["spans"]}
+    assert all(s["ms"] >= 0 and s["at_ms"] >= 0 for s in trace["spans"]) and trace["seconds"] >= 0
+    dumped = str(trace)
+    assert question not in dumped and "paid vacation days" not in dumped and "календарні" not in dumped
+
+
+async def test_an_answer_from_the_cache_has_no_trace(api):
+    api.script(*vacation_turn())
+    await api.client.post("/v1/ask", json={"question": "Скільки днів відпустки?"}, headers=UA)
+
+    again = (await api.client.post("/v1/ask", json={"question": "Скільки днів відпустки?"}, headers=UA)).json()
+
+    assert again["cached"] is True and again["trace"] is None
+
+
 async def test_a_follow_up_continues_the_conversation_with_its_history(api):
     api.script(*vacation_turn(), *vacation_turn())
     first = (await api.client.post("/v1/ask", json={"question": "Скільки днів відпустки?"}, headers=UA)).json()

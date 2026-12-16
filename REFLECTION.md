@@ -24,7 +24,7 @@ stopped it twice ("stop, let's start with HTML", "I need the processing code", "
 format per prompt, each with a visible output, worked. Later I noticed that the "120-token" chunks were not all
 120 tokens. The agent explained that the limit is soft: a paragraph or a table is never cut. I had it measure and
 document this, not hide it: 57 chunks over the limit, and why
-([README, "Chunk size: the first cut"](README.md#chunk-size-the-first-cut-limit-120-tokens)). Then it compared
+([REPORT, "Chunk size: the first cut"](REPORT.md#a5-chunk-size-the-first-cut-limit-120-tokens)). Then it compared
 headings and fixed chunking at 120 and 250 tokens on the same testset, which is why headings-120 is the default.
 
 **How I checked it.** pytest on the pure functions; `hr-compass eval chunks` (sizes, mid-sentence starts, cut

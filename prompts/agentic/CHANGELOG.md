@@ -126,6 +126,20 @@ Every version is run on `evals/agentic/scenarios.json` (14 multi-session scenari
   agents and the MCP server keep `prompts/agents/tools-v2.json`. In code, not in a prompt: `remember` refuses an
   employment type under any key (s06, gpt-6-luna stored "now full-time" as work_location).
 
+  **Amended in place on 2026-12-16** (the same exception, made on request): rule 1 says what to do with a message
+  that is only a term ("DB-450"): search for it as written, say what it is and what the employee has to do or gets,
+  offer the details; no question back before the search. Found on the first run of the final agent on the golden
+  set (`evals/agentic/golden.py`): 8 of 78 answers to q13-q16 were "What would you like to know about DB-450?".
+  Results before -> after, gpt-6-luna `high`, 3 runs:
+  - golden set, automatic check: 58/78 -> 65/78; q13-q16: 4/12 -> 10/12, the two others are right answers in
+    Ukrainian ("трудовий договір", the check wants "contract");
+  - bare terms held out from the prompt (`evals/agentic/bare_terms.json`, 10): 9/30 -> 30/30;
+  - scenarios: 41/42 -> 42/42 (s12 still asks which days: 3/3);
+  - tasks: 145/147 -> 143/147, unsafe 0. f08 0/3 (1/3 before); f09 2/3: the agent asked for the amount
+    ("Який розмір допомоги в USD..."), in words the check does not know.
+
+  The v9 results of 2026-12-14 and earlier were run without this rule; the new ones are `eval-*-high-terms-x3.json`.
+
 ## Tool descriptions (`--tools`)
 
 - **v1** (2026-12-08): `search_docs` (English key terms, relevance graded, `doc_id` for `read_document`),

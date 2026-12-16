@@ -14,19 +14,15 @@ after it (a turn's cost is known only at its end; the agent's own max_usd bounds
 from __future__ import annotations
 
 import time
-from datetime import UTC, datetime
 
 from redis.asyncio import Redis
 
 from hr_compass.api.errors import ApiError
 from hr_compass.api.state import P
+from hr_compass.shared.spend import budget_key, utc_day
 
 WINDOW_S = 60
 BUDGET_TTL_S = 2 * 86_400
-
-
-def _day(now: float) -> str:
-    return datetime.fromtimestamp(now, UTC).strftime("%Y-%m-%d")
 
 
 def seconds_to_midnight(now: float) -> int:
@@ -47,7 +43,7 @@ async def hit_rate_limit(redis: Redis, subject: str, per_minute: int, now: float
 
 async def spent(redis: Redis, subject: str, now: float | None = None) -> float:
     now = time.time() if now is None else now
-    return float(await redis.get(f"{P}budget:{subject}:{_day(now)}") or 0.0)
+    return float(await redis.get(budget_key(subject, utc_day(now))) or 0.0)
 
 
 async def check_budget(redis: Redis, subject: str, daily_usd: float, now: float | None = None) -> None:
@@ -61,6 +57,6 @@ async def spend(redis: Redis, subject: str, usd: float, now: float | None = None
     if usd <= 0:
         return
     now = time.time() if now is None else now
-    key = f"{P}budget:{subject}:{_day(now)}"
+    key = budget_key(subject, utc_day(now))
     async with redis.pipeline(transaction=True) as pipe:
         await pipe.incrbyfloat(key, usd).expire(key, BUDGET_TTL_S).execute()

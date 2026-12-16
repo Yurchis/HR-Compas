@@ -95,6 +95,10 @@ class FallbackConfig:
     enabled: bool = True
     models: tuple[str, ...] = ()
     skip_statuses: tuple[int, ...] = (400, 401, 402, 403)
+    cooldown_s: float = 60.0             # a model that gave up is not asked again for this long (the agent)
+
+    def __post_init__(self) -> None:
+        _require(self.cooldown_s >= 0, "fallback.cooldown_s must be >= 0")
 
 
 @dataclass(frozen=True, slots=True)
@@ -262,13 +266,14 @@ class AlertConfig:
     window_min: float = 15.0             # the alerts look at the last 15 minutes of the logs
     min_turns: int = 5                   # no rate-based alert on fewer turns: 1 of 2 is not a trend
     model_error_rate: float = 0.10       # turns that ended with llm_error (the model failed after retries + fallback)
-    p95_seconds: float = 15.0            # agent turn p95 (the bench: 7.7 s warm)
+    backup_rate: float = 0.20            # turns that a backup model answered
+    p95_seconds: float = 25.0            # agent turn p95 (the bench: 15.7 s warm)
     budget_share: float = 0.80           # of [api].daily_budget_usd spent by one employee today
     not_found_rate: float = 0.30         # answers "the documents do not have it"
 
     def __post_init__(self) -> None:
         _require(self.window_min > 0 and self.min_turns >= 1 and self.p95_seconds > 0, "alerts: positive values")
-        for name in ("model_error_rate", "budget_share", "not_found_rate"):
+        for name in ("model_error_rate", "backup_rate", "budget_share", "not_found_rate"):
             _require(0 < getattr(self, name) <= 1, f"alerts.{name} must be in (0, 1]")
 
 

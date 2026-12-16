@@ -11,15 +11,20 @@ The lines it uses:
     "turn"            one agent turn: stop, seconds, tokens, usd, guards, not_found, stages_ms
     "<kind> attempt failed ..." / "<kind> ... rejected ..."   one failed call to the provider: its HTTP status or
                       the error (a timeout); every attempt counts, retries included
+    "fallback model answered"   a model call that a backup model answered; its request_id names the turn
 The window ends at the newest line read, so an old log is read as it was at its end: an incident can be replayed
 (`evals/observability/incident-402.jsonl`).
 
     latency     p50 / p95 / p99 of the API model routes and of the agent turns; where the turn time went (stages)
     traffic     requests and turns, per minute; cached answers; tokens; $ and $ per hour
     errors      the API's 5xx and 4xx by code; the provider's 429 / 402 / 5xx / timeouts; turns that ended with
-                llm_error; guard blocks; the share of "not found" answers
+                llm_error; turns a backup model answered; guard blocks; the share of "not found" answers
     saturation  rate-limit and budget 429s, busy 409s, turns stopped by an agent limit, the most-spent employee's
                 share of the daily budget, batch jobs started and not done
+
+The daily budget is the one signal that does not fit the window: an employee who spends it evenly over the day never
+spends much in 15 minutes. So the caller passes the day's spend, from the Redis counters the limit itself uses
+(shared/spend.py) or, without Redis, from the whole day of the log (`spent_in_log`).
 """
 
 from __future__ import annotations
@@ -30,7 +35,7 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any, TextIO
 
 from hr_compass.shared.settings import AlertConfig
@@ -83,6 +88,22 @@ def _rate(part: int, whole: int) -> float | None:
     return part / whole if whole else None
 
 
+def day(records: list[dict[str, Any]]) -> str:
+    """The UTC day of the newest record, as the budget counters name it."""
+    return records[-1]["_ts"].astimezone(UTC).date().isoformat()
+
+
+def spent_in_log(records: list[dict[str, Any]]) -> dict[str, float]:
+    """USD per employee on the newest record's day, from the API access lines. Pass the uncut log, not a window. The
+    batch worker writes no access line, so its turns are only in the Redis counters."""
+    spent: Counter[str] = Counter()
+    newest = day(records) if records else ""
+    for r in records:
+        if r.get("msg") == "request" and r.get("employee") and day([r]) == newest:
+            spent[str(r["employee"])] += float(r.get("usd") or 0)
+    return dict(spent)
+
+
 def _provider_failure(r: dict[str, Any]) -> str | None:
     """'429', '402', '503', 'ReadTimeout' ... for one failed attempt of a call to the provider; None otherwise."""
     msg = str(r.get("msg", ""))
@@ -94,8 +115,10 @@ def _provider_failure(r: dict[str, Any]) -> str | None:
     return error.group(1) if error else "other"
 
 
-def signals(records: list[dict[str, Any]], daily_budget_usd: float) -> dict[str, Any]:
-    """The four signals of these records (already cut to a window)."""
+def signals(records: list[dict[str, Any]], daily_budget_usd: float,
+            spent: dict[str, float] | None = None) -> dict[str, Any]:
+    """The four signals of these records (already cut to a window). `spent`: the day's USD per employee; None = what
+    these records show, which is enough only when they cover the day."""
     requests = [r for r in records if r.get("msg") == "request"]
     model_requests = [r for r in requests if str(r.get("route", "")).endswith(MODEL_ROUTES)]
     failed = Counter(str(r.get("code")) for r in records if r.get("msg") == "request failed")
@@ -116,13 +139,10 @@ def signals(records: list[dict[str, Any]], daily_budget_usd: float) -> dict[str,
     # reason, and counting it would page twice for one incident (found on the 401 drill); old lines lack the field
     judged = [t for t in turns if "not_found" in t and t.get("stop") == "answer"]
     usd = sum(float(r.get("usd") or 0) for r in turns) or sum(float(r.get("usd") or 0) for r in requests)
-    spent: Counter[str] = Counter()
-    if requests:
-        day = requests[-1]["_ts"].date()
-        for r in requests:
-            if r["_ts"].date() == day and r.get("employee"):
-                spent[str(r["employee"])] += float(r.get("usd") or 0)
-    top_key, top_usd = spent.most_common(1)[0] if spent else (None, 0.0)
+    spent = spent_in_log(records) if spent is None else spent
+    top_key, top_usd = max(spent.items(), key=lambda item: item[1]) if spent else (None, 0.0)
+    by_backup = {r.get("request_id") for r in records if r.get("msg") == "fallback model answered"}
+    on_backup = sum(1 for t in turns if t.get("request_id") in by_backup)
     started = {r.get("job") for r in records if r.get("msg") == "job started"}
     done = {r.get("job") for r in records if r.get("msg") == "job done"}
 
@@ -149,6 +169,7 @@ def signals(records: list[dict[str, Any]], daily_budget_usd: float) -> dict[str,
             "provider": dict(provider),
             "model_failed_turns": stops["llm_error"],
             "model_failed_rate": _rate(stops["llm_error"], len(turns)),
+            "backup_turns": on_backup, "backup_rate": _rate(on_backup, len(turns)),
             "guard_blocks": blocked, "guard_block_rate": _rate(blocked, len(turns)),
             "not_found": sum(1 for t in judged if t["not_found"]),
             "not_found_rate": _rate(sum(1 for t in judged if t["not_found"]), len(judged)),
@@ -188,6 +209,14 @@ def _model_down(s: dict[str, Any], c: AlertConfig) -> str | None:
     return None
 
 
+def _on_backup(s: dict[str, Any], c: AlertConfig) -> str | None:
+    e, turns = s["errors"], s["traffic"]["turns"]
+    if turns >= c.min_turns and e["backup_rate"] is not None and e["backup_rate"] >= c.backup_rate:
+        return (f"a backup model answered in {e['backup_turns']} of {turns} turns ({e['backup_rate']:.0%}); "
+                f"provider failures: {e['provider'] or '-'}")
+    return None
+
+
 def _slow(s: dict[str, Any], c: AlertConfig) -> str | None:
     p95, turns = s["latency"]["turn_s"]["p95"], s["traffic"]["turns"]
     if turns >= c.min_turns and p95 is not None and p95 > c.p95_seconds:
@@ -218,6 +247,12 @@ ALERTS = (
           "429 / 5xx / timeouts: check status.openrouter.ai, and that the [fallback] models still exist in "
           "/api/v1/models; the API meanwhile answers 502 model_unavailable with Retry-After",
           _model_down),
+    Alert("on_backup_model", "ticket",
+          "a backup model answered in >= backup_rate of >= min_turns turns: the employees get answers, but from "
+          "another model, with another cost and speed",
+          "check status.openrouter.ai and the main model in /api/v1/models; an outage passes by itself (the main "
+          "model is tried again every [fallback].cooldown_s); a long one -> set the backup as [openrouter].model",
+          _on_backup),
     Alert("slow_answers", "ticket", "turn p95 > p95_seconds over >= min_turns turns",
           "see which stage grew in `stages`: llm = the provider or the model (compare with `make bench`); "
           "tool:search_docs = the CPU (search.rerank; lower [api].tool_slots or the rerank candidates)",
@@ -269,7 +304,7 @@ def report(s: dict[str, Any]) -> list[str]:
         "errors",
         f"  API 5xx {e['http_5xx']} | 4xx {e['http_4xx']} | codes {e['codes'] or '-'}",
         f"  provider failures (per attempt) {e['provider'] or '-'} | turns with llm_error {e['model_failed_turns']} "
-        f"({pct(e['model_failed_rate'])})",
+        f"({pct(e['model_failed_rate'])}) | on a backup model {e['backup_turns']} ({pct(e['backup_rate'])})",
         f"  guard blocks {e['guard_blocks']} ({pct(e['guard_block_rate'])}) | \"not found\" answers "
         f"{e['not_found']} ({pct(e['not_found_rate'])})",
         "saturation",

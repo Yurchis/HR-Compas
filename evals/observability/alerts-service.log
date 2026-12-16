@@ -1,0 +1,113 @@
+window 2026-12-13T17:14:11.594+00:00 .. 2026-12-13T17:15:12.398+00:00 (1.0 min, 87 lines)
+latency
+  API model routes  0.00 / 4.97 / 5.25 s (p50/p95/p99)
+  agent turns       4.77 / 5.20 / 5.26 s (p50/p95/p99)
+  turn time by stage {'llm': 0.894, 'tool:search_docs': 0.105}
+traffic
+  requests 27 (model 18, cached 10) | turns 5 | 26.64/min | tokens 49141 | $0.0049 ($0.2902/hour)
+errors
+  API 5xx 0 | 4xx 3 | codes {'not_found': 1, 'rate_limited': 1}
+  provider failures (per attempt) - | turns with llm_error 0 (0%)
+  guard blocks 0 (0%) | "not found" answers 1 (20%)
+saturation
+  429 rate_limited 1 | 429 budget_exceeded 0 | 409 busy 0 | 504 0
+  agent limit stops - | jobs in flight 0
+  most-spent employee today UA-001: 0% of the daily budget
+
+alerts: none fired
+window 2026-12-13T17:14:11.594+00:00 .. 2026-12-13T17:15:30.563+00:00 (1.3 min, 115 lines)
+latency
+  API model routes  0.00 / 4.91 / 5.24 s (p50/p95/p99)
+  agent turns       3.42 / 5.15 / 5.25 s (p50/p95/p99)
+  turn time by stage {'llm': 0.896, 'tool:search_docs': 0.104}
+traffic
+  requests 34 (model 21, cached 10) | turns 8 | 25.83/min | tokens 49141 | $0.0049 ($0.2234/hour)
+errors
+  API 5xx 3 | 4xx 3 | codes {'not_found': 1, 'rate_limited': 1, 'model_unavailable': 3}
+  provider failures (per attempt) {'401': 3} | turns with llm_error 3 (38%)
+  guard blocks 0 (0%) | "not found" answers 4 (50%)
+saturation
+  429 rate_limited 1 | 429 budget_exceeded 0 | 409 busy 0 | 504 0
+  agent limit stops - | jobs in flight 0
+2026-12-13 17:15:37,922 WARNING [-] hr_compass.cli.metrics_command: alert fired alert=model_unavailable severity=page why=the provider refused the key or the credits: {'401': 3}
+2026-12-13 17:15:37,922 WARNING [-] hr_compass.cli.metrics_command: alert fired alert=not_found_spike severity=ticket why=4 answers said the documents do not have it (50%)
+  most-spent employee today UA-001: 0% of the daily budget
+
+HR Compass: 2 alert(s), window 2026-12-13T17:14:11.594+00:00 .. 2026-12-13T17:15:30.563+00:00
+[page] model_unavailable: the provider refused the key or the credits: {'401': 3}
+  do: 402: top up the OpenRouter credits or raise the key's limit; 401 / 403: rotate OPENROUTER_API_KEY; 429 / 5xx / timeouts: check status.openrouter.ai, and that the [fallback] models still exist in /api/v1/models; the API meanwhile answers 502 model_unavailable with Retry-After
+[ticket] not_found_spike: 4 answers said the documents do not have it (50%)
+  do: the index may be stale or empty: check `GET /ready` and the index version, re-run ingest + index, then `hr-compass eval retrieval --gate`
+sent to ALERT_WEBHOOK_URL
+window 2026-12-13T17:14:11.594+00:00 .. 2026-12-13T17:15:50.955+00:00 (1.7 min, 117 lines)
+latency
+  API model routes  0.00 / 4.91 / 5.24 s (p50/p95/p99)
+  agent turns       3.42 / 5.15 / 5.25 s (p50/p95/p99)
+  turn time by stage {'llm': 0.896, 'tool:search_docs': 0.104}
+traffic
+  requests 36 (model 21, cached 10) | turns 8 | 21.74/min | tokens 49141 | $0.0049 ($0.1776/hour)
+errors
+  API 5xx 3 | 4xx 3 | codes {'not_found': 1, 'rate_limited': 1, 'model_unavailable': 3}
+  provider failures (per attempt) {'401': 3} | turns with llm_error 3 (38%)
+  guard blocks 0 (0%) | "not found" answers 4 (50%)
+saturation
+  429 rate_limited 1 | 429 budget_exceeded 0 | 409 busy 0 | 504 0
+  agent limit stops - | jobs in flight 0
+  most-spent employee today UA-001: 0% of the daily budget
+
+HR Compass: 2 alert(s), window 2026-12-13T17:14:11.594+00:00 .. 2026-12-13T17:15:50.955+00:00
+2026-12-13 17:15:59,427 WARNING [-] hr_compass.cli.metrics_command: alert fired alert=model_unavailable severity=page why=the provider refused the key or the credits: {'401': 3}
+2026-12-13 17:15:59,427 WARNING [-] hr_compass.cli.metrics_command: alert fired alert=not_found_spike severity=ticket why=4 answers said the documents do not have it (50%)
+[page] model_unavailable: the provider refused the key or the credits: {'401': 3}
+  do: 402: top up the OpenRouter credits or raise the key's limit; 401 / 403: rotate OPENROUTER_API_KEY; 429 / 5xx / timeouts: check status.openrouter.ai, and that the [fallback] models still exist in /api/v1/models; the API meanwhile answers 502 model_unavailable with Retry-After
+[ticket] not_found_spike: 4 answers said the documents do not have it (50%)
+  do: the index may be stale or empty: check `GET /ready` and the index version, re-run ingest + index, then `hr-compass eval retrieval --gate`
+sent to ALERT_WEBHOOK_URL
+2026-12-13 17:16:20,867 WARNING [-] hr_compass.cli.metrics_command: alert fired alert=model_unavailable severity=page why=the provider refused the key or the credits: {'401': 3}
+2026-12-13 17:16:20,867 WARNING [-] hr_compass.cli.metrics_command: alert fired alert=not_found_spike severity=ticket why=4 answers said the documents do not have it (50%)
+window 2026-12-13T17:14:11.594+00:00 .. 2026-12-13T17:16:11.351+00:00 (2.0 min, 119 lines)
+latency
+  API model routes  0.00 / 4.91 / 5.24 s (p50/p95/p99)
+  agent turns       3.42 / 5.15 / 5.25 s (p50/p95/p99)
+  turn time by stage {'llm': 0.896, 'tool:search_docs': 0.104}
+traffic
+  requests 38 (model 21, cached 10) | turns 8 | 19.04/min | tokens 49141 | $0.0049 ($0.1473/hour)
+errors
+  API 5xx 3 | 4xx 3 | codes {'not_found': 1, 'rate_limited': 1, 'model_unavailable': 3}
+  provider failures (per attempt) {'401': 3} | turns with llm_error 3 (38%)
+  guard blocks 0 (0%) | "not found" answers 4 (50%)
+saturation
+  429 rate_limited 1 | 429 budget_exceeded 0 | 409 busy 0 | 504 0
+  agent limit stops - | jobs in flight 0
+  most-spent employee today UA-001: 0% of the daily budget
+
+HR Compass: 2 alert(s), window 2026-12-13T17:14:11.594+00:00 .. 2026-12-13T17:16:11.351+00:00
+[page] model_unavailable: the provider refused the key or the credits: {'401': 3}
+  do: 402: top up the OpenRouter credits or raise the key's limit; 401 / 403: rotate OPENROUTER_API_KEY; 429 / 5xx / timeouts: check status.openrouter.ai, and that the [fallback] models still exist in /api/v1/models; the API meanwhile answers 502 model_unavailable with Retry-After
+[ticket] not_found_spike: 4 answers said the documents do not have it (50%)
+  do: the index may be stale or empty: check `GET /ready` and the index version, re-run ingest + index, then `hr-compass eval retrieval --gate`
+sent to ALERT_WEBHOOK_URL
+window 2026-12-13T17:14:11.594+00:00 .. 2026-12-13T17:16:42.051+00:00 (2.5 min, 122 lines)
+latency
+  API model routes  0.00 / 4.91 / 5.24 s (p50/p95/p99)
+  agent turns       3.42 / 5.15 / 5.25 s (p50/p95/p99)
+  turn time by stage {'llm': 0.896, 'tool:search_docs': 0.104}
+traffic
+  requests 41 (model 21, cached 10) | turns 8 | 16.35/min | tokens 49141 | $0.0049 ($0.1173/hour)
+errors
+2026-12-13 17:16:42,518 WARNING [-] hr_compass.cli.metrics_command: alert fired alert=model_unavailable severity=page why=the provider refused the key or the credits: {'401': 3}
+2026-12-13 17:16:42,518 WARNING [-] hr_compass.cli.metrics_command: alert fired alert=not_found_spike severity=ticket why=4 answers said the documents do not have it (50%)
+  API 5xx 3 | 4xx 3 | codes {'not_found': 1, 'rate_limited': 1, 'model_unavailable': 3}
+  provider failures (per attempt) {'401': 3} | turns with llm_error 3 (38%)
+  guard blocks 0 (0%) | "not found" answers 4 (50%)
+saturation
+  429 rate_limited 1 | 429 budget_exceeded 0 | 409 busy 0 | 504 0
+  agent limit stops - | jobs in flight 0
+  most-spent employee today UA-001: 0% of the daily budget
+
+HR Compass: 2 alert(s), window 2026-12-13T17:14:11.594+00:00 .. 2026-12-13T17:16:42.051+00:00
+[page] model_unavailable: the provider refused the key or the credits: {'401': 3}
+  do: 402: top up the OpenRouter credits or raise the key's limit; 401 / 403: rotate OPENROUTER_API_KEY; 429 / 5xx / timeouts: check status.openrouter.ai, and that the [fallback] models still exist in /api/v1/models; the API meanwhile answers 502 model_unavailable with Retry-After
+[ticket] not_found_spike: 4 answers said the documents do not have it (50%)
+  do: the index may be stale or empty: check `GET /ready` and the index version, re-run ingest + index, then `hr-compass eval retrieval --gate`
+sent to ALERT_WEBHOOK_URL
