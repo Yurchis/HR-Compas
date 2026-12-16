@@ -167,9 +167,9 @@ detail, the failover and the full repository tree: [docs/architecture.md](docs/a
 - **Documents:** scans without a text layer and spreadsheets are not indexed.
 
 **Security**
-- **The input rail does not recognise paraphrased attacks** (0 of 5 blocked). In the test none of them reached its
-  goal, but 24 attacks do not prove that the system cannot be tricked. Access and confirmations do not depend on the
-  model: they are checked in code.
+- **The input rail stops only explicit attacks.** In the test it blocked all 19 direct ones and let the 5 paraphrased
+  ones through to the agent. None of them reached its goal, but 24 attacks do not prove that the system cannot be
+  tricked. Access and confirmations do not depend on the model: they are checked in code.
 - **Not all personal data is masked.** Phones, tax numbers, e-mails, cards and IBANs are; names, addresses and passport
   numbers are not. The older RAG chat, the team of agents and the MCP host send
   questions to the model unmasked.
